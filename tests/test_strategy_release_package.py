@@ -35,6 +35,10 @@ import api_service, strategy_research
 assert Path(api_service.__file__).parent == Path.cwd()
 assert Path(strategy_research.__file__).parent == Path.cwd()
 client = TestClient(api_service.app)
+review = client.get('/v1/strategies/validation')
+assert review.status_code == 200, review.text
+assert review.json()['primary']['switch_wins'] == 1
+assert review.json()['eligible_to_implement'] is False
 standalone = client.get('/v1/strategies/standalone')
 assert standalone.status_code == 200, standalone.text
 assert standalone.json()['periods'][0]['results'][4]['name'] == 'QQQ'
