@@ -29,6 +29,7 @@ def _saved():return load_snapshot()
 def snapshot():return copy.deepcopy(_saved())
 
 def render(st):
+ render_review(st)
  st.header('January winners versus SPY and QQQ')
  try:d=snapshot()
  except ResearchUnavailable as e:st.error(str(e));return
@@ -44,3 +45,43 @@ def render(st):
  with st.expander('Year-by-year returns'):st.dataframe(p['annual_returns'],hide_index=True,use_container_width=True)
  st.download_button('Download saved comparison',json.dumps(d,indent=2),file_name='january-standalone-comparison.json',mime='application/json')
  st.caption('Evidence version: '+d['artifact_sha256'])
+
+def load_review(directory=ARTIFACTS):
+ try:
+  raw=(directory/'january-final-review-v1.json.gz').read_bytes()
+  manifest=json.loads((directory/'january-final-review-v1.manifest.json').read_text())
+  digest=hashlib.sha256(raw).hexdigest()
+  if digest!=manifest['sha256']:raise ValueError('digest')
+  d=json.loads(gzip.decompress(raw))
+  if d['study_id']!='january_macro_selector_final_v1' or d['schema_version']!=1 or d['research_only'] is not True or d['eligible_to_implement'] is not False or d['review_complete'] is not True:raise ValueError('contract')
+  if [r['year'] for r in d['annual_returns']]!=list(range(2005,2026)):raise ValueError('years')
+  for s in d['scorecard']:
+   values=[r[s['policy']] for r in d['annual_returns']]
+   spy=[r['SPY'] for r in d['annual_returns']]
+   top3=[r['Top 3'] for r in d['annual_returns']]
+   if not all(math.isfinite(v) for v in values):raise ValueError('returns')
+   checks={'years':21,'mean_year_pct':statistics.mean(values),'median_year_pct':statistics.median(values),'positive_years':sum(v>0 for v in values),'worst_year_pct':min(values),'annual_wins_spy':sum(v-b>.1 for v,b in zip(values,spy)),'wins_top3':sum(v-b>.1 for v,b in zip(values,top3)),'ties_top3':sum(abs(v-b)<=.1 for v,b in zip(values,top3)),'losses_top3':sum(v-b<-.1 for v,b in zip(values,top3))}
+   if any(not math.isclose(s[k],v,abs_tol=1e-9) for k,v in checks.items()):raise ValueError('statistics')
+  p=d['primary'];s=next(s for s in d['scorecard'] if s['policy']=='Macro selector')
+  if any(p[k]!=s[k] for k in ['wins_top3','ties_top3','losses_top3']):raise ValueError('primary')
+  if p['switch_wins']+p['switch_losses']!=p['switch_years'] or p['switch_years']!=3:raise ValueError('switches')
+  d['artifact_sha256']=digest
+  return d
+ except (OSError,ValueError,KeyError,TypeError,EOFError,StopIteration) as e:raise ResearchUnavailable('The final strategy review could not be verified.') from e
+
+@lru_cache(maxsize=1)
+def _review():return load_review()
+def review_snapshot():return copy.deepcopy(_review())
+def render_review(st):
+ try:d=review_snapshot()
+ except ResearchUnavailable as e:st.warning(str(e));return
+ st.subheader('Final macro-selector review')
+ st.warning(d['decision'])
+ st.write(d['summary'])
+ p=d['primary'];st.write(f"2005–2025 · 21 years: {p['wins_top3']} better / {p['ties_top3']} same / {p['losses_top3']} worse versus fixed Top 3. Counts are years, not stocks.")
+ with st.expander('Final validation evidence and product decision'):
+  for text in d['findings']+d['product_decision']+d['limitations']:st.write('• '+text)
+  st.table([{'Policy':r['policy'],'Median year (%)':r['median_year_pct'],'Mean year (%)':r['mean_year_pct'],'Years ahead of SPY':f"{r['annual_wins_spy']}/21",'Worst daily decline (%)':r['max_drawdown_pct']} for r in d['scorecard']])
+  st.caption(d['scope']['execution'])
+  st.caption(d['current']['actual_picks'])
+  st.caption('Final review saved '+d['as_of']+' · '+d['artifact_sha256'])

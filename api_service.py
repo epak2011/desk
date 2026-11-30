@@ -314,6 +314,13 @@ def strategies_catalog(request: Request):
         _http_error(request, 503, "research_unavailable", str(exc))
 
 
+@app.get("/v1/strategies/validation")
+def final_strategy_validation(request: Request):
+    try:
+        return standalone_research.review_snapshot()
+    except strategy_research.ResearchUnavailable as exc:
+        _http_error(request, 503, "research_unavailable", str(exc))
+
 @app.get("/v1/strategies/standalone")
 def standalone_strategies(request: Request):
     try:
