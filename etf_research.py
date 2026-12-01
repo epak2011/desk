@@ -28,6 +28,9 @@ def snapshot():
     return copy.deepcopy(_saved())
 
 def render(st):
+    from fund_simulator import render as render_builder
+    render_builder(st)
+    st.divider()
     import pandas as pd
     st.header('Fund strategy lab')
     try:

@@ -15,6 +15,7 @@ import api_repository
 import strategy_research
 import standalone_research
 import etf_research
+import fund_simulator
 from api_auth import AuthenticationUnavailable, TokenVerificationError, VerifiedIdentity, verify_access_token
 from operator_access import owner_access_allowed
 from public_contract import error_payload
@@ -319,6 +320,16 @@ def strategies_catalog(request: Request):
 def fund_strategies(request: Request):
     try:
         return etf_research.snapshot()
+    except strategy_research.ResearchUnavailable as exc:
+        _http_error(request, 503, "research_unavailable", str(exc))
+
+
+@app.post("/v1/strategies/funds/compare")
+def compare_fund_scenario(request: Request, scenario: fund_simulator.FundRequest):
+    try:
+        return fund_simulator.simulate(scenario)
+    except ValueError as exc:
+        _http_error(request, 422, "invalid_scenario", str(exc))
     except strategy_research.ResearchUnavailable as exc:
         _http_error(request, 503, "research_unavailable", str(exc))
 
