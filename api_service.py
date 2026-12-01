@@ -18,6 +18,7 @@ import etf_research
 import fund_simulator
 import pullback_research
 import valuation_research
+import published_strategy_research
 from api_auth import AuthenticationUnavailable, TokenVerificationError, VerifiedIdentity, verify_access_token
 from operator_access import owner_access_allowed
 from public_contract import error_payload
@@ -314,6 +315,24 @@ def performance_tracker_csv(request: Request, identity: OwnerIdentity):
 def strategies_catalog(request: Request):
     try:
         return strategy_research.catalog()
+    except strategy_research.ResearchUnavailable as exc:
+        _http_error(request, 503, "research_unavailable", str(exc))
+
+
+@app.get("/v1/strategies/published-research")
+def published_research_study(request: Request):
+    try:
+        return published_strategy_research.snapshot()
+    except strategy_research.ResearchUnavailable as exc:
+        _http_error(request, 503, "research_unavailable", str(exc))
+
+
+@app.get("/v1/strategies/published-research/detail")
+def published_research_detail(request: Request, strategy: str='faber', window: str='common'):
+    try:
+        return published_strategy_research.detail(strategy, window)
+    except ValueError as exc:
+        _http_error(request, 422, "invalid_scope", str(exc))
     except strategy_research.ResearchUnavailable as exc:
         _http_error(request, 503, "research_unavailable", str(exc))
 
