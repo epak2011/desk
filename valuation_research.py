@@ -23,5 +23,6 @@ def render(st):
  try:d=snapshot()
  except ResearchUnavailable as exc:st.error(str(exc));return
  st.caption('Damodaran-inspired annual index proxy. Past-only fits; 1981–2025 outcomes. Not an exact ETF execution replay.')
+ st.warning(d['source_audit']['note'])
  st.dataframe([r for r in d['summaries'] if r['period']=='full'],hide_index=True)
  st.warning('The regression describes valuation, not proof of a timing edge. This prespecified annual sign rule did not beat holding. Archived input vintages remain unverified.')

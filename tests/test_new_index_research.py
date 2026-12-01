@@ -32,6 +32,8 @@ class IndexResearchTests(unittest.TestCase):
   for params in [{'ticker':'TQQQ'},{'years':2},{'threshold':12},{'era':'best'}]:self.assertEqual(c.get(url,params=params).status_code,422)
  def test_valuation_independent_annual_accounting_and_timing(self):
   d=v.snapshot()
+  self.assertFalse(d['source_audit']['matches_slide'])
+  self.assertAlmostEqual(d['source_audit']['current_r_squared_pct'],41.4530840366,places=6)
   for r in d['ledger']:
    self.assertEqual(r['training_last'],r['year']-1);self.assertEqual(r['return_year'],r['year']+1);self.assertGreaterEqual(r['training_count'],20)
    self.assertEqual(r['signals']['rates_expanding'],r['residual_pp']>0)
