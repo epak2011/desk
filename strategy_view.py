@@ -3,6 +3,12 @@ from strategy_research import catalog, detail, ResearchUnavailable
 
 
 def render_strategies(st):
+    from valuation_research import render as render_valuation
+    render_valuation(st)
+    st.divider()
+    from pullback_research import render as render_pullbacks
+    render_pullbacks(st)
+    st.divider()
     from etf_research import render as render_funds
     render_funds(st)
     st.divider()

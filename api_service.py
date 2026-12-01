@@ -16,6 +16,8 @@ import strategy_research
 import standalone_research
 import etf_research
 import fund_simulator
+import pullback_research
+import valuation_research
 from api_auth import AuthenticationUnavailable, TokenVerificationError, VerifiedIdentity, verify_access_token
 from operator_access import owner_access_allowed
 from public_contract import error_payload
@@ -312,6 +314,32 @@ def performance_tracker_csv(request: Request, identity: OwnerIdentity):
 def strategies_catalog(request: Request):
     try:
         return strategy_research.catalog()
+    except strategy_research.ResearchUnavailable as exc:
+        _http_error(request, 503, "research_unavailable", str(exc))
+
+
+@app.get("/v1/strategies/valuation-rates")
+def valuation_rates_study(request: Request):
+    try:
+        return valuation_research.snapshot()
+    except strategy_research.ResearchUnavailable as exc:
+        _http_error(request, 503, "research_unavailable", str(exc))
+
+
+@app.get("/v1/strategies/pullbacks")
+def index_pullback_study(request: Request):
+    try:
+        return pullback_research.snapshot()
+    except strategy_research.ResearchUnavailable as exc:
+        _http_error(request, 503, "research_unavailable", str(exc))
+
+
+@app.get("/v1/strategies/pullbacks/cohorts")
+def index_pullback_cohorts(request: Request, ticker: str='QQQ', years: int=3, threshold: int=10, era: str='all'):
+    try:
+        return pullback_research.cohorts(ticker, years, threshold, era)
+    except ValueError as exc:
+        _http_error(request, 422, "invalid_scope", str(exc))
     except strategy_research.ResearchUnavailable as exc:
         _http_error(request, 503, "research_unavailable", str(exc))
 
