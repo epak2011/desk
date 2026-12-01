@@ -3,6 +3,9 @@ from strategy_research import catalog, detail, ResearchUnavailable
 
 
 def render_strategies(st):
+    from etf_research import render as render_funds
+    render_funds(st)
+    st.divider()
     from standalone_research import render
     render(st)
     st.divider()
