@@ -6,6 +6,17 @@ from fund_simulator import FundRequest, simulate, _prices
 from etf_research import snapshot
 
 class FundSimulatorTests(unittest.TestCase):
+    def test_expenses_are_disclosed_without_double_charging_returns(self):
+        d=simulate(FundRequest(weights={'QQQ':50,'TQQQ':50}))
+        r=d['results'][-1]
+        self.assertAlmostEqual(r['purchase_mix_gross_expense_pct'],.56)
+        self.assertAlmostEqual(r['illustrative_gross_cost_per_10000'],56)
+        self.assertEqual(d['expenses']['checked'],'2026-12-01')
+        self.assertIn('September 30, 2026',d['expenses']['funds'][-1]['note'])
+        prices,_=_prices()
+        expected=5000*prices['prices'][-1][1]/prices['prices'][0][1]+5000*prices['prices'][-1][3]/prices['prices'][0][3]
+        self.assertAlmostEqual(r['final_value'],expected)
+
     def test_lump_sum_closed_form_and_scaling(self):
         d=simulate(FundRequest())
         prices,_=_prices()

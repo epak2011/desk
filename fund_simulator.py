@@ -10,6 +10,7 @@ from functools import lru_cache
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
 from strategy_research import ResearchUnavailable
+from fund_expenses import disclosure, portfolio_fee
 
 ROOT = Path(__file__).parent / 'research_artifacts'
 TICKERS = ['SPY', 'QQQ', 'SPXL', 'TQQQ']
@@ -82,6 +83,8 @@ def simulate(request: FundRequest):
             rows.append({'id':str(len(rows)),'name':name,'frequency':schedule,'weights':dict(zip(TICKERS,weights)),**_account(dates,prices,weights,request.amount,request.funding,schedule)})
     spy=rows[0];qqq=next(r for r in rows if r['name']=='QQQ' and r['frequency']==schedules[0])
     for row in rows:
+        row['purchase_mix_gross_expense_pct']=portfolio_fee(row['weights'])
+        row['illustrative_gross_cost_per_10000']=row['purchase_mix_gross_expense_pct']*100
         for key,control in [('spy',spy),('qqq',qqq)]:
             row['gap_'+key]=row['final_value']-control['final_value']
             gaps=[a['return_pct']-b['return_pct'] for a,b in zip(row['annual'],control['annual'])]
@@ -91,7 +94,7 @@ def simulate(request: FundRequest):
         first=data['dates'][bisect.bisect_left(data['dates'],year+'-01-01')]
         last=data['dates'][bisect.bisect_right(data['dates'],year+'-12-31')-1]
         if dates[0]>first or dates[-1]<last:partial.append(int(year))
-    return {'schema_version':1,'study_id':'fund_simulator_v1','research_only':True,'eligible_to_implement':False,'request':request.model_dump(mode='json'),'price_sha256':digest,'start':dates[0],'end':dates[-1],'results':rows,'partial_years':partial, 'note':'Own scenario comparison, not a reproduction of undisclosed Instagram rules. Actual ETF history only. Weights allocate purchases without rebalancing. Commissions/taxes/cash yield zero; fund expenses and financing embedded. Recurring cash is available monthly; quarterly buys first sessions of March, June, September and December.'}
+    return {'schema_version':1,'study_id':'fund_simulator_v1','research_only':True,'eligible_to_implement':False,'request':request.model_dump(mode='json'),'price_sha256':digest,'start':dates[0],'end':dates[-1],'results':rows,'partial_years':partial,'expenses':disclosure(), 'note':'Own scenario comparison, not a reproduction of undisclosed Instagram rules. Actual ETF history only. Weights allocate purchases without rebalancing. Commissions/taxes/cash yield zero; fund expenses and financing embedded. Recurring cash is available monthly; quarterly buys first sessions of March, June, September and December.'}
 
 def render(st):
     import pandas as pd
@@ -112,3 +115,6 @@ def render(st):
     st.line_chart(pd.DataFrame(lines))
     st.dataframe([{'Portfolio':r['name'],'Schedule':r['frequency'],'Ending balance':r['final_value'],'Profit':r['profit'],'Median year %':r['median_year_pct'],'Average year %':r['mean_year_pct'],'Max drawdown %':r['max_drawdown_pct']} for r in d['results']],hide_index=True)
     st.caption(d['note'])
+    st.subheader('Fund expenses — already reflected in historical returns')
+    st.dataframe(d['expenses']['funds'],hide_index=True)
+    st.caption(d['expenses']['treatment'])
