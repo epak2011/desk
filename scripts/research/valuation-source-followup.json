@@ -1,0 +1,36 @@
+{
+  "source_url": "https://pages.stern.nyu.edu/~adamodar/pc/datasets/petime.xls",
+  "sha256": "9cb646b91187445bfa3c72c6b4c2178bc27e831d0892b63964ff45c5084eb713",
+  "years": [
+    1960,
+    2012
+  ],
+  "observations": 53,
+  "recomputed_coefficients": [
+    0.03448342760235915,
+    0.559810656924556,
+    -0.19704350696242415
+  ],
+  "recomputed_r2": 0.3788055591632865,
+  "workbook_displayed_coefficients": [
+    0.0316,
+    0.5987,
+    -0.2132
+  ],
+  "workbook_displayed_r2": 0.409226,
+  "exact_2025_slide_replication": false,
+  "matched_workbook_regression": {
+    "years": [
+      1960,
+      2011
+    ],
+    "observations": 52,
+    "coefficients": [
+      0.0315924798097121,
+      0.598669241865424,
+      -0.21322892586032316
+    ],
+    "r_squared": 0.40922648660746497,
+    "matches_displayed_rounding": true
+  }
+}
