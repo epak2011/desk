@@ -1,0 +1,96 @@
+{
+  "study_id": "academic_stock_portfolios_v1",
+  "frozen": "2026-12-10",
+  "capital": 10000,
+  "end": "2025-12",
+  "selection": "Five distinct long-only stock characteristics chosen for published evidence and free author-maintained histories, before calculating this study's outcomes. Not the five best backtests.",
+  "windows": [
+    [
+      "longest",
+      1927,
+      2025
+    ],
+    [
+      "quality_history",
+      1958,
+      2025
+    ],
+    [
+      "common",
+      1964,
+      2025
+    ],
+    [
+      "spy",
+      1994,
+      2025
+    ],
+    [
+      "recent",
+      2019,
+      2025
+    ]
+  ],
+  "costs": 0,
+  "primary_weighting": "Value weighted. No short sales or leverage.",
+  "strategies": [
+    {
+      "id": "momentum",
+      "name": "Momentum winners",
+      "file": "10_Portfolios_Prior_12_2_CSV.zip",
+      "column": "Hi PRIOR",
+      "rules": "Top prior-months 12 through 2 return decile; monthly reconstitution; value weighted.",
+      "paper": "Jegadeesh & Titman (1993)",
+      "url": "https://doi.org/10.1111/j.1540-6261.1993.tb04702.x",
+      "fidelity": "French long-only 12\u20132 portfolio, not the original paper's overlapping long/short strategies."
+    },
+    {
+      "id": "value",
+      "name": "Deep value",
+      "file": "Portfolios_Formed_on_BE-ME_CSV.zip",
+      "column": "Hi 10",
+      "rules": "Highest book-to-market decile; June formation with lagged book equity; value weighted.",
+      "paper": "Fama & French (1992)",
+      "url": "https://doi.org/10.1111/j.1540-6261.1992.tb04398.x",
+      "fidelity": "Published French characteristic portfolio, not an investable fund or full original-paper replication."
+    },
+    {
+      "id": "small_value",
+      "name": "Small value",
+      "file": "6_Portfolios_2x3_CSV.zip",
+      "column": "SMALL HiBM",
+      "rules": "Small-cap half and highest book-to-market 30%; annual June formation; value weighted.",
+      "paper": "Fama & French (1993)",
+      "url": "https://doi.org/10.1016/0304-405X(93)90023-5",
+      "fidelity": "Published size/value intersection; not the long/short SMB or HML factor."
+    },
+    {
+      "id": "quality",
+      "name": "High quality",
+      "column": "P10",
+      "rules": "AQR highest quality decile, US long sample; value weighted. Quality combines profitability, growth, safety and payout.",
+      "paper": "Asness, Frazzini & Pedersen (2019)",
+      "url": "https://doi.org/10.1007/s11142-018-9470-2",
+      "fidelity": "AQR updated long-only quality portfolio; author notes methodology/data can differ from the paper. Published excess returns are converted to total returns using monthly bills."
+    },
+    {
+      "id": "investment",
+      "name": "Conservative investment",
+      "file": "Portfolios_Formed_on_INV_CSV.zip",
+      "column": "Lo 10",
+      "rules": "Lowest asset-growth decile; lagged fiscal asset growth and June formation; value weighted.",
+      "paper": "Fama & French (2015)",
+      "url": "https://doi.org/10.1016/j.jfineco.2014.10.010",
+      "fidelity": "French long-only investment sort, not the long/short CMA factor."
+    }
+  ],
+  "limitations": [
+    "Research portfolios are not ETFs or live stock-selection implementations. Constituents and executable trade ledgers are not supplied by these return files.",
+    "Long history uses the CRSP US market, not SPY or the S&P 500. Actual SPY is compared only in its available full calendar years.",
+    "Source histories are revised retrospectively. This is a current-vintage replay, not a point-in-time-certified reconstruction.",
+    "No fees, spreads, market impact or taxes. Trading and microcap capacity could change realized results. No paid data or AI used.",
+    "Monthly drawdowns omit intramonth losses. Rolling cohorts overlap and are not independent trials; percentages count years/cohorts, not stocks.",
+    "2019 onward is post-publication but not an untouched holdout; strategies were selected today. Historical outperformance alone does not authorize a buy recommendation."
+  ],
+  "quality_return_conversion": "AQR US highest quality decile excess return plus AQR Risk Free Rate sheet, both in decimal units; no cross-vendor risk-free proxy."
+}

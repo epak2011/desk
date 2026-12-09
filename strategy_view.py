@@ -3,6 +3,8 @@ from strategy_research import catalog, detail, ResearchUnavailable
 
 
 def render_strategies(st):
+    from academic_stock_research import render as render_academic
+    render_academic(st)
     from published_strategy_research import render as render_published
     render_published(st)
     st.divider()
