@@ -20,9 +20,11 @@ def _saved():
 def snapshot():return copy.deepcopy(_saved())
 def render(st):
  st.header('Academic stock portfolios')
- try:d=snapshot()
+ try:
+  from momentum_research import academic_snapshot
+  d=academic_snapshot()
  except ResearchUnavailable as exc:st.error(str(exc));return
  w=st.selectbox('Academic research period',d['windows'],format_func=lambda w:w['name'])
- names={s['id']:s['name'] for s in d['protocol']['strategies']};names.update(market='US market (CRSP)',SPY='SPY')
- st.dataframe([{'Portfolio':names[r['id']],'Annualized %':r['cagr_pct'],'Average year %':r['mean_year_pct'],'Median year %':r['median_year_pct'],'Monthly drawdown %':r['max_drawdown_pct'],'Ending $10,000':r['final_value']} for r in w['results']],hide_index=True)
+ names={s['id']:s['name'] for s in d['protocol']['strategies']};names.update(market='US market (CRSP)',SPY='SPY',QQQ='QQQ')
+ st.dataframe([{'Portfolio':names[r['id']],'Annualized %':r['cagr_pct'],'Average year %':r['mean_year_pct'],'Median year %':r['median_year_pct'],'Monthly drawdown %':r['max_drawdown_pct'],'Ending $10,000':r['final_value'],'Years ahead of SPY':f"{r['comparisons']['SPY']['better']}/{r['comparisons']['SPY']['years']}" if 'SPY' in r['comparisons'] else 'Benchmark / unavailable','Years ahead of QQQ':f"{r['comparisons']['QQQ']['better']}/{r['comparisons']['QQQ']['years']}" if 'QQQ' in r['comparisons'] else 'Benchmark / unavailable'} for r in w['results']],hide_index=True)
  st.warning('Research portfolio histories, not executable stock-selection replicas. Zero added costs/taxes. Pre-1993 US market is not SPY. No live strategy activated.')

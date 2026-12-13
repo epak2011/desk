@@ -18,6 +18,7 @@ import etf_research
 import fund_simulator
 import pullback_research
 import valuation_research
+import momentum_research
 import academic_stock_research
 import published_strategy_research
 from api_auth import AuthenticationUnavailable, TokenVerificationError, VerifiedIdentity, verify_access_token
@@ -316,6 +317,22 @@ def performance_tracker_csv(request: Request, identity: OwnerIdentity):
 def strategies_catalog(request: Request):
     try:
         return strategy_research.catalog()
+    except strategy_research.ResearchUnavailable as exc:
+        _http_error(request, 503, "research_unavailable", str(exc))
+
+
+@app.get("/v1/strategies/momentum-review")
+def momentum_review_study(request: Request):
+    try:
+        return momentum_research.snapshot()
+    except strategy_research.ResearchUnavailable as exc:
+        _http_error(request, 503, "research_unavailable", str(exc))
+
+
+@app.get("/v1/strategies/academic-stocks-v2")
+def academic_stock_study_v2(request: Request):
+    try:
+        return momentum_research.academic_snapshot()
     except strategy_research.ResearchUnavailable as exc:
         _http_error(request, 503, "research_unavailable", str(exc))
 
