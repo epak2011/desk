@@ -1,0 +1,18 @@
+{
+ "study_id":"momentum_benchmark_review_v1",
+ "frozen":"2026-12-13",
+ "objective":"Improve the proportion of complete calendar years ahead of BOTH SPY and QQQ, while reporting CAGR, average/median year and drawdown. No parameter sweep or best-variant selection for live use.",
+ "capital":10000,"end":"2025-12","costs_and_taxes":0,
+ "variants":[
+  {"id":"momentum","name":"Original momentum decile","rule":"French Hi PRIOR: value-weighted winners, prior months 12 through 2, reconstituted monthly."},
+  {"id":"broader","name":"Broader momentum blend","rule":"50% French Hi PRIOR and 50% PRIOR 9, rebalanced monthly. Equal capital between two value-weighted deciles; not a true capitalization-weighted top quintile."},
+  {"id":"quality_blend","name":"Momentum + quality","rule":"50% momentum decile and 50% AQR US high-quality decile; rebalance monthly. Independent portfolios may overlap; not a joint quality-and-momentum stock screen."},
+  {"id":"market_blend","name":"Momentum + US market","rule":"50% momentum decile and 50% French US market total return, rebalanced monthly."},
+  {"id":"trend","name":"Momentum with trend gate","rule":"Hold momentum decile for a month only when its own compounded return over the preceding 12 complete months is positive; otherwise 0%-yield cash. Uses previous month-end information; no same-month returns enter the signal."}
+ ],
+ "windows":[["long",1964,2025],["qqq",2000,2025],["early",2000,2012],["later",2013,2025]],
+ "interpretation":"Fixed variations selected before this run. Later 2013–2025 is a chronological robustness check, not an untouched holdout: historical outcomes are already public. No claim that a variant's improvement is statistically established.",
+ "head_to_head_windows":[["fund_common",2011,2025],["stock_long",2001,2025]],
+ "head_to_head_convention":"One $10,000 account scaled from the preceding December closing value, no subsequent deposits. Top 3 reuses the existing continuing-account daily curve (annual January close rebalance, prior-year return <200%, historical S&P members). Actual ETF adjusted closes retain embedded expenses. All comparison drawdowns use month-end values including initial capital; daily drawdowns separately where available. No synthetic leveraged history before inception.",
+ "limitations":["Research-portfolio histories do not supply executable constituent trades; these variants are not validated live strategies.","Percentage wins count years, not stocks. 'Both' requires beating both benchmarks in the same year. Same means within 0.01 percentage point.","All variants and periods are displayed, including failures. Overlapping rolling cohorts are not independent observations.","Current-vintage historical data can be revised. Existing Top 3 membership/corporate-action reconstruction is conditional, not vendor-certified.","No added costs/taxes. Actual fund expenses are embedded and not deducted again. Monthly drawdowns omit intramonth lows.","QQQ starts in March 1999; full-calendar-year QQQ comparisons begin 2000. No QQQ returns are invented earlier."]
+}
