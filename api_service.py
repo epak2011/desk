@@ -15,6 +15,7 @@ import api_repository
 import strategy_research
 import standalone_research
 import etf_research
+import strategy_coverage
 import fund_simulator
 import pullback_research
 import valuation_research
@@ -321,6 +322,14 @@ def strategies_catalog(request: Request):
         _http_error(request, 503, "research_unavailable", str(exc))
 
 
+@app.get("/v1/strategies/2026-ytd")
+def strategy_2026_ytd(request: Request):
+    try:
+        return strategy_coverage.snapshot()
+    except strategy_research.ResearchUnavailable as exc:
+        _http_error(request, 503, "research_unavailable", str(exc))
+
+
 @app.get("/v1/strategies/momentum-review")
 def momentum_review_study(request: Request):
     try:
@@ -395,6 +404,14 @@ def fund_strategies(request: Request):
         return etf_research.snapshot()
     except strategy_research.ResearchUnavailable as exc:
         _http_error(request, 503, "research_unavailable", str(exc))
+
+
+@app.post("/v1/strategies/funds/compare-current")
+def compare_current_fund_scenario(request: Request, scenario: fund_simulator.FundRequest):
+    try:
+        return fund_simulator.simulate(scenario, completed_years_only=True)
+    except (ValueError, strategy_research.ResearchUnavailable) as exc:
+        _http_error(request, 422 if isinstance(exc, ValueError) else 503, "invalid_research_scenario" if isinstance(exc, ValueError) else "research_unavailable", str(exc))
 
 
 @app.post("/v1/strategies/funds/compare")

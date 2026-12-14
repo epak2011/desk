@@ -26,9 +26,16 @@ class FundRequest(BaseModel):
 
 @lru_cache(maxsize=1)
 def _prices():
+    return _load_prices('etf-prices-v1')
+
+@lru_cache(maxsize=1)
+def _prices_latest():
+    return _load_prices('etf-prices-v2')
+
+def _load_prices(stem):
     try:
-        raw=(ROOT/'etf-prices-v1.json.gz').read_bytes()
-        meta=json.loads((ROOT/'etf-prices-v1.manifest.json').read_text())
+        raw=(ROOT/f'{stem}.json.gz').read_bytes()
+        meta=json.loads((ROOT/f'{stem}.manifest.json').read_text())
         if hashlib.sha256(raw).hexdigest()!=meta['sha256']: raise ValueError('digest')
         d=json.loads(gzip.decompress(raw))
         if d['tickers']!=TICKERS or len(d['dates'])!=len(d['prices']) or len(d['dates'])!=meta['rows']: raise ValueError('coverage')
@@ -65,8 +72,8 @@ def _account(dates, prices, weights, amount, funding, schedule):
     days=(date.fromisoformat(dates[-1])-date.fromisoformat(dates[0])).days
     return {'final_value':value,'contributions':contributed,'profit':value-contributed,'total_return_pct':(unit-1)*100,'annualized_return_pct':(unit**(365.25/days)-1)*100,'max_drawdown_pct':drawdown*100,'median_year_pct':statistics.median(returns),'mean_year_pct':statistics.mean(returns),'best_year_pct':max(returns),'worst_year_pct':min(returns),'annual':annual,'points':points,'purchases':purchase_count}
 
-def simulate(request: FundRequest):
-    data,digest=_prices()
+def simulate(request: FundRequest, completed_years_only=False):
+    data,digest=_prices_latest() if request.end>date(2025,12,31) else _prices()
     start,end=request.start.isoformat(),request.end.isoformat()
     if request.funding not in ['lump_sum','recurring']:raise ValueError('Choose one-time or recurring funding.')
     if start<data['start'] or end>data['end'] or start>=end:raise ValueError(f"Choose dates from {data['start']} through {data['end']}, with end after start.")
@@ -81,39 +88,47 @@ def simulate(request: FundRequest):
     for name,weights in portfolios:
         for schedule in schedules:
             rows.append({'id':str(len(rows)),'name':name,'frequency':schedule,'weights':dict(zip(TICKERS,weights)),**_account(dates,prices,weights,request.amount,request.funding,schedule)})
-    spy=rows[0];qqq=next(r for r in rows if r['name']=='QQQ' and r['frequency']==schedules[0])
-    for row in rows:
-        row['purchase_mix_gross_expense_pct']=portfolio_fee(row['weights'])
-        row['illustrative_gross_cost_per_10000']=row['purchase_mix_gross_expense_pct']*100
-        for key,control in [('spy',spy),('qqq',qqq)]:
-            row['gap_'+key]=row['final_value']-control['final_value']
-            gaps=[a['return_pct']-b['return_pct'] for a,b in zip(row['annual'],control['annual'])]
-            row['years_'+key]={'better':sum(g>1e-8 for g in gaps),'same':sum(abs(g)<=1e-8 for g in gaps),'worse':sum(g< -1e-8 for g in gaps),'denominator':len(gaps)}
     partial=[]
     for year in sorted(set(day[:4] for day in dates)):
         first=data['dates'][bisect.bisect_left(data['dates'],year+'-01-01')]
         last=data['dates'][bisect.bisect_right(data['dates'],year+'-12-31')-1]
-        if dates[0]>first or dates[-1]<last:partial.append(int(year))
-    return {'schema_version':1,'study_id':'fund_simulator_v1','research_only':True,'eligible_to_implement':False,'request':request.model_dump(mode='json'),'price_sha256':digest,'start':dates[0],'end':dates[-1],'results':rows,'partial_years':partial,'expenses':disclosure(), 'note':'Own scenario comparison, not a reproduction of undisclosed Instagram rules. Actual ETF history only. Weights allocate purchases without rebalancing. Commissions/taxes/cash yield zero; fund expenses and financing embedded. Recurring cash is available monthly; quarterly buys first sessions of March, June, September and December.'}
+        # A cache ending during the year is not a complete calendar year.
+        terminal_partial=(year==data['end'][:4] and data['end'][5:]<'12-28')
+        if dates[0]>first or dates[-1]<last or terminal_partial:partial.append(int(year))
+    completed=[int(y) for y in sorted(set(day[:4] for day in dates)) if int(y) not in partial]
+    spy=rows[0];qqq=next(r for r in rows if r['name']=='QQQ' and r['frequency']==schedules[0])
+    for row in rows:
+        row['purchase_mix_gross_expense_pct']=portfolio_fee(row['weights'])
+        row['illustrative_gross_cost_per_10000']=row['purchase_mix_gross_expense_pct']*100
+        complete_returns=[a['return_pct'] for a in row['annual'] if a['year'] in completed]
+        row['completed_year_stats']={'mean_pct':statistics.mean(complete_returns) if complete_returns else None,'median_pct':statistics.median(complete_returns) if complete_returns else None}
+        for key in ['spy','qqq']:
+            control=next(r for r in rows if r['name']==key.upper() and r['frequency']==(row['frequency'] if completed_years_only else schedules[0]))
+            row['gap_'+key]=row['final_value']-control['final_value']
+            gaps=[a['return_pct']-b['return_pct'] for a,b in zip(row['annual'],control['annual']) if not completed_years_only or a['year'] in completed]
+            row['years_'+key]={'better':sum(g>1e-8 for g in gaps),'same':sum(abs(g)<=1e-8 for g in gaps),'worse':sum(g< -1e-8 for g in gaps),'denominator':len(gaps)}
+    return {'schema_version':1,'study_id':'fund_simulator_v1','research_only':True,'eligible_to_implement':False,'request':request.model_dump(mode='json'),'price_sha256':digest,'start':dates[0],'end':dates[-1],'results':rows,'partial_years':partial,**({'completed_years':completed,'data_through':data['end']} if completed_years_only else {}),'expenses':disclosure(), 'note':'Own scenario comparison, not a reproduction of undisclosed Instagram rules. Actual ETF history only. Weights allocate purchases without rebalancing. Commissions/taxes/cash yield zero; fund expenses and financing embedded. Recurring cash is available monthly; quarterly buys first sessions of March, June, September and December.'}
 
 def render(st):
     import pandas as pd
     st.header('Build your investment comparison')
+    history,_=_prices_latest();latest=date.fromisoformat(history['end'])
     with st.form('fund_scenario'):
         funding=st.selectbox('How money goes in',['lump_sum','recurring'],format_func=lambda v:'One-time investment' if v=='lump_sum' else 'Money available monthly')
         amount=st.number_input('Amount ($) — upfront or available each month',min_value=1.,max_value=100000000.,value=10000.)
-        start=st.date_input('From',value=date(2011,1,3),min_value=date(2011,1,3),max_value=date(2025,12,30))
-        end=st.date_input('To',value=date(2025,12,31),min_value=date(2011,1,4),max_value=date(2025,12,31))
+        start=st.date_input('From',value=date(2011,1,3),min_value=date(2011,1,3),max_value=latest)
+        end=st.date_input('To',value=latest,min_value=date(2011,1,4),max_value=latest)
         weights={ticker:st.number_input(ticker+' allocation %',min_value=0.,max_value=100.,value=100. if ticker=='QQQ' else 0.) for ticker in TICKERS}
         run=st.form_submit_button('Run comparison')
     if run or 'fund_scenario_result' not in st.session_state:
-        try:st.session_state['fund_scenario_result']=simulate(FundRequest(start=start,end=end,amount=amount,funding=funding,weights=weights))
+        try:st.session_state['fund_scenario_result']=simulate(FundRequest(start=start,end=end,amount=amount,funding=funding,weights=weights),completed_years_only=True)
         except (ValueError,ResearchUnavailable) as exc:st.error(str(exc));return
     d=st.session_state['fund_scenario_result']
     st.caption(f"Applied scenario: {d['start']}–{d['end']} · {d['request']['funding']} · ${d['request']['amount']:,.0f}")
     lines={f"{r['name']} · {r['frequency']}":pd.Series({p['date']:p['value'] for p in r['points']}) for r in d['results'] if r['name'] in ['Your portfolio','SPY','QQQ']}
     st.line_chart(pd.DataFrame(lines))
-    st.dataframe([{'Portfolio':r['name'],'Schedule':r['frequency'],'Ending balance':r['final_value'],'Profit':r['profit'],'Median year %':r['median_year_pct'],'Average year %':r['mean_year_pct'],'Max drawdown %':r['max_drawdown_pct']} for r in d['results']],hide_index=True)
+    st.dataframe([{'Portfolio':r['name'],'Schedule':r['frequency'],'Ending balance':r['final_value'],'Profit':r['profit'],'Median completed year %':r['completed_year_stats']['median_pct'],'Average completed year %':r['completed_year_stats']['mean_pct'],'Max drawdown %':r['max_drawdown_pct']} for r in d['results']],hide_index=True)
+    st.caption('Partial years excluded from complete-year averages and win counts: '+', '.join(map(str,d['partial_years'])))
     st.caption(d['note'])
     st.subheader('Fund expenses — already reflected in historical returns')
     st.dataframe(d['expenses']['funds'],hide_index=True)

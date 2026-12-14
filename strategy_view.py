@@ -3,6 +3,12 @@ from strategy_research import catalog, detail, ResearchUnavailable
 
 
 def render_strategies(st):
+    from strategy_coverage import render as render_ytd
+    render_ytd(st)
+    from fund_simulator import render as render_builder
+    with st.expander("Customize index / leveraged investment through latest available session"):
+        render_builder(st)
+    st.divider()
     from momentum_research import render as render_momentum
     render_momentum(st)
     from academic_stock_research import render as render_academic
