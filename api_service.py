@@ -19,6 +19,7 @@ import strategy_coverage
 import fund_simulator
 import pullback_research
 import valuation_research
+import january_comparison
 import momentum_research
 import academic_stock_research
 import published_strategy_research
@@ -326,6 +327,16 @@ def strategies_catalog(request: Request):
 def strategy_2026_ytd(request: Request):
     try:
         return strategy_coverage.snapshot()
+    except strategy_research.ResearchUnavailable as exc:
+        _http_error(request, 503, "research_unavailable", str(exc))
+
+
+@app.get("/v1/strategies/january-winners")
+def january_winners_comparison(request: Request, start_year: int=2001, end_year: int=2025, period: str='history'):
+    try:
+        return january_comparison.comparison(start_year, end_year, period)
+    except ValueError as exc:
+        _http_error(request, 422, "invalid_comparison_period", str(exc))
     except strategy_research.ResearchUnavailable as exc:
         _http_error(request, 503, "research_unavailable", str(exc))
 
