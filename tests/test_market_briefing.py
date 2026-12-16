@@ -1,0 +1,146 @@
+from copy import deepcopy
+from datetime import datetime, timezone
+from unittest.mock import MagicMock
+import json
+import pandas as pd
+import pytest
+import market_briefing as briefing
+import worker
+import email_delivery
+
+NOW = datetime(2026, 12, 16, 14, 20, tzinfo=timezone.utc)
+
+
+def valid_snapshot():
+    return {'day': '2026-12-16', 'generated_at': NOW.isoformat(), 'engine_version': 'test',
+        'portfolio_stance': 'Mixed', 'opportunity_action': 'hold_off', 'entry_timing': 'Neutral',
+        'why_today_fallback': 'RSP tracks the equal-weight S&P 500.',
+        'assets': {symbol: {'last': 10000, 'change_pct': -1, 'observed_at': '2026-12-15'} for symbol in briefing.CORE_ASSETS},
+        'macro': {'ism': 52, 'unemployment': 4.1, 'hy_oas_bps': 350, 'yield_curve_bps': 30,
+                  'observations': {key: {'observed_at': '2026-12-01' if key in ('ism', 'unemployment') else '2026-12-15'} for key in briefing.MACRO_LIMITS}},
+        'signals': {'t1_ism': 'CLEAR'}, 'snapshot_id': 'frozen-123'}
+
+
+@pytest.mark.parametrize('stamp, expected', [
+    ('2026-12-16T14:15:00+00:00', True), ('2026-07-15T13:15:00+00:00', True),
+    ('2026-12-19T14:15:00+00:00', False), ('2026-12-16T14:14:00+00:00', False),
+    ('2026-12-16T15:30:00+00:00', False), ('2026-07-15T14:55:00+00:00', False)])
+def test_schedule_obeys_eastern_dst_weekdays_and_deadline(stamp, expected):
+    assert briefing.briefing_due(datetime.fromisoformat(stamp)) is expected
+
+
+def test_new_download_does_not_make_stale_observations_fresh():
+    snapshot = valid_snapshot()
+    briefing.validate_for_delivery(snapshot, NOW)
+    snapshot['assets']['SPY']['observed_at'] = '2026-12-14'
+    with pytest.raises(ValueError, match='withheld'):
+        briefing.validate_for_delivery(snapshot, NOW)
+    snapshot = valid_snapshot()
+    snapshot['macro']['observations']['unemployment']['observed_at'] = '2026-08-01'
+    assert not briefing.audit_snapshot(snapshot, NOW)['executable']
+
+
+def test_holiday_session_and_future_observations():
+    after_holiday = datetime(2026, 12, 28, 14, 20, tzinfo=timezone.utc)
+    assert briefing.latest_completed_session(after_holiday).isoformat() == '2026-12-24'
+    snapshot = valid_snapshot()
+    snapshot['assets']['QQQ']['observed_at'] = '2027-01-01'
+    assert not briefing.audit_snapshot(snapshot, NOW)['executable']
+
+
+def test_snapshot_requires_recent_completed_refresh_same_et_day():
+    snapshot = valid_snapshot()
+    snapshot['generated_at'] = '2026-12-16T12:00:00+00:00'
+    with pytest.raises(ValueError, match='30 minutes'):
+        briefing.validate_for_delivery(snapshot, NOW)
+
+
+def test_renderer_uses_canonical_values_escapes_and_names_proxies():
+    snapshot = valid_snapshot()
+    snapshot['why_today'] = 'Wrong Russell 2000 text'
+    snapshot['risks'] = ['<script>alert(1)</script>']
+    result = briefing.render(snapshot, app_url='https://desk.example', unsubscribe_url='https://desk.example/?unsubscribe=token')
+    assert '10,000.00' in result['html']
+    assert '<script>' not in result['html']
+    assert '&lt;script&gt;' in result['html']
+    assert 'Russell 2000' not in result['html']
+    assert 'equal-weight S&amp;P 500' in result['html']
+    assert 'not an equity sentiment index' in result['html']
+    assert 'https://desk.example/market' in result['html']
+    assert 'hold_off' not in result['subject']
+    assert result['text'] and 'Unsubscribe' in result['text']
+
+
+def test_daily_key_does_not_change_when_snapshot_refreshes():
+    assert briefing.delivery_key(' USER@EXAMPLE.COM ', '2026-12-16') == briefing.delivery_key('user@example.com', '2026-12-16')
+    assert briefing.delivery_key('user@example.com', '2026-12-17') != briefing.delivery_key('user@example.com', '2026-12-16')
+
+
+def test_queue_freezes_one_snapshot_and_expires_morning_message(monkeypatch):
+    for key, value in {'MARKET_BRIEFING_ENABLED':'true', 'NOTIFICATIONS_ENABLED':'true',
+        'RESEND_API_KEY':'test', 'NOTIFICATION_FROM_EMAIL':'desk@example.com',
+        'APP_BASE_URL':'https://desk.example', 'UNSUBSCRIBE_SECRET':'test'}.items():
+        monkeypatch.setenv(key, value)
+    users = MagicMock(return_value=[{'user_id':'test-user', 'state': {'notification_preferences': {'email':'user@example.com'}}}])
+    enqueue = MagicMock(return_value='row-1')
+    monkeypatch.setattr(worker.backend, 'notification_users', users)
+    monkeypatch.setattr(worker.backend, 'enqueue_notification', enqueue)
+    assert worker.queue_market_briefings(valid_snapshot(), now=NOW)['queued'] == 1
+    users.assert_called_once_with(channel='market_briefing')
+    assert enqueue.call_args.kwargs['expires_at'] == '2026-12-16T10:30:00-05:00'
+    assert enqueue.call_args.kwargs['text_body']
+    stale = valid_snapshot()
+    stale['assets']['SPY']['observed_at'] = '2026-12-01'
+    with pytest.raises(ValueError):
+        worker.queue_market_briefings(stale, now=NOW)
+    assert enqueue.call_count == 1
+
+
+def test_delivery_retry_uses_same_provider_idempotency_key(monkeypatch):
+    response = MagicMock()
+    response.read.return_value = b'{"id":"accepted-123"}'
+    urlopen = MagicMock()
+    urlopen.return_value.__enter__.return_value = response
+    monkeypatch.setattr(email_delivery.urllib.request, 'urlopen', urlopen)
+    settings = email_delivery.DeliveryConfig(True, 'key', 'desk@example.com')
+    for _ in range(2):
+        email_delivery.send_email(recipient='user@example.com', subject='Market', html='<p>Market</p>',
+            text='Market', config=settings, idempotency_key='notification-row-1')
+    for call in urlopen.call_args_list:
+        request = call.args[0]
+        assert request.get_header('Idempotency-key') == 'notification-row-1'
+        assert json.loads(request.data)['text'] == 'Market'
+
+
+def test_market_observation_date_is_history_date():
+    frame = pd.DataFrame({'Close': range(100, 160)}, index=pd.date_range('2026-09-01', periods=60))
+    assert worker._series_snapshot(frame, 'SPY')['observed_at'] == '2026-10-30'
+
+
+def test_missing_macro_signal_is_unknown_not_clear():
+    result = worker._streamlit_regime_score(assets={}, macro={})
+    assert set(result['signals'].values()) == {'UNKNOWN'}
+
+
+def test_unsubscribe_api_requires_signed_identity_and_never_returns_account(monkeypatch):
+    from fastapi.testclient import TestClient
+    import api_service
+    import unsubscribe
+    monkeypatch.setenv('UNSUBSCRIBE_SECRET', 'test-secret')
+    changed = MagicMock(return_value=True)
+    monkeypatch.setattr(api_service.api_repository.backend_layer, 'unsubscribe_notifications', changed)
+    client = TestClient(api_service.app)
+    assert client.post('/v1/notifications/unsubscribe', json={'token':'invalid'}).status_code == 422
+    changed.assert_not_called()
+    token = unsubscribe.create_token('user-123', 'user@example.com', 'test-secret')
+    response = client.post('/v1/notifications/unsubscribe', json={'token':token})
+    assert response.json() == {'status':'unsubscribed'}
+    changed.assert_called_once_with('user-123', 'user@example.com')
+
+
+def test_intraday_refresh_cannot_certify_yesterdays_prices_as_current():
+    snapshot = valid_snapshot()
+    afternoon = datetime(2026, 12, 16, 19, 0, tzinfo=timezone.utc)
+    result = briefing.audit_snapshot(snapshot, afternoon)
+    assert not result['executable']
+    assert result['expected_equity_session'] == '2026-12-16'

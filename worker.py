@@ -43,6 +43,7 @@ import market_news
 import crypto_regime
 import ism_data
 import email_delivery
+import market_briefing
 import notification_engine
 import unsubscribe
 from pm_view import _messages_create, _dossier_contract_issues, get_decision_dossier, get_pm_view
@@ -68,7 +69,7 @@ OUTCOME_SCORE_VERSION = engine_evaluation.EVALUATION_VERSION
 OUTCOME_MIN_AGE_DAYS = 7
 RULE_ENGINE_VERSION = "rules-2026.08-d"
 CRYPTO_REGIME_MODEL_VERSION = "crypto-cycle-2026.09.08-a"
-MARKET_REGIME_SCHEMA_VERSION = 4
+MARKET_REGIME_SCHEMA_VERSION = 5
 
 
 REGIME_NEWS_QUERIES = {
@@ -248,6 +249,8 @@ def _series_snapshot(frame, ticker: str) -> dict:
     peak5 = float(close.tail(5).max()) if len(close) >= 5 else None
     return {
         "last": round(last, 4),
+        "observed_at": close.index[-1].date().isoformat(),
+        "source": "Yahoo Finance adjusted daily history",
         "change_pct": round((last / previous - 1) * 100, 4) if previous else None,
         "return_5d_pct": round((last / float(close.iloc[-6]) - 1) * 100, 4) if len(close) >= 6 else None,
         "return_20d_pct": round((last / float(close.iloc[-21]) - 1) * 100, 4) if len(close) >= 21 else None,
@@ -259,47 +262,72 @@ def _series_snapshot(frame, ticker: str) -> dict:
     }
 
 
+def _fred_observations(series_id: str, limit: int = 24) -> list[dict]:
+    """Keep observation dates; a new download must not make old data fresh."""
+    import pandas as pd
+    for attempt in range(2):
+        try:
+            request = urllib.request.Request(
+                f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={urllib.parse.quote(series_id)}"
+            )
+            with urllib.request.urlopen(request, timeout=10, context=ssl.create_default_context(cafile=certifi.where())) as response:
+                frame = pd.read_csv(response)
+            date_column = frame.columns[0]
+            frame[series_id] = pd.to_numeric(frame[series_id], errors="coerce")
+            return [{"observed_at": str(row[date_column])[:10], "value": float(row[series_id]),
+                     "source": "FRED", "series_id": series_id}
+                    for _, row in frame.dropna(subset=[series_id]).tail(limit).iterrows()]
+        except Exception:
+            continue
+    return []
+
+
 def _fred_values(series_id: str, limit: int = 24) -> list[float]:
-    """Read recent FRED values using the same public series as Streamlit."""
+    return [row["value"] for row in _fred_observations(series_id, limit)]
+
+
+def _fear_greed_observation() -> dict:
     try:
-        import pandas as pd
-        url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={urllib.parse.quote(series_id)}"
-        frame = pd.read_csv(url).tail(limit)
-        values = pd.to_numeric(frame[series_id], errors="coerce").dropna()
-        return [float(value) for value in values]
+        request = urllib.request.Request("https://api.alternative.me/fng/", headers={"User-Agent": "TradingDesk/1.0"})
+        with urllib.request.urlopen(request, timeout=5, context=ssl.create_default_context(cafile=certifi.where())) as response:
+            item = (json.loads(response.read().decode("utf-8")).get("data") or [{}])[0]
+        observed = datetime.fromtimestamp(int(item["timestamp"]), timezone.utc)
+        if not 0 <= (datetime.now(timezone.utc) - observed).total_seconds() <= 3 * 86400:
+            return {}
+        return {"value": int(item["value"]), "label": str(item.get("value_classification") or ""),
+                "observed_at": observed.isoformat(), "source": "Alternative.me crypto sentiment proxy"}
     except Exception:
-        return []
+        return {}
 
 
 def _fear_greed_value() -> tuple[int | None, str | None]:
-    try:
-        request = urllib.request.Request("https://api.alternative.me/fng/", headers={"User-Agent": "TradingDesk/1.0"})
-        with urllib.request.urlopen(request, timeout=5) as response:
-            item = (json.loads(response.read().decode("utf-8")).get("data") or [{}])[0]
-        return int(item.get("value")), str(item.get("value_classification") or "") or None
-    except Exception:
-        return None, None
+    item = _fear_greed_observation()
+    return item.get("value"), item.get("label")
 
 
 def _macro_regime_inputs() -> dict:
     ism_rows = ism_data.manufacturing_pmi_rows()
-    ism = [row["value"] for row in ism_rows]
-    unemp = _fred_values("UNRATE")
-    hy = _fred_values("BAMLH0A0HYM2")
-    curve = _fred_values("T10Y2Y")
-    fed, rrp, tga = _fred_values("WALCL"), _fred_values("WLRRAL"), _fred_values("WTREGEN")
-    fear_greed, fear_greed_label = _fear_greed_value()
-    return {
-        "ism": ism[-1] if ism else None,
-        "unemployment": unemp[-1] if unemp else None,
-        "unemployment_previous": unemp[-2] if len(unemp) >= 2 else None,
-        "hy_oas_bps": hy[-1] * 100 if hy else None,
-        "yield_curve_bps": curve[-1] * 100 if curve else None,
-        "fed_now": fed[-1] if fed else None, "fed_previous": fed[-2] if len(fed) >= 2 else None,
-        "rrp_now": rrp[-1] if rrp else None, "rrp_previous": rrp[-2] if len(rrp) >= 2 else None,
-        "tga_now": tga[-1] if tga else None, "tga_previous": tga[-2] if len(tga) >= 2 else None,
-        "fear_greed": fear_greed, "fear_greed_label": fear_greed_label,
-    }
+    series = {key: _fred_observations(name) for key, name in {
+        "unemployment": "UNRATE", "hy_oas_bps": "BAMLH0A0HYM2", "yield_curve_bps": "T10Y2Y",
+        "fed_now": "WALCL", "rrp_now": "WLRRAL", "tga_now": "WTREGEN"}.items()}
+    result, observations = {}, {}
+    for key, rows in series.items():
+        multiplier = 100 if key in {"hy_oas_bps", "yield_curve_bps"} else 1
+        result[key] = rows[-1]["value"] * multiplier if rows else None
+        if rows:
+            observations[key] = {k: v for k, v in rows[-1].items() if k != "value"}
+        previous_key = "unemployment_previous" if key == "unemployment" else key.replace("_now", "_previous")
+        if previous_key != key:
+            result[previous_key] = rows[-2]["value"] if len(rows) >= 2 else None
+    result["ism"] = ism_rows[-1]["value"] if ism_rows else None
+    if ism_rows:
+        observations["ism"] = {"observed_at": ism_rows[-1]["date"], "source": "ISM Manufacturing report"}
+    fear = _fear_greed_observation()
+    result["fear_greed"], result["fear_greed_label"] = fear.get("value"), fear.get("label")
+    if fear:
+        observations["fear_greed"] = {k: v for k, v in fear.items() if k not in {"value", "label"}}
+    result["observations"] = observations
+    return result
 
 
 def _streamlit_regime_score(*, assets: dict, macro: dict) -> dict:
@@ -311,10 +339,12 @@ def _streamlit_regime_score(*, assets: dict, macro: dict) -> dict:
     hy_bps, fg = macro.get("hy_oas_bps"), macro.get("fear_greed")
     ism = macro.get("ism")
     unemployment, unemployment_previous = macro.get("unemployment"), macro.get("unemployment_previous")
-    t1 = "WARNING" if ism is not None and ism < 50 else "CLEAR"
+    t1 = "UNKNOWN" if ism is None else "WARNING" if ism < 50 else "CLEAR"
     rising = unemployment is not None and unemployment_previous is not None and unemployment > unemployment_previous
     falling = unemployment is not None and unemployment_previous is not None and unemployment < unemployment_previous
-    if unemployment is not None and unemployment >= 4.2 and rising:
+    if unemployment is None or unemployment_previous is None:
+        t2 = "UNKNOWN"
+    elif unemployment >= 4.2 and rising:
         t2 = "FIRING"
     elif unemployment is not None and unemployment >= 4.2 and falling:
         t2 = "RETREATING"
@@ -322,14 +352,16 @@ def _streamlit_regime_score(*, assets: dict, macro: dict) -> dict:
         t2 = "APPROACHING"
     else:
         t2 = "CLEAR"
-    if hy_bps is not None and hy_bps >= 600:
+    if hy_bps is None:
+        t3 = "UNKNOWN"
+    elif hy_bps >= 600:
         t3 = "FIRING"
     elif hy_bps is not None and hy_bps >= 450:
         t3 = "ELEVATED"
     else:
         t3 = "CLEAR"
     curve = macro.get("yield_curve_bps")
-    curve_state = "INVERTED" if curve is not None and curve < 0 else "FLAT" if curve is not None and curve < 50 else "STEEPENING"
+    curve_state = "UNKNOWN" if curve is None else "INVERTED" if curve is not None and curve < 0 else "FLAT" if curve is not None and curve < 50 else "STEEPENING"
 
     score, drivers, risks = 0, [], []
     if spx20 is not None and spx50 is not None:
@@ -612,15 +644,16 @@ def refresh_market_regime_daily(payload: dict | None = None) -> dict:
     stance = canonical["window"]
     reasons = list(canonical["drivers"] + canonical["risks"])
     generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    market_day = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
     saved = backend.read_json_table("market_regime_daily", limit=3)
-    previous = next((row for day, row in saved.items() if day != date.today().isoformat()), {}) if isinstance(saved, dict) else {}
+    previous = next((row for day, row in saved.items() if day != market_day), {}) if isinstance(saved, dict) else {}
     result = {
         "schema_version": MARKET_REGIME_SCHEMA_VERSION,
         "generated_at": generated_at,
         "data_as_of": generated_at,
         "freshness": "fresh",
         "engine_version": RULE_ENGINE_VERSION,
-        "day": date.today().isoformat(),
+        "day": market_day,
         "portfolio_stance": stance,
         "score": score,
         "reasons": reasons,
@@ -639,10 +672,14 @@ def refresh_market_regime_daily(payload: dict | None = None) -> dict:
     }
     result.update(_regime_decision_context(stance=stance, score=score, assets=assets, errors=errors, previous=previous, canonical=canonical, macro=macro))
     result["why_today_fallback"] = result["why_today"]
-    result["why_today"], result["why_today_source"] = _claude_regime_context(
-        snapshot=result,
-        fallback=result["why_today_fallback"],
-    )
+    # App and email use the same grounded explanation. Avoid unverified AI facts
+    # and extra model calls in the recurring market refresh path.
+    result["why_today_source"] = "rules_fallback"
+    result["data_trust"] = market_briefing.audit_snapshot(result)
+    if not result["data_trust"]["executable"]:
+        result["freshness"] = "blocked"
+        result["opportunity_action"] = "Data unavailable"
+    result["snapshot_id"] = hashlib.sha256(json.dumps(result, sort_keys=True, default=str).encode()).hexdigest()[:24]
     backend.upsert_json_table("market_regime_daily", "day", result["day"], result, source=result["source"])
     return result
 
@@ -699,6 +736,8 @@ def drain_notification_outbox(limit: int = 10) -> dict:
                 subject=row["subject"],
                 html=row["html"],
                 config=config,
+                text=row.get("text_body"),
+                idempotency_key=f"notification-{row['id']}",
             )
             backend.complete_notification(row["id"], provider_id)
             sent += 1
@@ -764,7 +803,7 @@ def queue_daily_user_digests(*, now: datetime | None = None) -> dict:
             empty += 1
             continue
         token = unsubscribe.create_token(user_id, recipient, secret)
-        unsubscribe_url = f"{base_url}/?unsubscribe={urllib.parse.quote(token)}"
+        unsubscribe_url = f"{base_url}/email-preferences?token={urllib.parse.quote(token)}"
         message_html = notification_engine.render_digest_html(events, unsubscribe_url=unsubscribe_url)
         inserted = backend.enqueue_notification(
             user_id=user_id,
@@ -775,6 +814,37 @@ def queue_daily_user_digests(*, now: datetime | None = None) -> dict:
         )
         queued += 1 if inserted else 0
     return {"enabled": True, "users": len(users), "queued": queued, "empty": empty}
+
+
+def queue_market_briefings(snapshot: dict, *, now: datetime | None = None) -> dict:
+    """Freeze the just-completed canonical snapshot into one morning email/user."""
+    current = now or datetime.now(timezone.utc)
+    if not market_briefing.briefing_due(current):
+        return {"queued": 0, "waiting": True}
+    config = email_delivery.config_from_env()
+    base_url = os.environ.get("APP_BASE_URL", "").strip().rstrip("/")
+    secret = os.environ.get("UNSUBSCRIBE_SECRET", "").strip()
+    enabled = os.environ.get("MARKET_BRIEFING_ENABLED", "").lower() == "true"
+    if not enabled or not config.ready or not base_url or not secret:
+        raise RuntimeError("Market briefing delivery is not configured; legacy cutover is not ready.")
+    market_briefing.validate_for_delivery(snapshot, current)
+    users = backend.notification_users(channel="market_briefing")
+    day = current.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+    expires = current.astimezone(ZoneInfo("America/New_York")).replace(hour=10, minute=30, second=0, microsecond=0)
+    queued = 0
+    for user in users:
+        prefs = (user.get("state") or {}).get("notification_preferences") or {}
+        recipient = str(prefs.get("email") or "").strip().lower()
+        user_id = user["user_id"]
+        token = unsubscribe.create_token(user_id, recipient, secret)
+        message = market_briefing.render(snapshot, app_url=base_url,
+            unsubscribe_url=f"{base_url}/email-preferences?token={urllib.parse.quote(token)}")
+        inserted = backend.enqueue_notification(user_id=user_id,
+            digest_key=market_briefing.delivery_key(recipient, day), recipient=recipient,
+            subject=message["subject"], html=message["html"], text_body=message["text"],
+            expires_at=expires.isoformat())
+        queued += int(bool(inserted))
+    return {"queued": queued, "subscribers": len(users), "snapshot_id": snapshot.get("snapshot_id")}
 
 
 def _gha_warning(message: str) -> None:

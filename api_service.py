@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 import api_repository
+import unsubscribe
 import strategy_research
 import standalone_research
 import etf_research
@@ -136,6 +137,24 @@ def health():
 @app.get("/v1/app-manifest")
 def app_manifest():
     return api_repository.app_manifest()
+
+
+@app.post("/v1/notifications/unsubscribe")
+def unsubscribe_email(request: Request, payload: dict[str, Any]):
+    """A signed link authorizes opt-out only; no account data is returned."""
+    secret = os.environ.get("UNSUBSCRIBE_SECRET", "").strip()
+    if not secret:
+        _http_error(request, 503, "email_unavailable", "Email preferences are temporarily unavailable.")
+    token = str(payload.get("token") or "")
+    if len(token) > 2048:
+        _http_error(request, 422, "invalid_link", "This email preference link is invalid or expired.")
+    try:
+        verified = unsubscribe.verify_token(token, secret)
+    except ValueError:
+        _http_error(request, 422, "invalid_link", "This email preference link is invalid or expired.")
+    _run(request, api_repository.backend_layer.unsubscribe_notifications, verified["user_id"], verified["email"])
+    # Same response for an already-disabled/missing subscription.
+    return {"status": "unsubscribed"}
 
 
 @app.get("/v1/regime")

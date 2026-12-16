@@ -37,7 +37,7 @@ def parse_manufacturing_pmi(markup: str) -> list[dict]:
     match = re.search(
         r"Manufacturing PMI(?:\s*®)?\s+registered\s+([0-9]+(?:\.[0-9]+)?)\s+percent\s+in\s+"
         r"([A-Za-z]+),\s+([0-9.]+)\s+percentage points?\s+"
-        r"(?:above|below)\s+the\s+([A-Za-z]+)\s+figure\s+of\s+"
+        r"(?:above|below|higher\s+than|lower\s+than)\s+the\s+([A-Za-z]+)\s+figure\s+of\s+"
         r"([0-9]+(?:\.[0-9]+)?)\s+percent",
         text,
         re.IGNORECASE,
@@ -66,7 +66,9 @@ def parse_manufacturing_pmi(markup: str) -> list[dict]:
         text,
         re.IGNORECASE,
     )
-    report_year = int(year_match.group(1)) if year_match else date.today().year
+    if not year_match:
+        return []
+    report_year = int(year_match.group(1))
     previous_year = report_year - 1 if previous_number > current_number else report_year
     return [
         {"date": f"{previous_year:04d}-{previous_number:02d}-01", "value": float(previous_value)},

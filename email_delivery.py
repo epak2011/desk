@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import os
+import ssl
+import certifi
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -33,7 +35,7 @@ def config_from_env() -> DeliveryConfig:
     )
 
 
-def send_email(*, recipient: str, subject: str, html: str, config: DeliveryConfig | None = None) -> str:
+def send_email(*, recipient: str, subject: str, html: str, config: DeliveryConfig | None = None, text: str | None = None, idempotency_key: str | None = None) -> str:
     settings = config or config_from_env()
     if not settings.ready:
         raise DeliveryError("Email delivery is disabled or incompletely configured.")
@@ -46,15 +48,17 @@ def send_email(*, recipient: str, subject: str, html: str, config: DeliveryConfi
             "to": [recipient],
             "subject": subject,
             "html": html,
+            **({"text": text} if text else {}),
         }).encode("utf-8"),
         method="POST",
         headers={
             "Authorization": f"Bearer {settings.api_key}",
             "Content-Type": "application/json",
+            **({"Idempotency-Key": idempotency_key} if idempotency_key else {}),
         },
     )
     try:
-        with urllib.request.urlopen(request, timeout=15) as response:
+        with urllib.request.urlopen(request, timeout=15, context=ssl.create_default_context(cafile=certifi.where())) as response:
             payload = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         raise DeliveryError(f"Email provider rejected the request ({exc.code}).") from None

@@ -23,6 +23,13 @@ class IsmDataTests(unittest.TestCase):
             ],
         )
 
+    def test_accepts_lower_than_wording_in_november_report(self):
+        report = REPORT.replace('below the July', 'lower than the July')
+        self.assertEqual(ism_data.parse_manufacturing_pmi(report)[-1]['value'], 54.6)
+
+    def test_does_not_invent_year_for_undated_report(self):
+        self.assertEqual(ism_data.parse_manufacturing_pmi(REPORT.replace('August 2026', 'August')), [])
+
     @mock.patch("ism_data.urllib.request.urlopen")
     def test_fetches_previous_month_report_first(self, urlopen):
         response = mock.MagicMock()

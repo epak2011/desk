@@ -1,0 +1,54 @@
+name: Daily Market Outlook briefing
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Refresh app only, test delivery, enroll verified account, or send morning briefing'
+        type: choice
+        options: [refresh, test, enroll, send]
+        default: refresh
+      recipient:
+        description: 'Verified app email for explicit test/enroll only'
+        type: string
+        required: false
+  schedule:
+    # Both UTC offsets; Python gates Eastern time and the database deduplicates.
+    # Retry window also tolerates GitHub scheduled-run delays.
+    - cron: '15,35,55 13,14 * * 1-5'
+permissions:
+  contents: read
+concurrency:
+  group: daily-market-outlook
+  cancel-in-progress: false
+jobs:
+  briefing:
+    if: vars.MARKET_BRIEFING_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      NOTIFICATIONS_ENABLED: ${{ secrets.NOTIFICATIONS_ENABLED }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      NOTIFICATION_FROM_EMAIL: ${{ secrets.NOTIFICATION_FROM_EMAIL }}
+      UNSUBSCRIBE_SECRET: ${{ secrets.UNSUBSCRIBE_SECRET }}
+      MARKET_BRIEFING_ENABLED: ${{ vars.MARKET_BRIEFING_ENABLED }}
+      APP_BASE_URL: https://tradingdeskinvestments.lovable.app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install backend dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Refresh app snapshot and send validated briefing
+        env:
+          BRIEFING_MODE: ${{ inputs.mode }}
+          BRIEFING_RECIPIENT: ${{ inputs.recipient }}
+        run: |
+          case "$BRIEFING_MODE" in
+            refresh) python send_market_briefing.py --refresh-only ;;
+            test) python send_market_briefing.py --test-recipient "$BRIEFING_RECIPIENT" ;;
+            enroll) python send_market_briefing.py --enroll "$BRIEFING_RECIPIENT" ;;
+            *) python send_market_briefing.py ;;
+          esac

@@ -370,6 +370,8 @@ def _create_backend_schema() -> None:
                 """
             )
             cur.execute("ALTER TABLE notification_outbox ENABLE ROW LEVEL SECURITY")
+            cur.execute("ALTER TABLE notification_outbox ADD COLUMN IF NOT EXISTS text_body TEXT")
+            cur.execute("ALTER TABLE notification_outbox ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ")
             cur.execute(
                 """
                 CREATE INDEX IF NOT EXISTS notification_outbox_status_idx
@@ -405,6 +407,8 @@ def enqueue_notification(
     recipient: str,
     subject: str,
     html: str,
+    text_body: str | None = None,
+    expires_at: str | None = None,
 ) -> str | None:
     """Queue one idempotent email. Existing digest keys are never duplicated."""
     row_id = str(uuid.uuid4())
@@ -414,12 +418,12 @@ def enqueue_notification(
             cur.execute(
                 """
                 INSERT INTO notification_outbox
-                    (id, user_id, digest_key, recipient, subject, html, status, updated_at)
-                VALUES (%s::uuid, %s::uuid, %s, %s, %s, %s, 'queued', NOW())
+                    (id, user_id, digest_key, recipient, subject, html, text_body, expires_at, status, updated_at)
+                VALUES (%s::uuid, %s::uuid, %s, %s, %s, %s, %s, %s::timestamptz, 'queued', NOW())
                 ON CONFLICT (digest_key) DO NOTHING
                 RETURNING id::text
                 """,
-                (row_id, str(user_id), str(digest_key), str(recipient), str(subject), str(html)),
+                (row_id, str(user_id), str(digest_key), str(recipient), str(subject), str(html), text_body, expires_at),
             )
             row = cur.fetchone()
             return str(row[0]) if row else None
@@ -434,8 +438,13 @@ def claim_notifications(*, limit: int = 10, max_attempts: int = 3) -> list[dict[
                 """
                 WITH claimed AS (
                     SELECT id
-                    FROM notification_outbox
-                    WHERE status IN ('queued', 'retry')
+                    FROM notification_outbox n0
+                    WHERE EXISTS (SELECT 1 FROM user_app_state u WHERE u.user_id = n0.user_id
+                        AND LOWER(u.value->'notification_preferences'->>'email') = LOWER(n0.recipient)
+                        AND COALESCE((u.value->'notification_preferences'->>'delivery_enabled')::boolean, FALSE))
+                      AND (status IN ('queued', 'retry') OR (status = 'sending' AND started_at < NOW() - INTERVAL '5 minutes'))
+                      AND (expires_at IS NULL OR expires_at > NOW())
+                      AND created_at > NOW() - INTERVAL '23 hours'
                       AND attempts < %s
                     ORDER BY created_at
                     FOR UPDATE SKIP LOCKED
@@ -446,12 +455,12 @@ def claim_notifications(*, limit: int = 10, max_attempts: int = 3) -> list[dict[
                     started_at = NOW(), updated_at = NOW(), error = NULL
                 FROM claimed
                 WHERE n.id = claimed.id
-                RETURNING n.id::text, n.recipient, n.subject, n.html, n.attempts
+                RETURNING n.id::text, n.recipient, n.subject, n.html, n.attempts, n.text_body
                 """,
                 (max(1, int(max_attempts)), max(1, int(limit))),
             )
             return [
-                {"id": row[0], "recipient": row[1], "subject": row[2], "html": row[3], "attempts": row[4]}
+                {"id": row[0], "recipient": row[1], "subject": row[2], "html": row[3], "attempts": row[4], "text_body": row[5]}
                 for row in cur.fetchall()
             ]
 
@@ -505,8 +514,10 @@ def notification_outbox_health() -> dict[str, int]:
     }
 
 
-def notification_users() -> list[dict[str, Any]]:
+def notification_users(*, channel: str = "daily_digest") -> list[dict[str, Any]]:
     """Return opted-in authenticated users for server-side digest generation."""
+    if channel not in {"daily_digest", "market_briefing"}:
+        raise ValueError("Unknown notification channel.")
     ensure_backend_schema()
     with db_connection() as conn:
         with conn.cursor() as cur:
@@ -514,16 +525,44 @@ def notification_users() -> list[dict[str, Any]]:
                 """
                 SELECT user_id::text, value
                 FROM user_app_state
-                WHERE COALESCE((value->'notification_preferences'->>'daily_digest')::boolean, FALSE) = TRUE
+                WHERE COALESCE((value->'notification_preferences'->>%s)::boolean, FALSE) = TRUE
                   AND COALESCE(value->'notification_preferences'->>'delivery_enabled', 'false')::boolean = TRUE
                   AND COALESCE(value->'notification_preferences'->>'email', '') <> ''
-                """
+                """,
+                (channel,),
             )
             return [
                 {"user_id": str(user_id), "state": value or {}}
                 for user_id, value in cur.fetchall()
                 if isinstance(value, dict)
             ]
+
+
+def verified_email_account(email: str) -> str | None:
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id::text FROM auth.users WHERE LOWER(email) = %s AND email_confirmed_at IS NOT NULL", (str(email).strip().lower(),))
+            row = cur.fetchone()
+            return str(row[0]) if row else None
+
+
+def enroll_market_briefing(email: str) -> bool:
+    """Operator migration only: enroll one existing verified app account by email."""
+    ensure_backend_schema()
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                INSERT INTO user_app_state (user_id, value, updated_at)
+                SELECT id, jsonb_build_object('notification_preferences',
+                    jsonb_build_object('market_briefing', TRUE, 'delivery_enabled', TRUE, 'email', LOWER(email))), NOW()
+                FROM auth.users WHERE LOWER(email) = %s AND email_confirmed_at IS NOT NULL
+                ON CONFLICT (user_id) DO UPDATE
+                SET value = jsonb_set(user_app_state.value, '{notification_preferences}',
+                    COALESCE(user_app_state.value->'notification_preferences', '{}'::jsonb) ||
+                    EXCLUDED.value->'notification_preferences', TRUE), updated_at = NOW()
+                RETURNING user_id
+            """, (str(email).strip().lower(),))
+            return cur.fetchone() is not None
 
 
 def unsubscribe_notifications(user_id: str, email: str) -> bool:
