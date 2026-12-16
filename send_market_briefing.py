@@ -1,0 +1,76 @@
+"""Operator/cron entry point. No live send without explicit configuration."""
+from __future__ import annotations
+import argparse
+import json
+import os
+from pathlib import Path
+import market_briefing
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--preview', type=Path, help='Render saved app snapshot locally; never sends.')
+    parser.add_argument('--snapshot', type=Path, help='Input JSON for local preview only.')
+    parser.add_argument('--refresh-only', action='store_true', help='Refresh and audit the app; never send.')
+    parser.add_argument('--test-recipient', help='One explicit delivery test to an existing verified account.')
+    parser.add_argument('--enroll', help='Enroll an existing verified app account; migration only.')
+    args = parser.parse_args()
+    import worker
+    if args.preview:
+        if args.snapshot:
+            snapshot = json.loads(args.snapshot.read_text())
+            if 'regime' in snapshot:
+                envelope = snapshot
+                snapshot = dict(envelope['regime'], **{k: envelope['meta'].get(k) for k in ('generated_at', 'engine_version')})
+        else:
+            snapshot = next(iter(worker.backend.read_json_table('market_regime_daily', limit=1).values()))
+        message = market_briefing.render(snapshot, app_url='https://tradingdeskinvestments.lovable.app',
+            unsubscribe_url='https://tradingdeskinvestments.lovable.app/email-preferences?token=preview-only')
+        args.preview.write_text(message['html'])
+        args.preview.with_suffix('.txt').write_text(message['text'])
+        print('Preview rendered. No email sent.')
+        return
+    if args.refresh_only:
+        snapshot = worker.refresh_market_regime_daily({'source': 'market_briefing_verification'})
+        print(json.dumps({'snapshot_id': snapshot.get('snapshot_id'), 'day': snapshot['day'], 'data_trust': snapshot['data_trust']}))
+        if not snapshot['data_trust']['executable']:
+            raise SystemExit('App snapshot refreshed, but required observations are missing or stale.')
+        return
+    config = worker.email_delivery.config_from_env()
+    if not config.ready or not os.environ.get('UNSUBSCRIBE_SECRET') or os.environ.get('MARKET_BRIEFING_ENABLED', '').lower() != 'true':
+        raise SystemExit('Delivery blocked: configure email provider, sender, unsubscribe signing and enable flag before cutover.')
+    if args.test_recipient:
+        recipient = args.test_recipient.strip().lower()
+        user_id = worker.backend.verified_email_account(recipient)
+        if not user_id:
+            raise SystemExit('Test recipient must be an existing verified Trading Desk account.')
+        snapshot = worker.refresh_market_regime_daily({'source': 'market_briefing_delivery_test'})
+        market_briefing.validate_for_delivery(snapshot)
+        token = worker.unsubscribe.create_token(user_id, recipient, os.environ['UNSUBSCRIBE_SECRET'])
+        base = os.environ.get('APP_BASE_URL', '').rstrip('/')
+        message = market_briefing.render(snapshot, app_url=base, unsubscribe_url=f'{base}/email-preferences?token={token}')
+        receipt = worker.email_delivery.send_email(recipient=recipient, subject='[Delivery test] ' + message['subject'],
+            html=message['html'], text=message['text'], config=config,
+            idempotency_key='test-' + market_briefing.delivery_key(recipient, snapshot['day']))
+        print(json.dumps({'provider_accepted': True, 'provider_id': receipt, 'snapshot_id': snapshot.get('snapshot_id')}))
+        return
+    if args.enroll:
+        if not worker.backend.enroll_market_briefing(args.enroll):
+            raise SystemExit('Enrollment requires an existing verified Trading Desk account.')
+        print('Market briefing subscription enabled for the verified account.')
+        return
+    if not market_briefing.briefing_due():
+        print('Outside weekday 9:15–10:30 ET delivery window. No send.')
+        return
+    # Refresh synchronously, then validate, then freeze/queue, then deliver.
+    # Never depend on a separate queued refresh finishing before an email run.
+    snapshot = worker.refresh_market_regime_daily({'source': 'morning_market_briefing'})
+    queued = worker.queue_market_briefings(snapshot)
+    result = worker.drain_notification_outbox()
+    print(json.dumps({'briefing': queued, 'delivery': result}))
+    if not queued.get('subscribers') or result.get('failed'):
+        raise SystemExit('Market briefing not ready: no subscribers or delivery failure.')
+
+
+if __name__ == '__main__':
+    main()

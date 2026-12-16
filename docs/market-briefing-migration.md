@@ -1,0 +1,36 @@
+# Market Outlook / daily email migration
+
+## Contract
+
+The worker owns `market_regime_daily`. `/v1/regime`, Lovable's Market Outlook page and the email consume the same saved snapshot. Email never fetches Google Apps Script or independently computes a market call. Snapshot IDs and engine versions identify the exact read. The app's current canonical rules remain authoritative; the old Google score (for example 1.06) and the app's integer opportunity score are different models and must not be presented as interchangeable.
+
+Source fixes in this release: November ISM uses “lower than,” which the old parser missed; missing macro inputs are UNKNOWN rather than CLEAR; equity and macro observations retain their original dates; source validation is separate from generated time. Daily prose is deterministic from the snapshot, avoiding invented index names or additional AI charges. Alternative.me sentiment is explicitly a crypto proxy.
+
+## Morning email
+
+Weekdays, target 9:15 ET. GitHub checks both DST UTC offsets and retries through a bounded 10:30 ET window; GitHub cron delivery is approximate, not an exact-minute SLA. Refresh completes synchronously before validation and queuing. Required equity inputs must include the latest completed U.S. session; after 10 ET on a trading day they must include today's observations. Required monthly inputs have a 75-day maximum observation age; daily credit/curve inputs 10 days. Missing/stale inputs withhold the briefing. These are operational freshness limits, not economic release-calendar certification.
+
+The email includes the current call, grounded explanation, SPY/QQQ/RSP/HYG/VIX, macro signals, sentiment, drivers/risks, watch triggers, forward watch, source-linked news and available crypto context. The legacy script's AI calendar/scenario prose is not migrated as verified evidence: the current app does not supply a verified event calendar. Forward watch contains the app's monitoring conditions. Do not claim identical legacy content or numeric score parity.
+
+One stable recipient/day key deduplicates refreshes, versions and reruns. The frozen HTML/text body is persisted once. Provider retries use the outbox UUID as a Resend Idempotency-Key (24-hour retention); retryable rows are limited to 23 hours. Morning messages expire at 10:30 ET. Interrupted sends may be retried with that same key. A current opt-out or changed delivery address prevents claiming an old queued message.
+
+## Deployment / activation
+
+1. Deploy this code and run **Daily Market Outlook briefing → refresh**. Verify `/v1/regime` schema 5, required observation dates, data trust and snapshot ID in Lovable.
+2. Use Resend with an owned, verified sending subdomain. No new paid plan is required by this implementation; do not purchase one automatically.
+3. Configure encrypted GitHub Actions secrets `RESEND_API_KEY`, `NOTIFICATION_FROM_EMAIL`, `UNSUBSCRIBE_SECRET`, and `NOTIFICATIONS_ENABLED=true`. The API host must use the same `UNSUBSCRIBE_SECRET`; do not expose it to the browser. Existing `DATABASE_URL` stays server-side.
+4. Set the repository variable `MARKET_BRIEFING_ENABLED=true` only as part of cutover. Until enabled the scheduled job is skipped. Explicit manual refresh does not require email credentials. Test/enroll modes require the configured sender and enable flag, but no subscriber exists until enrollment.
+5. Run manual workflow **test** with the existing verified app email. This does not enroll the address or consume the daily scheduled-send key. Verify both provider acceptance and inbox receipt. Test reruns on the same date intentionally reuse an idempotency key and fail closed if a changed body conflicts; they do not silently send multiple messages.
+6. Verify `/email-preferences?token=...` and the signed POST opt-out work; GET alone does not unsubscribe. Re-enroll only with the user's authorization.
+7. Reversibly disable the legacy Google email path (preserve code, triggers and archived scans; do not permanently delete). Enroll the verified app email via manual **enroll** mode. Check the first new morning briefing and record its provider/inbox receipt.
+8. If cutover fails, disable the repository variable, cancel pending outbox rows and restore the legacy email guard. Do not run both daily senders in parallel.
+
+The legacy script must remain active until step 5 succeeds. A successful local render or provider adapter unit test is not a delivery receipt.
+
+## Commands
+
+- Preview without sending: `python send_market_briefing.py --snapshot /path/snapshot.json --preview /path/preview.html`
+- Refresh app without sending: `python send_market_briefing.py --refresh-only`
+- Test only to an existing verified account: `python send_market_briefing.py --test-recipient ADDRESS`
+- Authorized migration enrollment: `python send_market_briefing.py --enroll ADDRESS`
+- Scheduled production run: `python send_market_briefing.py`

@@ -939,6 +939,8 @@ def regime_payload(snapshot: Mapping[str, Any]) -> dict[str, Any]:
     """Package the saved canonical regime without recomputing it in the client."""
     allowed = (
         "schema_version",
+        "snapshot_id",
+        "why_today_source",
         "day",
         "portfolio_stance",
         "score",
