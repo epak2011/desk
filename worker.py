@@ -25,7 +25,7 @@ import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from zoneinfo import ZoneInfo
 
@@ -268,7 +268,7 @@ def _fred_observations(series_id: str, limit: int = 24) -> list[dict]:
     for attempt in range(2):
         try:
             request = urllib.request.Request(
-                f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={urllib.parse.quote(series_id)}"
+                f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={urllib.parse.quote(series_id)}&cosd={(date.today() - timedelta(days=730)).isoformat()}"
             )
             with urllib.request.urlopen(request, timeout=10, context=ssl.create_default_context(cafile=certifi.where())) as response:
                 frame = pd.read_csv(response)
