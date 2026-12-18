@@ -51,7 +51,7 @@ def main():
         message = market_briefing.render(snapshot, app_url=base, unsubscribe_url=f'{base}/email-preferences?token={token}')
         receipt = worker.email_delivery.send_email(recipient=recipient, subject='[Delivery test] ' + message['subject'],
             html=message['html'], text=message['text'], config=config,
-            idempotency_key='test-' + market_briefing.delivery_key(recipient, snapshot['day']))
+            idempotency_key='test-' + market_briefing.delivery_key(recipient, snapshot['day']) + '-' + snapshot['snapshot_id'])
         print(json.dumps({'provider_accepted': True, 'provider_id': receipt, 'snapshot_id': snapshot.get('snapshot_id')}))
         return
     if args.enroll:
