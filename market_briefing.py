@@ -80,7 +80,7 @@ def validate_for_delivery(snapshot, now=None):
         raise ValueError('Market briefing requires a completed app snapshot from the last 30 minutes and current ET day.')
     audit = audit_snapshot(snapshot, current)
     if not audit['executable']:
-        raise ValueError('Market briefing withheld: required source observations are missing or stale.')
+        raise ValueError('Market briefing withheld: ' + '; '.join(audit['issues']))
     return audit
 
 

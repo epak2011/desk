@@ -144,3 +144,29 @@ def test_intraday_refresh_cannot_certify_yesterdays_prices_as_current():
     result = briefing.audit_snapshot(snapshot, afternoon)
     assert not result['executable']
     assert result['expected_equity_session'] == '2026-12-16'
+
+
+def test_fred_retries_transient_timeout_preserving_observation_date(monkeypatch):
+    from io import StringIO
+    response = MagicMock()
+    response.__enter__.return_value = StringIO("observation_date,T10Y2Y\n2026-12-15,0.18\n")
+    fetch = MagicMock(side_effect=[TimeoutError(), TimeoutError(), response])
+    monkeypatch.setattr(worker.urllib.request, 'urlopen', fetch)
+    rows = worker._fred_observations('T10Y2Y')
+    assert fetch.call_count == 3
+    assert fetch.call_args.kwargs['timeout'] == 20
+    assert rows == [{'observed_at': '2026-12-15', 'value': 0.18, 'source': 'FRED', 'series_id': 'T10Y2Y'}]
+
+
+def test_fred_exhaustion_remains_missing(monkeypatch):
+    fetch = MagicMock(side_effect=TimeoutError())
+    monkeypatch.setattr(worker.urllib.request, 'urlopen', fetch)
+    assert worker._fred_observations('T10Y2Y') == []
+    assert fetch.call_count == 3
+
+
+def test_validation_identifies_failed_source():
+    snapshot = valid_snapshot()
+    snapshot['macro']['yield_curve_bps'] = None
+    with pytest.raises(ValueError, match='yield_curve_bps: missing or stale'):
+        briefing.validate_for_delivery(snapshot, NOW)

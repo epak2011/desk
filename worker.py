@@ -265,12 +265,12 @@ def _series_snapshot(frame, ticker: str) -> dict:
 def _fred_observations(series_id: str, limit: int = 24) -> list[dict]:
     """Keep observation dates; a new download must not make old data fresh."""
     import pandas as pd
-    for attempt in range(2):
+    for attempt in range(3):
         try:
             request = urllib.request.Request(
                 f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={urllib.parse.quote(series_id)}&cosd={(date.today() - timedelta(days=730)).isoformat()}"
             )
-            with urllib.request.urlopen(request, timeout=10, context=ssl.create_default_context(cafile=certifi.where())) as response:
+            with urllib.request.urlopen(request, timeout=20, context=ssl.create_default_context(cafile=certifi.where())) as response:
                 frame = pd.read_csv(response)
             date_column = frame.columns[0]
             frame[series_id] = pd.to_numeric(frame[series_id], errors="coerce")
@@ -307,9 +307,13 @@ def _fear_greed_value() -> tuple[int | None, str | None]:
 
 def _macro_regime_inputs() -> dict:
     ism_rows = ism_data.manufacturing_pmi_rows()
-    series = {key: _fred_observations(name) for key, name in {
+    series_names = {
         "unemployment": "UNRATE", "hy_oas_bps": "BAMLH0A0HYM2", "yield_curve_bps": "T10Y2Y",
-        "fed_now": "WALCL", "rrp_now": "WLRRAL", "tga_now": "WTREGEN"}.items()}
+        "fed_now": "WALCL", "rrp_now": "WLRRAL", "tga_now": "WTREGEN"}
+    # Independent downloads share a bounded retry budget instead of serial timeouts.
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        downloaded = pool.map(_fred_observations, series_names.values())
+        series = dict(zip(series_names, downloaded))
     result, observations = {}, {}
     for key, rows in series.items():
         multiplier = 100 if key in {"hy_oas_bps", "yield_curve_bps"} else 1
