@@ -950,6 +950,9 @@ def regime_payload(snapshot: Mapping[str, Any]) -> dict[str, Any]:
         "macro_rule_audit",
         "news",
         "news_errors",
+        "economic_calendar",
+        "calendar_coverage",
+        "briefing_evidence_checked_at",
         "signals",
         "errors",
         "source",
@@ -1003,7 +1006,7 @@ def _top_contract_news(value: Any, *, limit: int = 5) -> list[dict[str, Any]]:
         source = str(row.get("source") or "").strip()
         if (
             not market_news.is_us_or_global_market_story(row)
-            or re.match(r"^(how|what|why|who|watch)\b", title, re.I)
+            or re.match(r"^(how|what|why|who|watch|is|are|buy|sell)\b", title, re.I)
             or re.search(r":\s*what\b", title, re.I)
             or re.search(r"\b(may|could|outlook)\b|lessons from history", title, re.I)
             or ".." in title

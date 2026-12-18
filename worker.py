@@ -44,6 +44,7 @@ import crypto_regime
 import ism_data
 import email_delivery
 import market_briefing
+import market_briefing_sources
 import notification_engine
 import unsubscribe
 from pm_view import _messages_create, _dossier_contract_issues, get_decision_dossier, get_pm_view
@@ -134,7 +135,7 @@ def _select_top_regime_news(stories: list[dict], *, limit: int = 5) -> list[dict
         return bool(
             title
             and market_news.is_us_or_global_market_story(story)
-            and not re.match(r"^(how|what|why|who|watch)\b", title, re.I)
+            and not re.match(r"^(how|what|why|who|watch|is|are|buy|sell)\b", title, re.I)
             and not re.search(r":\s*what\b", title, re.I)
             and not re.search(r"\b(may|could|outlook)\b|lessons from history", title, re.I)
             and ".." not in title
@@ -158,7 +159,7 @@ def _select_top_regime_news(stories: list[dict], *, limit: int = 5) -> list[dict
     for cluster in clusters:
         best = max(
             cluster,
-            key=lambda row: (row.get("impact_score") or 0, row.get("published_at") or ""),
+            key=lambda row: (bool(row.get("summary")), row.get("impact_score") or 0, row.get("published_at") or ""),
         )
         representatives.append({
             **best,
@@ -643,6 +644,10 @@ def refresh_market_regime_daily(payload: dict | None = None) -> dict:
         raise RuntimeError(f"Regime refresh requires SPY history: {errors.get('SPY', 'unavailable')}")
     macro = _macro_regime_inputs()
     news, news_errors = _fetch_regime_news()
+    evidence = market_briefing_sources.collect()
+    for story in evidence["news"]:
+        story["impact_score"] = sum(weight for term, weight in _NEWS_IMPACT_TERMS.items() if term in story["title"].lower())
+    news = _select_top_regime_news(news + evidence["news"], limit=5)
     canonical = _streamlit_regime_score(assets=assets, macro=macro)
     score = canonical["score"]
     stance = canonical["window"]
@@ -667,6 +672,9 @@ def refresh_market_regime_daily(payload: dict | None = None) -> dict:
         "macro": macro,
         "news": news,
         "news_errors": news_errors,
+        "economic_calendar": evidence["calendar"],
+        "calendar_coverage": evidence["calendar_coverage"],
+        "briefing_evidence_checked_at": evidence["checked_at"],
         "signals": canonical["signals"],
         "crypto_regime": _crypto_regime_snapshot(
             frames.get("BTC-USD"), frames.get("ETH-USD"), frames.get("ETH-BTC"),

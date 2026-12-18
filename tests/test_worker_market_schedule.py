@@ -276,6 +276,7 @@ class WorkerMarketScheduleTests(unittest.TestCase):
         self.assertIn("API key", result["reason"])
         enqueue.assert_not_called()
 
+    @patch("worker.market_briefing_sources.collect", return_value={"news":[], "calendar":[], "calendar_coverage":{}, "checked_at":"2026-12-18T12:00:00Z"})
     @patch("worker.backend.upsert_json_table")
     @patch("worker._fetch_regime_news", return_value=([{
         "title": "Digital asset policy update", "url": "https://example.com/story",
@@ -284,7 +285,7 @@ class WorkerMarketScheduleTests(unittest.TestCase):
     }], {}))
     @patch("worker._macro_regime_inputs", return_value={"hy_oas_bps": 265, "fear_greed": 69})
     @patch("worker._download_history")
-    def test_market_regime_job_persists_deterministic_snapshot(self, download, _macro, _news, upsert):
+    def test_market_regime_job_persists_deterministic_snapshot(self, download, _macro, _news, upsert, _evidence):
         dates = pd.bdate_range("2025-01-01", periods=220)
         download.return_value = pd.DataFrame({"Close": range(100, 320)}, index=dates)
         result = worker.process_job({"job_type": "market_regime_daily", "payload": {}, "ticker": None})

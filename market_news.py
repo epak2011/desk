@@ -27,7 +27,7 @@ _GLOBAL_MARKET_TERMS = re.compile(
     re.I,
 )
 _LOCAL_FOREIGN_TERMS = re.compile(
-    r"\b(australia|australian|asx|rba|sydney|new zealand|nzx|canada|tsx|"
+    r"\b(australia|australian|asx|rba|sydney|new zealand|nzx|canada|tsx|uk|united kingdom|"
     r"britain|british|ftse|india|sensex|nifty|singapore|sti|hong kong|hang seng)\b",
     re.I,
 )
