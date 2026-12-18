@@ -1,4 +1,6 @@
 import unittest
+import io
+import urllib.error
 from unittest.mock import MagicMock, patch
 
 import email_delivery
@@ -22,7 +24,28 @@ class EmailDeliveryTests(unittest.TestCase):
             recipient="user@example.com", subject="Test", html="<p>Test</p>", config=config
         )
         self.assertEqual(result, "provider-1")
+        request = urlopen.call_args.args[0]
+        self.assertTrue(request.get_header("User-agent").startswith("TradingDesk/"))
+        self.assertEqual(request.get_header("Accept"), "application/json")
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_provider_diagnostics_exclude_private_response_fields():
+    bodies = [
+        (b'{"cloudflare_error":true,"error_code":1010,"detail":"private@example.com key-secret"}', "client signature blocked"),
+        (b'{"name":"validation_error","message":"private@example.com key-secret"}', "validation_error"),
+        (b'{"name":"private@example.com key-secret"}', "403"),
+    ]
+    for body, expected in bodies:
+        error = urllib.error.HTTPError("https://api.resend.com/emails", 403, "Forbidden", {}, io.BytesIO(body))
+        with patch("email_delivery.urllib.request.urlopen", side_effect=error):
+            try:
+                email_delivery.send_email(recipient="user@example.com", subject="test", html="test", config=email_delivery.DeliveryConfig(True,"key-secret","desk@example.com"))
+                raise AssertionError("Expected provider rejection")
+            except email_delivery.DeliveryError as exc:
+                assert expected in str(exc)
+                assert "private@example.com" not in str(exc)
+                assert "key-secret" not in str(exc)

@@ -54,6 +54,8 @@ def send_email(*, recipient: str, subject: str, html: str, config: DeliveryConfi
         headers={
             "Authorization": f"Bearer {settings.api_key}",
             "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": "TradingDesk/1.0 (+https://tradingdeskinvestments.lovable.app)",
             **({"Idempotency-Key": idempotency_key} if idempotency_key else {}),
         },
     )
@@ -61,7 +63,17 @@ def send_email(*, recipient: str, subject: str, html: str, config: DeliveryConfi
         with urllib.request.urlopen(request, timeout=15, context=ssl.create_default_context(cafile=certifi.where())) as response:
             payload = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
-        raise DeliveryError(f"Email provider rejected the request ({exc.code}).") from None
+        # Classify only known error identifiers; never log provider bodies, addresses or keys.
+        reason = ""
+        try:
+            detail = json.loads(exc.read(8192).decode("utf-8"))
+            if detail.get("cloudflare_error") is True and detail.get("error_code") == 1010:
+                reason = ", client signature blocked"
+            elif detail.get("name") in {"validation_error", "restricted_api_key", "invalid_api_key", "missing_api_key", "rate_limit_exceeded"}:
+                reason = ", " + detail["name"]
+        except Exception:
+            pass
+        raise DeliveryError(f"Email provider rejected the request ({exc.code}{reason}).") from None
     except Exception:
         raise DeliveryError("Email provider is temporarily unavailable.") from None
     provider_id = str(payload.get("id") or "").strip()
