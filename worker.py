@@ -643,7 +643,9 @@ def refresh_market_regime_daily(payload: dict | None = None) -> dict:
             errors[symbol] = str(exc)[:180]
     if "SPY" not in assets:
         raise RuntimeError(f"Regime refresh requires SPY history: {errors.get('SPY', 'unavailable')}")
-    macro = _macro_regime_inputs()
+    saved = backend.read_json_table("market_regime_daily", limit=3)
+    macro = market_briefing_sources.retain_verified_macro(_macro_regime_inputs(),
+        saved if isinstance(saved, dict) else {}, market_briefing.MACRO_LIMITS)
     news, news_errors = _fetch_regime_news()
     evidence = market_briefing_sources.collect()
     for story in evidence["news"]:
@@ -655,7 +657,6 @@ def refresh_market_regime_daily(payload: dict | None = None) -> dict:
     reasons = list(canonical["drivers"] + canonical["risks"])
     generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     market_day = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
-    saved = backend.read_json_table("market_regime_daily", limit=3)
     previous = next((row for day, row in saved.items() if day != market_day), {}) if isinstance(saved, dict) else {}
     result = {
         "schema_version": MARKET_REGIME_SCHEMA_VERSION,

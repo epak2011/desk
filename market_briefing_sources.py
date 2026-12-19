@@ -168,3 +168,36 @@ def story_context(story):
     if re.search(r'\b(job|jobs|payroll|unemployment|gdp|growth)\b', text):
         return 'Growth and labor', 'Economic demand and labor conditions shape the earnings and credit backdrop.', 'Watch breadth and high-yield credit for confirmation rather than reacting to one headline.'
     return 'Equity and credit conditions', 'Company and market developments matter when they change earnings expectations or risk appetite.', 'Watch whether the move broadens beyond the headline and holds through subsequent sessions.'
+
+
+def retain_verified_macro(macro, snapshots, limits, now=None):
+    """Retain dated, still-valid source observations when a download fails.
+
+    Cache age never substitutes for observation age; dates, source and paired prior
+    unemployment remain attached to their original saved observation.
+    """
+    now = now or datetime.now(timezone.utc)
+    today = now.astimezone(ET_ZONE).date()
+    result = dict(macro, observations=dict(macro.get('observations') or {}))
+    for key, max_age in limits.items():
+        current = result.get(key)
+        stamp = (result['observations'].get(key) or {}).get('observed_at')
+        try: current_date = datetime.fromisoformat(str(stamp).replace('Z','+00:00')).date()
+        except (TypeError,ValueError): current_date = None
+        for snapshot in snapshots.values():
+            cached = snapshot.get('macro') or {}
+            lineage = (cached.get('observations') or {}).get(key) or {}
+            try: observed = datetime.fromisoformat(str(lineage.get('observed_at')).replace('Z','+00:00')).date()
+            except (TypeError,ValueError): continue
+            value = cached.get(key)
+            import math
+            if not isinstance(value,(int,float)) or not math.isfinite(value) or not 0 <= (today-observed).days <= max_age:
+                continue
+            if current is not None and current_date is not None and current_date >= observed:
+                continue
+            result[key] = current = value
+            current_date = observed
+            result['observations'][key] = dict(lineage, retrieval='retained_verified_observation',
+                retained_from_snapshot=snapshot.get('generated_at'), retrieval_checked_at=now.isoformat())
+            if key == 'unemployment': result['unemployment_previous'] = cached.get('unemployment_previous')
+    return result

@@ -75,3 +75,19 @@ def test_detailed_email_contains_canonical_crypto_calendar_and_news_without_html
     payload = regime_payload(snapshot)['regime']
     assert payload['economic_calendar'] == snapshot['economic_calendar']
     assert payload['news'][0]['summary'] == '<script>bad</script>'  # Presentation escapes; API remains data.
+
+
+def test_retained_macro_preserves_original_period_and_does_not_make_stale_data_fresh():
+    saved={'day':{'generated_at':'2026-12-17T14:00:00Z','macro':{
+        'yield_curve_bps':18,'unemployment':4.0,'unemployment_previous':4.1,
+        'hy_oas_bps':350,'observations':{
+            'yield_curve_bps':{'observed_at':'2026-12-16','source':'FRED','series_id':'T10Y2Y'},
+            'unemployment':{'observed_at':'2026-11-01','source':'FRED'},
+            'hy_oas_bps':{'observed_at':'2026-11-15','source':'FRED'}}}}}
+    result=sources.retain_verified_macro({'yield_curve_bps':None,'unemployment':None,'hy_oas_bps':None},saved,briefing.MACRO_LIMITS,NOW)
+    assert result['yield_curve_bps']==18 and result['unemployment_previous']==4.1
+    assert result['observations']['yield_curve_bps']['observed_at']=='2026-12-16'
+    assert result['observations']['unemployment']['observed_at']=='2026-11-01'
+    assert result['hy_oas_bps'] is None
+    current={'yield_curve_bps':20,'observations':{'yield_curve_bps':{'observed_at':'2026-12-17'}}}
+    assert sources.retain_verified_macro(current,saved,briefing.MACRO_LIMITS,NOW)['yield_curve_bps']==20
