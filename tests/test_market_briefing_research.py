@@ -6,12 +6,12 @@ import legacy_email_template
 import market_briefing
 from public_contract import regime_payload
 
-URL = 'https://example.com/official-release'
+URL = 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20261218a.htm'
 SNAPSHOT = {'day':'2026-12-18','generated_at':'2026-12-18T14:15:00+00:00','change_label':'Unchanged','watch_triggers':['Canonical condition only']}
 
 def response(url=URL):
     story = {key:'Evidence' for key in research.FIELDS}
-    story.update(url=url,headline='Source-backed event',what_happened='A verified event occurred.')
+    story.update(url=url,headline='Source-backed event',what_happened='A verified event occurred.',published_at='',event_type='Other')
     return {'content':[{'type':'web_search_tool_result','content':[{'type':'web_search_result','url':URL,'encrypted_content':'never inspect'}]},
         {'type':'text','text':json.dumps({'dc_summary':'Synthesis', 'dc_stories':[story], 'dc_watch_triggers':['Invented allocation']})}]}
 
@@ -32,7 +32,7 @@ def test_text_url_claims_are_not_search_evidence():
 def test_daily_cache_reuses_saved_result_without_paid_regeneration(monkeypatch):
     monkeypatch.setattr(research.backend,'has_database',lambda:True)
     connection = MagicMock(); cursor = connection.__enter__.return_value.cursor.return_value.__enter__.return_value
-    cursor.fetchone.return_value = ('ready',{'daily_context':{'dc_summary':'Already saved'}})
+    cursor.fetchone.return_value = ('ready',{'version':research.VERSION,'daily_context':{'dc_summary':'Already saved'}})
     monkeypatch.setattr(research.backend,'db_connection',lambda:connection)
     generation = MagicMock(); monkeypatch.setattr(research,'generate',generation)
     assert research.load_or_generate(SNAPSHOT,'existing-app-key')['status'] == 'ready'
@@ -77,3 +77,12 @@ def test_original_template_keeps_rich_shared_fields_in_order_and_escapes_them():
     assert 'Canonical condition only' in result['text'] and 'Invented allocation' not in result['text']
     news=[dict(story,title=story['headline'],research_source='daily_context')]
     assert regime_payload(dict(snapshot,news=news))['regime']['news'] == news
+
+
+def test_untrusted_economic_recap_and_future_period_are_rejected():
+    story={'url':'https://inflationtheguide.com/news/us-cpi-december-2026/','event_type':'Inflation','headline':'December CPI at 3.1%','what_happened':'December-to-December results'}
+    assert not research.valid_story(story,SNAPSHOT)
+    story['url']='https://www.bls.gov/news.release/cpi.nr0.htm'
+    assert not research.valid_story(story,SNAPSHOT)
+    story.update(headline='November CPI update',what_happened='Prior-period release',published_at='2026-12-20T12:00:00Z')
+    assert not research.valid_story(story,SNAPSHOT)

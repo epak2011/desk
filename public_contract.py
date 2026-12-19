@@ -974,6 +974,17 @@ def regime_payload(snapshot: Mapping[str, Any]) -> dict[str, Any]:
     )
     safe = {key: snapshot.get(key) for key in allowed if key in snapshot}
     safe["news"] = _top_contract_news(snapshot.get("news"), limit=5)
+    context = snapshot.get("daily_context") or {}
+    if context.get("dc_stories"):
+        import market_briefing_research
+        accepted = [story for story in context["dc_stories"] if market_briefing_research.valid_story(story, snapshot)]
+        if len(accepted) != len(context["dc_stories"]):
+            safe["daily_context"] = dict(context, dc_stories=accepted,
+                dc_summary=" ".join(story.get("what_happened", "") for story in accepted), dc_developments=[])
+            accepted_urls = {story.get("url") for story in accepted}
+            safe["news"] = [story for story in safe["news"] if story.get("url") in accepted_urls]
+            safe["briefing_editorial"] = {"status":"source_validation_failed", "note":"Some daily research was withheld because source/date checks failed."}
+
     generated_at = str(snapshot.get("generated_at") or "") or None
     freshness = _computed_freshness(generated_at, snapshot.get("freshness"), REGIME_STALE_MINUTES)
     return {
