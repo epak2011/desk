@@ -86,3 +86,13 @@ def test_untrusted_economic_recap_and_future_period_are_rejected():
     assert not research.valid_story(story,SNAPSHOT)
     story.update(headline='November CPI update',what_happened='Prior-period release',published_at='2026-12-20T12:00:00Z')
     assert not research.valid_story(story,SNAPSHOT)
+
+
+def test_reviewed_migration_record_is_date_scoped_and_never_used_before_its_review():
+    assert research.reviewed_context(SNAPSHOT) is None
+    now=dict(SNAPSHOT,day='2026-12-19',generated_at='2026-12-19T23:59:00+00:00')
+    record=research.reviewed_context(now)
+    assert record and record['provenance']=='operator_reviewed_primary_sources' and len(record['daily_context']['dc_stories'])==2
+    assert record['model'] is None
+    assert research.reviewed_context(dict(now,day='2026-12-20',generated_at='2026-12-20T00:00:00+00:00')) is None
+    assert research.reviewed_context(dict(now,generated_at='2026-12-19T00:00:00+00:00')) is None

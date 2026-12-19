@@ -1,0 +1,37 @@
+{
+  "day": "2026-12-19",
+  "checked_at": "2026-12-19T20:52:45.731523+00:00",
+  "provenance": "operator_reviewed_primary_sources",
+  "review_note": "One-day migration verification. Official primary documents were opened and reviewed; no inferred market reaction or consensus surprise is presented as fact. Not reused on other dates.",
+  "dc_summary": "Recent ECB and Bank of Japan decisions tighten financing conditions. Their implications are context; the Trading Desk engine remains authoritative for today’s action.",
+  "dc_stories": [
+    {
+      "headline": "ECB increases its three policy rates by 25 basis points",
+      "category": "Macro",
+      "event_type": "FOMC",
+      "published_at": "2026-12-17",
+      "what_happened": "The ECB announced a 25-basis-point increase. Its deposit rate becomes 2.75% on December 23.",
+      "what_changed": "Inflation projections were revised upward, principally because of persistent energy costs.",
+      "tone": "Tighter policy, but decisions remain data-dependent; no future rate path was promised.",
+      "market_reaction": "Not established by the official statement.",
+      "why_it_matters": "Analysis: tighter financing can weigh on valuations and funding conditions.",
+      "watch": "The December 23 implementation, incoming inflation data and subsequent ECB guidance.",
+      "source": "European Central Bank · official decision",
+      "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html?date=20261217"
+    },
+    {
+      "headline": "Bank of Japan votes 7–2 for an overnight rate around 1.5%",
+      "category": "Macro",
+      "event_type": "FOMC",
+      "published_at": "2026-12-18",
+      "what_happened": "The Bank of Japan set its overnight-rate guideline around 1.5%, effective December 21, with two dissenting votes.",
+      "what_changed": "It reduced accommodation while describing overall financial conditions as accommodative.",
+      "tone": "Further increases remain conditional on economic activity, prices and financial conditions.",
+      "market_reaction": "Not established by the official statement.",
+      "why_it_matters": "Analysis: Japanese funding costs and currency moves can affect global risk appetite.",
+      "watch": "Implementation on December 21, exchange rates and evidence of wage-price pass-through.",
+      "source": "Bank of Japan · official decision",
+      "url": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf"
+    }
+  ]
+}
