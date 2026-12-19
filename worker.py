@@ -643,7 +643,7 @@ def refresh_market_regime_daily(payload: dict | None = None) -> dict:
             errors[symbol] = str(exc)[:180]
     if "SPY" not in assets:
         raise RuntimeError(f"Regime refresh requires SPY history: {errors.get('SPY', 'unavailable')}")
-    saved = backend.read_json_table("market_regime_daily", limit=3)
+    saved = backend.read_json_table("market_regime_daily", limit=14)
     macro = market_briefing_sources.retain_verified_macro(_macro_regime_inputs(),
         saved if isinstance(saved, dict) else {}, market_briefing.MACRO_LIMITS)
     news, news_errors = _fetch_regime_news()
