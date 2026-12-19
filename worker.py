@@ -45,6 +45,7 @@ import ism_data
 import email_delivery
 import market_briefing
 import market_briefing_sources
+import market_briefing_research
 import notification_engine
 import unsubscribe
 from pm_view import _messages_create, _dossier_contract_issues, get_decision_dossier, get_pm_view
@@ -691,6 +692,18 @@ def refresh_market_regime_daily(payload: dict | None = None) -> dict:
     if not result["data_trust"]["executable"]:
         result["freshness"] = "blocked"
         result["opportunity_action"] = "Data unavailable"
+    if result["data_trust"]["executable"]:
+        editorial = market_briefing_research.load_or_generate(result, _api_key())
+        result["briefing_editorial"] = editorial
+        if editorial.get("status") == "ready":
+            context = dict(editorial["daily_context"])
+            # Context cache is daily; current signal metadata always comes from this snapshot.
+            context["dc_watch_triggers"] = list(result.get("watch_triggers") or [])
+            context["dc_change_status"] = result.get("change_label")
+            result["daily_context"] = context
+            result["news"] = [dict(story, title=story["headline"], summary=story["what_happened"],
+                category={"Macro":"economy","Markets":"markets","Company":"markets","Sector":"markets","Geopolitics":"economy"}.get(story.get("category"),"markets"),
+                impact_score=3-index, research_source="daily_context") for index,story in enumerate(context["dc_stories"])]
     result["snapshot_id"] = hashlib.sha256(json.dumps(result, sort_keys=True, default=str).encode()).hexdigest()[:24]
     backend.upsert_json_table("market_regime_daily", "day", result["day"], result, source=result["source"])
     return result

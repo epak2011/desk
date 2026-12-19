@@ -34,3 +34,9 @@ The legacy script must remain active until step 5 succeeds. A successful local r
 - Test only to an existing verified account: `python send_market_briefing.py --test-recipient ADDRESS`
 - Authorized migration enrollment: `python send_market_briefing.py --enroll ADDRESS`
 - Scheduled production run: `python send_market_briefing.py`
+
+## Original Google Script template and shared daily research
+
+The active renderer is a port of Google Script buildEmailHTML: purple Market Decision Brief header, Morning Briefing 2x2 grid, Today's Market with Today's Context and Forward Watch, Market Intelligence and calendar, Market Scenarios & Signals, dark The Call with T1/T2/T3, compact Crypto verdicts, Full Dashboard footer and unsubscribe. The separate expanded-table design is removed. SPY stays labelled SPY; it is not renamed SPX.
+
+The Google script had its own callClaudeDailyContext research object; the earlier worker did not migrate that generator. The worker now ports that daily research into a durable market_briefing_editorial cache and embeds it in the canonical snapshot. The same existing Haiku model and app API connection are used, bounded to three searches and one claim per ET day; no automatic paid retries or Sonnet escalation. This restores existing daily-email behavior, separate from historical strategy testing. Stories require URLs present in actual provider search/citation metadata. Engine decisions and watch triggers remain canonical. Both API news and template read the same saved story fields, including what happened/changed, tone, reported reaction, implications and monitoring. The source-backed official calendar remains independent of model-generated dates.

@@ -62,14 +62,15 @@ def test_detailed_email_contains_canonical_crypto_calendar_and_news_without_html
         'crypto_regime':{'cycle':{'label':'Bear','detail':'Cycle context'}, 'metrics':{'btc_price':44000,'eth_price':1400,'btc_dominance_is_estimate':True},
             'narrative':[{'heading':'Positioning','body':'Dominance is 55%.'},{'heading':'Conviction','body':'Canonical conviction.'}]}}
     result = briefing.render(snapshot, app_url='https://desk.example',unsubscribe_url='https://desk.example/optout')
-    for label in ('Trend and participation','What the macro signals mean','Market intelligence','Economic calendar','Crypto · cycle, timing and positioning','What changed since'):
+    for label in ('Morning Briefing', "Today's Market", "Today's Context", 'Forward Watch · next 1–7 days', "Market Intelligence · Today's Key Developments", 'Market Scenarios & Signals', 'The Call', 'Crypto'):
         assert label in result['text']
-    assert '$44,000.00' in result['html']
+    assert 'BTC $44,000' in result['html']
     assert 'Canonical conviction.' in result['html'] and 'Dominance is 55%' not in result['html']
-    assert 'BLS: unavailable' in result['text']
+    assert 'BLS unavailable' in result['text']
     assert '08:30 AM EST' in result['text'] and 'Dec 23' in result['text']
     assert '<script>' not in result['html'] and '&lt;script&gt;' in result['html']
-    assert 'Opportunity score: 0' in result['text'] and '>0</td>' in result['html']
+    assert 'Score 0' in result['text']
+    assert '#5B3F8A' in result['html'] and 'max-width:600px' in result['html']
     assert len(result['html'].encode()) < 90_000
     payload = regime_payload(snapshot)['regime']
     assert payload['economic_calendar'] == snapshot['economic_calendar']

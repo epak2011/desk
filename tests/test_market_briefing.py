@@ -58,7 +58,7 @@ def test_snapshot_requires_recent_completed_refresh_same_et_day():
 def test_renderer_uses_canonical_values_escapes_and_names_proxies():
     snapshot = valid_snapshot()
     snapshot['why_today'] = 'Wrong Russell 2000 text'
-    snapshot['risks'] = ['<script>alert(1)</script>']
+    snapshot['watch_triggers'] = ['<script>alert(1)</script>']
     result = briefing.render(snapshot, app_url='https://desk.example', unsubscribe_url='https://desk.example/?unsubscribe=token')
     assert '10,000.00' in result['html']
     assert '<script>' not in result['html']

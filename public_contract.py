@@ -950,6 +950,8 @@ def regime_payload(snapshot: Mapping[str, Any]) -> dict[str, Any]:
         "macro_rule_audit",
         "news",
         "news_errors",
+        "daily_context",
+        "briefing_editorial",
         "economic_calendar",
         "calendar_coverage",
         "briefing_evidence_checked_at",
@@ -990,6 +992,10 @@ def regime_payload(snapshot: Mapping[str, Any]) -> dict[str, Any]:
 def _top_contract_news(value: Any, *, limit: int = 5) -> list[dict[str, Any]]:
     """Defensively collapse old saved news snapshots at the API boundary."""
     rows = [dict(row) for row in value or [] if isinstance(row, Mapping) and row.get("title")]
+    # The researched slate is one shared, already ordered editorial object.
+    # Preserve it exactly for app/email content parity; never rerank it here.
+    if rows and all(row.get("research_source") == "daily_context" for row in rows):
+        return rows[:limit]
     stopwords = {"the", "and", "for", "from", "with", "after", "amid", "into", "says", "new", "update", "updates"}
 
     def tokens(title: Any) -> set[str]:
