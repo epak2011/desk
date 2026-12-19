@@ -91,3 +91,11 @@ def test_retained_macro_preserves_original_period_and_does_not_make_stale_data_f
     assert result['hy_oas_bps'] is None
     current={'yield_curve_bps':20,'observations':{'yield_curve_bps':{'observed_at':'2026-12-17'}}}
     assert sources.retain_verified_macro(current,saved,briefing.MACRO_LIMITS,NOW)['yield_curve_bps']==20
+
+
+def test_fred_recent_observations_parse_only_the_dated_official_table():
+    html='<div>Updated: 2026-12-18; other data 999</div><table id="recent-obs"><tr><td>2026-12-17:&nbsp;</td><td class="series-obs value">3.71</td></tr><tr><td>2026-12-16:&nbsp;</td><td>3.89</td></tr></table>'
+    rows=sources.parse_fred_recent(html,'BAMLH0A0HYM2')
+    assert [row['value'] for row in rows]==[3.89,3.71]
+    assert rows[-1]['observed_at']=='2026-12-17' and rows[-1]['series_id']=='BAMLH0A0HYM2'
+    assert sources.parse_fred_recent('<html>Access denied</html>','BAMLH0A0HYM2')==[]

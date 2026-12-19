@@ -201,3 +201,56 @@ def retain_verified_macro(macro, snapshots, limits, now=None):
                 retained_from_snapshot=snapshot.get('generated_at'), retrieval_checked_at=now.isoformat())
             if key == 'unemployment': result['unemployment_previous'] = cached.get('unemployment_previous')
     return result
+
+
+class FredRecentTable(HTMLParser):
+    def __init__(self):
+        super().__init__(); self.active=False; self.rows=[]; self.row=None; self.cell=None
+    def handle_starttag(self,tag,attrs):
+        if tag=='table' and dict(attrs).get('id')=='recent-obs': self.active=True
+        if not self.active:return
+        if tag=='tr':self.row=[]
+        if tag=='td':self.cell=[]
+    def handle_data(self,data):
+        if self.active and self.cell is not None:self.cell.append(data)
+    def handle_endtag(self,tag):
+        if not self.active:return
+        if tag=='td' and self.cell is not None:
+            if self.row is not None:self.row.append(''.join(self.cell).strip())
+            self.cell=None
+        if tag=='tr' and self.row:self.rows.append(self.row);self.row=None
+        if tag=='table':self.active=False
+
+
+def parse_fred_recent(document,series_id,limit=24):
+    import math
+    parser=FredRecentTable();parser.feed(document)
+    rows=[]
+    for cells in parser.rows:
+        if len(cells)<2:continue
+        stamp=cells[0].strip(': \u00a0')
+        try:
+            observed=datetime.strptime(stamp,'%Y-%m-%d').date().isoformat()
+            value=float(cells[1].replace(',',''))
+        except ValueError:continue
+        if math.isfinite(value):rows.append(dict(observed_at=observed,value=value,source='FRED',series_id=series_id,retrieval='published_recent_observations'))
+    return sorted(rows,key=lambda row:row['observed_at'])[-limit:]
+
+
+def fred_recent_observations(series_id, limit=24):
+    """Read FRED's published table with the standard, TLS-verified curl client.
+
+    FRED currently rejects CSV requests and stalls this runtime's urllib page
+    client. curl is supplied by the GitHub worker image; no browser impersonation,
+    credentials, private endpoints or disabled certificate verification are used.
+    """
+    import subprocess
+    if not re.fullmatch(r'[A-Z0-9_]+', series_id): return []
+    try:
+        response = subprocess.run(['curl','--fail','--silent','--show-error',
+            '--max-time','15','--max-filesize','1000000',
+            f'https://fred.stlouisfed.org/series/{series_id}'],
+            capture_output=True,text=True,check=True,timeout=18)
+        return parse_fred_recent(response.stdout,series_id,limit)
+    except (subprocess.SubprocessError, OSError):
+        return []

@@ -21,6 +21,7 @@ import re
 import ssl
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
@@ -279,9 +280,15 @@ def _fred_observations(series_id: str, limit: int = 24) -> list[dict]:
             return [{"observed_at": str(row[date_column])[:10], "value": float(row[series_id]),
                      "source": "FRED", "series_id": series_id}
                     for _, row in frame.dropna(subset=[series_id]).tail(limit).iterrows()]
+        except urllib.error.HTTPError as exc:
+            if exc.code in (403, 404):
+                break  # Use FRED's public recent-observations page instead.
         except Exception:
             continue
-    return []
+    try:
+        return market_briefing_sources.fred_recent_observations(series_id, limit)
+    except Exception:
+        return []
 
 
 def _fred_values(series_id: str, limit: int = 24) -> list[float]:

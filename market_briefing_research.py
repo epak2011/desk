@@ -100,9 +100,14 @@ def load_or_generate(snapshot, api_key):
         payload = {'daily_context':context,'generated_at':datetime.now(timezone.utc).isoformat(),
                    'input_generated_at':snapshot['generated_at'],'model':MODEL,'version':VERSION}
         status = 'ready'
-    except Exception:
+    except Exception as exc:
         # No raw provider errors, prompts, tokens or secrets in public data.
-        payload = {'version':VERSION,'note':'Daily research unavailable; no automatic paid retry.'}
+        reason = 'source_validation' if isinstance(exc, ValueError) else 'provider_unavailable'
+        if any(term in str(exc).lower() for term in ('credit balance', 'quota', 'rate limit')):
+            reason = 'provider_quota'
+        elif type(exc).__name__ == 'AuthenticationError': reason = 'provider_authentication'
+        elif 'timeout' in type(exc).__name__.lower(): reason = 'provider_timeout'
+        payload = {'version':VERSION,'reason':reason,'note':'Daily research unavailable; no automatic paid retry.'}
         status = 'unavailable'
     with backend.db_connection() as conn:
         with conn.cursor() as cur:

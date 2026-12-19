@@ -159,6 +159,7 @@ def test_fred_retries_transient_timeout_preserving_observation_date(monkeypatch)
 
 
 def test_fred_exhaustion_remains_missing(monkeypatch):
+    monkeypatch.setattr(worker.market_briefing_sources, 'fred_recent_observations', MagicMock(return_value=[]))
     fetch = MagicMock(side_effect=TimeoutError())
     monkeypatch.setattr(worker.urllib.request, 'urlopen', fetch)
     assert worker._fred_observations('T10Y2Y') == []
