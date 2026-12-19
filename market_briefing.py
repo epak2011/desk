@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 ET = ZoneInfo('America/New_York')
-VERSION = 'google-script-template-v1'
+VERSION = 'trading-desk-original-structure-v1'
 CORE_ASSETS = ('SPY', 'QQQ', 'RSP', 'HYG', '^VIX')
 MACRO_LIMITS = {'ism': 75, 'unemployment': 75, 'hy_oas_bps': 10, 'yield_curve_bps': 10}
 

@@ -70,7 +70,7 @@ def test_detailed_email_contains_canonical_crypto_calendar_and_news_without_html
     assert '08:30 AM EST' in result['text'] and 'Dec 23' in result['text']
     assert '<script>' not in result['html'] and '&lt;script&gt;' in result['html']
     assert 'Score 0' in result['text']
-    assert '#5B3F8A' in result['html'] and 'max-width:600px' in result['html']
+    assert '#061769' in result['html'] and '#286CF5' in result['html'] and 'trading-desk-email-logo.png' in result['html'] and '#5B3F8A' not in result['html'] and 'max-width:600px' in result['html']
     assert len(result['html'].encode()) < 90_000
     payload = regime_payload(snapshot)['regime']
     assert payload['economic_calendar'] == snapshot['economic_calendar']
