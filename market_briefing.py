@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 ET = ZoneInfo('America/New_York')
-VERSION = 'trading-desk-decision-first-v2'
+VERSION = 'trading-desk-brand-aligned-v3'
 CORE_ASSETS = ('SPY', 'QQQ', 'RSP', 'HYG', '^VIX')
 MACRO_LIMITS = {'ism': 75, 'unemployment': 75, 'hy_oas_bps': 10, 'yield_curve_bps': 10}
 

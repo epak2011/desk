@@ -70,7 +70,7 @@ def test_detailed_email_contains_canonical_crypto_calendar_and_news_without_html
     assert '08:30 AM EST' in result['text'] and 'Dec 23' in result['text']
     assert '<script>' not in result['html'] and '&lt;script&gt;' in result['html']
     assert 'Score 0' in result['text']
-    assert '#061769' in result['html'] and '#286CF5' in result['html'] and 'trading-desk-email-logo.png' in result['html'] and '#5B3F8A' not in result['html'] and 'max-width:600px' in result['html']
+    assert '#031A6B' in result['html'] and '#266EFF' in result['html'] and 'trading-desk-email-logo.png' in result['html'] and '#5B3F8A' not in result['html'] and 'max-width:600px' in result['html']
     assert len(result['html'].encode()) < 90_000
     payload = regime_payload(snapshot)['regime']
     assert payload['economic_calendar'] == snapshot['economic_calendar']
@@ -91,6 +91,31 @@ def test_retained_macro_preserves_original_period_and_does_not_make_stale_data_f
     assert result['hy_oas_bps'] is None
     current={'yield_curve_bps':20,'observations':{'yield_curve_bps':{'observed_at':'2026-12-17'}}}
     assert sources.retain_verified_macro(current,saved,briefing.MACRO_LIMITS,NOW)['yield_curve_bps']==20
+
+
+def test_email_crypto_uses_app_tones_navy_text_and_inline_fonts_instead_of_legacy_styles():
+    from html.parser import HTMLParser
+    from email_brand import crypto_surface
+    snapshot={'day':'2026-12-18','generated_at':NOW.isoformat(),'assets':{},'macro':{},
+        'crypto_regime':{'metrics':{'btc_price':47186,'eth_price':1569},
+            'trend':{'label':'Bear','tone':'negative'},
+            'opportunity':{'label':'Yes, small','tone':'caution'},
+            'positioning':{'label':'Lean alts','tone':'caution'},
+            'narrative':[{'heading':'Conviction','body':'Exact canonical conviction.'}]}}
+    result=briefing.render(snapshot,app_url='https://desk.example',unsubscribe_url='https://desk.example/optout')
+    crypto=result['html'].split('>Crypto</div>',1)[1].split('>Source dates and freshness</div>',1)[0]
+    assert 'font-style:italic' not in crypto
+    assert all(label in result['text'] for label in ('Bull or bear?','Good time to add?','BTC or alts?','Exact canonical conviction.'))
+    assert all(value in crypto for tone in ('negative','caution') for value in crypto_surface(tone))
+    assert 'color:#031A6B' in crypto
+    for legacy in ('#8B2A2A','#9B6214','#FDF6E3','#FAF0EE'):
+        assert legacy not in result['html']
+    class Fonts(HTMLParser):
+        def handle_starttag(self,tag,attrs):
+            if tag in ('td','div','strong','a'):
+                assert "font-family:&#x27;Inter Tight&#x27;" not in dict(attrs).get('style','')
+                assert "font-family:'Inter Tight','Segoe UI',system-ui,sans-serif;" in dict(attrs).get('style','')
+    Fonts().feed(result['html'])
 
 
 def test_fred_recent_observations_parse_only_the_dated_official_table():
