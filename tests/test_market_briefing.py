@@ -109,6 +109,20 @@ def test_missing_observation_dates_never_inherit_the_briefing_date():
     assert 'Detailed research is unavailable' in result['text']
 
 
+def test_workflow_receipt_does_not_confuse_delivery_with_complete_research(monkeypatch,tmp_path,capsys):
+    from send_market_briefing import record_verification
+    summary=tmp_path/'summary.md'
+    monkeypatch.setenv('GITHUB_STEP_SUMMARY',str(summary))
+    snapshot=valid_snapshot()
+    snapshot['briefing_editorial']={'status':'unavailable','reason':'research_format',
+        'failure_code':'invalid_research_json','raw_response':'private body','secret':'secret-value'}
+    result=record_verification(snapshot,'explicit_test_provider_accepted')
+    assert result['content_complete'] is False
+    assert result['research_failure_code']=='invalid_research_json'
+    assert 'delivery success does not establish research success' in summary.read_text()
+    assert 'private body' not in capsys.readouterr().out and 'secret-value' not in str(result)
+
+
 def test_queue_freezes_one_snapshot_and_expires_morning_message(monkeypatch):
     for key, value in {'MARKET_BRIEFING_ENABLED':'true', 'NOTIFICATIONS_ENABLED':'true',
         'RESEND_API_KEY':'test', 'NOTIFICATION_FROM_EMAIL':'desk@example.com',

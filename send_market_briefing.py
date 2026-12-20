@@ -7,6 +7,28 @@ from pathlib import Path
 import market_briefing
 
 
+def record_verification(snapshot, delivery):
+    """Private workflow receipt; never raw provider text, addresses or opt-out links."""
+    editorial = snapshot.get('briefing_editorial') or {}
+    research_ready = editorial.get('status') == 'ready'
+    result = {'snapshot_id':snapshot.get('snapshot_id'), 'day':snapshot.get('day'),
+        'data_trust':(snapshot.get('data_trust') or {}).get('status'),
+        'research_status':editorial.get('status','unavailable'),
+        'research_reason':editorial.get('reason'), 'research_failure_code':editorial.get('failure_code'),
+        'research_provenance':editorial.get('provenance','automated'),
+        'story_count':len((snapshot.get('daily_context') or {}).get('dc_stories') or []),
+        'delivery':delivery, 'content_complete':research_ready}
+    print(json.dumps({'briefing_verification':result}))
+    summary = os.environ.get('GITHUB_STEP_SUMMARY')
+    if summary:
+        with open(summary,'a') as stream:
+            stream.write('\n## Market briefing verification\n\n')
+            stream.write('- Detailed research: ' + ('ready' if research_ready else 'unavailable — labelled feed-summary fallback') + '\n')
+            stream.write('- Content completeness: ' + ('complete' if research_ready else 'degraded; delivery success does not establish research success') + '\n')
+            stream.write('- Delivery mode: ' + delivery + '\n')
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--preview', type=Path, help='Render saved app snapshot locally; never sends.')
@@ -32,6 +54,7 @@ def main():
         return
     if args.refresh_only:
         snapshot = worker.refresh_market_regime_daily({'source': 'market_briefing_verification'})
+        record_verification(snapshot,'refresh_only')
         print(json.dumps({'snapshot_id': snapshot.get('snapshot_id'), 'day': snapshot['day'], 'data_trust': snapshot['data_trust']}))
         if not snapshot['data_trust']['executable']:
             raise SystemExit('App snapshot refreshed, but required observations are missing or stale.')
@@ -53,6 +76,7 @@ def main():
             html=message['html'], text=message['text'], config=config,
             idempotency_key='test-' + market_briefing.delivery_key(recipient, snapshot['day']) + '-' + snapshot['snapshot_id'])
         print(json.dumps({'provider_accepted': True, 'provider_id': receipt, 'snapshot_id': snapshot.get('snapshot_id')}))
+        record_verification(snapshot,'explicit_test_provider_accepted')
         return
     if args.enroll:
         if not worker.backend.enroll_market_briefing(args.enroll):
@@ -67,6 +91,7 @@ def main():
     snapshot = worker.refresh_market_regime_daily({'source': 'morning_market_briefing'})
     queued = worker.queue_market_briefings(snapshot)
     result = worker.drain_notification_outbox()
+    record_verification(snapshot,'scheduled_queue_drained')
     print(json.dumps({'briefing': queued, 'delivery': result}))
     if not queued.get('subscribers') or result.get('failed'):
         raise SystemExit('Market briefing not ready: no subscribers or delivery failure.')
