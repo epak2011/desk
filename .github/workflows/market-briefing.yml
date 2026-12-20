@@ -14,7 +14,7 @@ on:
   schedule:
     # Both UTC offsets; Python gates Eastern time and the database deduplicates.
     # Retry window also tolerates GitHub scheduled-run delays.
-    - cron: '15,35,55 13,14,15 * * 1-5'
+    - cron: '20,40 13,14,15 * * 1-5'
 permissions:
   contents: read
 concurrency:

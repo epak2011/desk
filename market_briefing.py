@@ -25,7 +25,7 @@ def timestamp(value):
 def briefing_due(now=None):
     local = (now or datetime.now(timezone.utc)).astimezone(ET)
     # Bounded morning window: delayed runners must not send a morning call at night.
-    return local.weekday() < 5 and (9, 15) <= (local.hour, local.minute) < (10, 30)
+    return local.weekday() < 5 and (9, 20) <= (local.hour, local.minute) < (10, 30)
 
 
 def latest_completed_session(now):

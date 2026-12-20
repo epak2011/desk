@@ -84,7 +84,7 @@ def main():
         print('Market briefing subscription enabled for the verified account.')
         return
     if not market_briefing.briefing_due():
-        print('Outside weekday 9:15–10:30 ET delivery window. No send.')
+        print('Outside weekday 9:20–10:30 ET delivery window. No send.')
         return
     # Refresh synchronously, then validate, then freeze/queue, then deliver.
     # Never depend on a separate queued refresh finishing before an email run.

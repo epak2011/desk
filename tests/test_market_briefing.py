@@ -22,8 +22,8 @@ def valid_snapshot():
 
 
 @pytest.mark.parametrize('stamp, expected', [
-    ('2026-12-16T14:15:00+00:00', True), ('2026-07-15T13:15:00+00:00', True),
-    ('2026-12-19T14:15:00+00:00', False), ('2026-12-16T14:14:00+00:00', False),
+    ('2026-12-16T14:20:00+00:00', True), ('2026-07-15T13:20:00+00:00', True),
+    ('2026-12-19T14:15:00+00:00', False), ('2026-12-16T14:19:00+00:00', False), ('2026-07-15T13:19:00+00:00', False),
     ('2026-12-16T15:30:00+00:00', False), ('2026-07-15T14:55:00+00:00', False)])
 def test_schedule_obeys_eastern_dst_weekdays_and_deadline(stamp, expected):
     assert briefing.briefing_due(datetime.fromisoformat(stamp)) is expected
