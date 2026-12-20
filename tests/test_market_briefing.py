@@ -76,6 +76,39 @@ def test_daily_key_does_not_change_when_snapshot_refreshes():
     assert briefing.delivery_key('user@example.com', '2026-12-17') != briefing.delivery_key('user@example.com', '2026-12-16')
 
 
+def test_decision_first_uses_engine_reason_and_keeps_all_research_with_observation_dates():
+    snapshot = valid_snapshot()
+    snapshot['change_detail'] = 'Stance unchanged; breadth weakened.'
+    snapshot['briefing_editorial'] = {'short_tactical': 'Editorial must not override the engine reason.'}
+    snapshot['daily_context'] = {'dc_stories': [dict(headline=f'Story {i}', what_happened=f'Event {i}',
+        why_it_matters=f'Implication {i}', watch=f'Watch {i}', source='Official release',
+        url=f'https://example.com/story/{i}', published_at='2026-12-14') for i in range(1,6)]}
+    result = briefing.render(snapshot, app_url='https://desk.example', unsubscribe_url='https://desk.example/optout')
+    text = result['text']
+    assert text.index('The Call') < text.index('Morning Briefing') < text.index("Today's Market")
+    assert text.count('The Call') == 1
+    assert text.index('Stance unchanged; breadth weakened.') < text.index('Morning Briefing')
+    assert 'Editorial must not override' not in text
+    assert 'SPY observation: Dec 15, 2026' in text
+    assert 'ISM · observation month | Dec 2026' in text
+    assert 'Unemployment · observation month | Dec 2026' in text
+    assert text.index('Story 3') < text.index('More market developments') < text.index('Story 4')
+    for i in range(1,6):
+        assert all(f'{field} {i}' in text for field in ['Story','Event','Implication','Watch'])
+    assert 'Dec 14, 2026' in text
+    assert 'Engine test' not in text
+
+
+def test_missing_observation_dates_never_inherit_the_briefing_date():
+    snapshot = valid_snapshot()
+    snapshot['assets']['SPY'].pop('observed_at')
+    snapshot['macro']['observations']['ism']['observed_at'] = 'not-a-date'
+    result = briefing.render(snapshot, app_url='https://desk.example', unsubscribe_url='https://desk.example/optout')
+    assert 'SPY observation: Date unavailable' in result['text']
+    assert 'ISM · observation month | Date unavailable' in result['text']
+    assert 'Detailed research is unavailable' in result['text']
+
+
 def test_queue_freezes_one_snapshot_and_expires_morning_message(monkeypatch):
     for key, value in {'MARKET_BRIEFING_ENABLED':'true', 'NOTIFICATIONS_ENABLED':'true',
         'RESEND_API_KEY':'test', 'NOTIFICATION_FROM_EMAIL':'desk@example.com',

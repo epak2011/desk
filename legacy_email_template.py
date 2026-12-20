@@ -1,7 +1,8 @@
 """Google Script buildEmailHTML port; only data adapters and delivery links differ.
 
 Source: outputs/market_scanner_v12_3_clean_email.gs, buildEmailHTML.
-Keep its card order, labels, 2x2 topline and compact crypto pills; visual tokens and wordmark come from Trading Desk.
+Preserve its detailed sections and compact crypto pills, with a decision-first
+hierarchy and Trading Desk's visual tokens and wordmark.
 """
 from datetime import datetime
 from html import escape
@@ -55,6 +56,31 @@ def lines(items):
     return ''.join(f'<div style="padding:5px 0;font-size:12px;line-height:1.6;">{e(item)}</div>' for item in items if item)
 
 
+def source_date(value, monthly=False):
+    """Observation period, never the download date or an invented release date."""
+    try:
+        stamp = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
+        return stamp.strftime('%b %Y' if monthly else '%b %d, %Y')
+    except (ValueError, TypeError):
+        return 'Date unavailable'
+
+
+def observation_dates(assets, macro):
+    rows = [(symbol.replace('^VIX', 'VIX'), source_date((assets.get(symbol) or {}).get('observed_at')))
+            for symbol in ('SPY', '^VIX')]
+    lineage = macro.get('observations') or {}
+    for key, label, monthly in [('ism','ISM · observation month',True),
+                                ('unemployment','Unemployment · observation month',True),
+                                ('hy_oas_bps','High-yield spreads',False),
+                                ('yield_curve_bps','Yield curve',False),
+                                ('fear_greed','Crypto Fear & Greed',False)]:
+        if macro.get(key) is not None:
+            rows.append((label, source_date((lineage.get(key) or {}).get('observed_at'), monthly)))
+    return '<table role="presentation" width="100%" style="border-collapse:collapse;">' + ''.join(
+        f'<tr><td style="font-size:11px;color:#586A86;padding:3px 0;">{e(label)}</td><td align="right" style="font-size:11px;color:#061769;padding:3px 0;">{e(date)}</td></tr>'
+        for label, date in rows) + '</table>'
+
+
 class PlainText(HTMLParser):
     def __init__(self):
         super().__init__(); self.parts = []; self.skip = False
@@ -86,7 +112,7 @@ def render(snapshot, *, app_url, unsubscribe_url):
     regime = ('Expansion' if ism >= 50 else 'Contraction') if isinstance(ism, (int, float)) else 'Unavailable'
     stamp = datetime.fromisoformat(str(snapshot['generated_at']).replace('Z', '+00:00')).astimezone(ET)
     date_str = stamp.strftime('%a, %b %d %Y')
-    explanation = editorial.get('short_tactical') or snapshot.get('why_today_fallback') or snapshot.get('why_today') or 'Current market context unavailable.'
+    explanation = snapshot.get('why_today_fallback') or snapshot.get('why_today') or 'Current market context unavailable.'
     cells = [('Regime', regime), ('Portfolio Stance', stance.upper()), ('Action', action), ('Short-Term', str(timing).upper())]
     grid = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;margin-bottom:12px;">'
     for index in (0, 2):
@@ -97,7 +123,12 @@ def render(snapshot, *, app_url, unsubscribe_url):
             grid += f'<td style="padding:10px 12px;width:50%;vertical-align:top;{border}"><div style="font-size:8px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#586A86;margin-bottom:3px;">{label}</div><div style="font-size:17px;font-weight:800;color:{col};line-height:1.1;">{e(value)}</div></td>'
         grid += '</tr>'
     grid += '</table>'
-    body = card('Morning Briefing', grid + paragraph(explanation, 'border-top:1px solid #F3F6FA;padding-top:10px;'))
+    decision = f'<div style="font-size:23px;font-weight:800;color:#fff;line-height:1.3;">{e(action)}</div><div style="font-size:13px;color:#BCCEF6;margin-top:5px;">{e(stance)} · Near-term timing: {e(timing)}</div>'
+    decision += paragraph(explanation, 'color:#fff;margin-top:12px;')
+    decision += '<div style="border-top:1px solid #395296;margin-top:14px;padding-top:12px;"><div style="font-size:9px;color:#AACBFF;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Since the last update</div>'
+    decision += paragraph(snapshot.get('change_detail') or 'Change comparison unavailable.', 'color:#fff;margin-top:4px;') + '</div>'
+    body = card('The Call', decision, dark=True)
+    body += card('Morning Briefing', grid)
     spy, vix = assets.get('SPY') or {}, assets.get('^VIX') or {}
     # The app supplies SPY, not the SPX cash index: preserve the real instrument label.
     change = spy.get('change_pct')
@@ -106,11 +137,9 @@ def render(snapshot, *, app_url, unsubscribe_url):
     metric = crypto.get('metrics') or {}
     if metric:
         market += paragraph(f'BTC ${number(metric.get("btc_price"), 0)} ({number(metric.get("vs_200d_pct"), 1, "%")} vs 200d) · ETH ${number(metric.get("eth_price"), 0)}')
-    status = context.get('dc_change_status') or context.get('change_status') or snapshot.get('change_label') or 'Unavailable'
     headline = context.get('dc_summary') or context.get('headline') or snapshot.get('change_detail') or explanation
-    developments = context.get('dc_developments') or context.get('bullets') or []
-    developments = [item.get('bullet') if isinstance(item, dict) else item for item in developments]
-    market += '<div style="border-top:1px solid #D5E0ED;margin-top:12px;padding-top:12px;"><table role="presentation" width="100%"><tr><td><div class="lbl">Today\'s Context</div></td><td align="right">' + badge(status, status) + '</td></tr></table>' + paragraph(headline) + lines(developments) + '</div>'
+    market += paragraph('SPY observation: ' + source_date(spy.get('observed_at')) + ' · VIX observation: ' + source_date(vix.get('observed_at')), 'font-size:10px;color:#586A86;')
+    market += '<div style="border-top:1px solid #D5E0ED;margin-top:12px;padding-top:12px;"><div class="lbl">Today\'s Context</div>' + paragraph(headline) + '</div>'
     forward = editorial.get('forward_watch') or snapshot.get('forward_watch') or []
     watch_rows = []
     for item in forward[:5]:
@@ -121,9 +150,11 @@ def render(snapshot, *, app_url, unsubscribe_url):
     market += '<div style="border-top:1px solid #D5E0ED;margin-top:12px;padding-top:12px;"><div class="lbl">Forward Watch · next 1–7 days</div>' + (''.join(watch_rows) or paragraph('No verified forward watch available.')) + '</div>'
     body += card("Today's Market", market)
     stories = context.get('dc_stories') or context.get('stories') or []
+    has_research = bool(stories)
     if not stories:
-        stories = [dict(headline=item.get('title'), what_happened=item.get('summary') or item.get('description'), category=item.get('category'), source=item.get('source'), url=item.get('url'), evidence_type='feed') for item in snapshot.get('news') or []]
-    intelligence = []
+        stories = [dict(headline=item.get('title'), what_happened=item.get('summary') or item.get('description'), category=item.get('category'), source=item.get('source'), url=item.get('url'), published_at=item.get('published_at'), evidence_type='feed') for item in snapshot.get('news') or []]
+    intelligence = [] if has_research else [paragraph('Detailed research is unavailable for this briefing. The headlines below are source-feed summaries; they do not change the engine’s decision.', 'font-size:11px;color:#586A86;')]
+    additional = []
     for index, story in enumerate(stories[:7], 1):
         if not story.get('headline'): continue
         content = f'<div style="font-size:9px;color:#586A86;font-weight:800;text-transform:uppercase;letter-spacing:1px;">{e(story.get("category") or "Market News")} · {index}</div><div style="font-size:15px;color:#061769;font-weight:800;line-height:1.4;margin:5px 0;">{e(story["headline"])}</div>'
@@ -131,8 +162,11 @@ def render(snapshot, *, app_url, unsubscribe_url):
         for key, label in [('what_changed','What changed'),('tone','Tone / forward guidance'),('market_reaction','Market reaction'),('why_it_matters','Why it matters'),('watch','What to monitor')]:
             if story.get(key): content += f'<div style="font-size:12px;color:#333;line-height:1.65;margin-top:5px;"><strong>{label}:</strong> {e(story[key])}</div>'
         url = safe_url(story.get('url'))
-        if url: content += f'<div style="font-size:11px;margin-top:6px;"><a href="{e(url)}" style="color:#286CF5;">Source: {e(story.get("source") or "Read article")}</a></div>'
-        intelligence.append(f'<div style="padding:14px 0;border-bottom:1px solid #D5E0ED;">{content}</div>')
+        if url: content += f'<div style="font-size:11px;margin-top:6px;"><a href="{e(url)}" style="color:#286CF5;">Source: {e(story.get("source") or "Read article")}</a> · {e(source_date(story.get("published_at")))}</div>'
+        target = intelligence if index <= 3 else additional
+        target.append(f'<div style="padding:14px 0;border-bottom:1px solid #D5E0ED;">{content}</div>')
+    if additional:
+        intelligence.append('<div class="lbl" style="margin-top:18px;">More market developments</div>' + ''.join(additional))
     calendar = snapshot.get('economic_calendar') or []
     calendar_html = ''
     for item in calendar[:5]:
@@ -143,14 +177,14 @@ def render(snapshot, *, app_url, unsubscribe_url):
         intelligence.append('<div style="font-size:10px;font-weight:800;color:#586A86;text-transform:uppercase;letter-spacing:1px;margin-top:15px;">Upcoming Economic &amp; Market Calendar</div>' + calendar_html)
     coverage = snapshot.get('calendar_coverage') or {}
     unavailable = [name for name, value in coverage.items() if value != 'verified']
-    if unavailable: intelligence.append(paragraph('Calendar coverage incomplete: ' + ', '.join(unavailable) + ' unavailable.', 'font-size:11px;color:#777;'))
+    if unavailable: intelligence.append(paragraph('Calendar is partial: some scheduled releases may be missing. Check official calendars before acting.', 'font-size:11px;color:#586A86;'))
     body += card("Market Intelligence · Today's Key Developments", ''.join(intelligence) or paragraph('Verified news details unavailable. No stories or source links are invented.'))
     triggers = context.get('dc_watch_triggers') or context.get('watch_triggers') or snapshot.get('watch_triggers') or []
     body += card('Market Scenarios & Signals', lines(triggers) or paragraph('No additional scenario triggers available.'))
-    call = f'<div style="font-size:17px;font-weight:900;color:#fff;line-height:1.3;margin-bottom:4px;">{e(stance.upper())} — {e(action)}</div><div style="font-size:12px;color:#BCCEF6;margin-bottom:10px;">{e(regime)} manufacturing backdrop · Score {e(snapshot.get("score"))}</div><table role="presentation" width="100%"><tr>'
+    call = f'<div style="font-size:12px;color:#061769;margin-bottom:10px;">{e(regime)} manufacturing backdrop · Score {e(snapshot.get("score"))}</div><table role="presentation" width="100%"><tr>'
     for label, key in [('T1','t1_ism'),('T2','t2_unemployment'),('T3','t3_hy_oas')]:
         value = signals.get(key) or 'UNKNOWN'; call += f'<td style="width:33%;">{badge(label + " " + value, value)}</td>'
-    body += card('The Call', call + '</tr></table>', dark=True)
+    body += card('Framework gauges · published readings', call + '</tr></table>')
     if crypto:
         phase = (crypto.get('cycle') or {}).get('label') or 'Unavailable'
         content = f'<div style="margin-bottom:10px;font-size:13px;"><strong style="font-size:16px;">BTC ${number(metric.get("btc_price"), 0)}</strong> · {number(metric.get("vs_200d_pct"), 1, "%")} vs 200d &nbsp; ETH ${number(metric.get("eth_price"), 0)}<br>{e(phase.upper())}</div>'
@@ -163,12 +197,14 @@ def render(snapshot, *, app_url, unsubscribe_url):
         if conviction: content += paragraph(conviction, 'font-size:12px;font-style:italic;border-top:1px solid #F3F6FA;padding-top:8px;margin-top:8px;')
         if metric.get('btc_dominance_is_estimate'): content += paragraph('Positioning uses estimated dominance; live dominance confirmation unavailable.', 'font-size:10px;color:#586A86;')
         body += card('Crypto', content)
+    dates = paragraph('Dates below identify the underlying observations. Monthly figures describe their observation month, not today’s release.', 'font-size:11px;color:#586A86;margin-bottom:8px;')
+    body += card('Source dates and freshness', dates + observation_dates(assets, macro))
     alerts = [f'{label} FIRING' for label,key in [('T1','t1_ism'),('T2','t2_unemployment'),('T3','t3_hy_oas')] if signals.get(key) == 'FIRING']
     alert_bar = f'<div style="background:#8B2A2A;padding:10px 20px;text-align:center;font-size:13px;font-weight:700;color:#fff;">ALERT: {e(" · ".join(alerts))}</div>' if alerts else ''
     css = 'body{margin:0;padding:0;background:#F3F6FA;font-family:"Inter Tight","Segoe UI",Helvetica,Arial,sans-serif;}.wrap{max-width:600px;margin:0 auto;background:#F3F6FA;}.card{background:#fff;border:1px solid #D5E0ED;border-radius:10px;margin:10px 16px;overflow:hidden;}.card-pad{padding:16px 20px;}.lbl{font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#586A86;margin-bottom:10px;}@media(max-width:480px){.card{margin:8px 10px;}.card-pad{padding:14px 16px;}}'
     header = f'<div style="background:#fff;padding:24px 20px 18px;border-bottom:3px solid #286CF5;"><a href="{e(app_url)}/market" style="text-decoration:none;"><img src="{e(app_url)}/trading-desk-email-logo.png" width="210" height="46" alt="Trading Desk" style="display:block;max-width:100%;height:auto;border:0;"></a><div style="font-size:21px;font-weight:800;color:#061769;line-height:1.25;margin-top:18px;">Market Decision Brief</div><div style="font-size:12px;color:#586A86;margin-top:6px;">{e(date_str)}</div></div>'
 
-    footer = f'<div style="text-align:center;padding:20px 16px 28px;"><a href="{e(app_url)}/market" style="display:inline-block;background:#061769;color:#fff;text-decoration:none;font-size:13px;font-weight:700;padding:12px 28px;border-radius:8px;">Full Dashboard →</a><div style="margin-top:12px;font-size:11px;color:#586A86;">Trading Desk · Engine {e(snapshot.get("engine_version"))} · Data: FRED / market sources<br>Alternative.me Fear &amp; Greed is a crypto risk-appetite proxy, not an equity sentiment index.<br>Market context, not an individual stock recommendation.<br><a href="{e(unsubscribe_url)}">Unsubscribe</a></div></div>'
+    footer = f'<div style="text-align:center;padding:20px 16px 28px;"><a href="{e(app_url)}/market" style="display:inline-block;background:#061769;color:#fff;text-decoration:none;font-size:13px;font-weight:700;padding:12px 28px;border-radius:8px;">Open Market Outlook →</a><div style="margin-top:12px;font-size:11px;color:#586A86;">Trading Desk · Market context, not an individual stock recommendation.<br>Alternative.me Fear &amp; Greed is a crypto risk-appetite proxy, not an equity sentiment index.<br><a href="{e(unsubscribe_url)}">Unsubscribe</a></div></div>'
     html = f'<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Market Decision Brief</title><style>{css}</style></head><body><div class="wrap">{header}{alert_bar}{body}{footer}</div></body></html>'
     plain = PlainText(); plain.feed(html)
     text = '\n'.join(' '.join(line.split()).strip(' |') for line in ''.join(plain.parts).splitlines() if line.strip(' |'))

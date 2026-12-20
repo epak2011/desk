@@ -66,7 +66,7 @@ def test_detailed_email_contains_canonical_crypto_calendar_and_news_without_html
         assert label in result['text']
     assert 'BTC $44,000' in result['html']
     assert 'Canonical conviction.' in result['html'] and 'Dominance is 55%' not in result['html']
-    assert 'BLS unavailable' in result['text']
+    assert 'Calendar is partial' in result['text']
     assert '08:30 AM EST' in result['text'] and 'Dec 23' in result['text']
     assert '<script>' not in result['html'] and '&lt;script&gt;' in result['html']
     assert 'Score 0' in result['text']

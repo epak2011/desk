@@ -71,7 +71,7 @@ def test_original_template_keeps_rich_shared_fields_in_order_and_escapes_them():
     for field in ('A changed expectation','Relative guidance','Reported reaction','Specific implication'):
         assert field in result['html'] and field in result['text']
     assert '&lt;script&gt;monitor' in result['html'] and '<script>' not in result['html']
-    labels=['Morning Briefing',"Today's Market",'Market Intelligence','Market Scenarios','The Call']
+    labels=['The Call','Morning Briefing',"Today's Market",'Market Intelligence','Market Scenarios']
     positions=[result['text'].index(label) for label in labels]
     assert positions == sorted(positions)
     assert 'Canonical condition only' in result['text'] and 'Invented allocation' not in result['text']
