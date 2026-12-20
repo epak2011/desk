@@ -90,7 +90,7 @@ def test_parser_upgrade_replays_saved_evidence_without_another_paid_claim(monkey
     connection=MagicMock(); cursor=connection.__enter__.return_value.cursor.return_value.__enter__.return_value
     cursor.fetchone.return_value=('unavailable',{'version':research.VERSION,'reason':'source_validation'})
     monkeypatch.setattr(research.backend,'db_connection',lambda:connection)
-    monkeypatch.setattr(research,'replay_saved_response',lambda snapshot:research.parse_response(response(),snapshot))
+    monkeypatch.setattr(research,'replay_saved_response',lambda snapshot,cursor:research.parse_response(response(),snapshot))
     generation=MagicMock(); monkeypatch.setattr(research,'generate',generation)
     result=research.load_or_generate(SNAPSHOT,'existing-app-key')
     assert result['status']=='ready' and result['provenance']=='provider_search_replay'
@@ -103,7 +103,7 @@ def test_missing_legacy_evidence_is_not_replaced_with_a_paid_retry(monkeypatch):
     connection=MagicMock(); cursor=connection.__enter__.return_value.cursor.return_value.__enter__.return_value
     cursor.fetchone.return_value=('unavailable',{'version':research.VERSION,'reason':'source_validation'})
     monkeypatch.setattr(research.backend,'db_connection',lambda:connection)
-    monkeypatch.setattr(research,'replay_saved_response',lambda snapshot:None)
+    monkeypatch.setattr(research,'replay_saved_response',lambda snapshot,cursor:None)
     generation=MagicMock(); monkeypatch.setattr(research,'generate',generation)
     result=research.load_or_generate(SNAPSHOT,'existing-app-key')
     assert result['status']=='unavailable' and result['failure_code']=='legacy_response_not_retained'

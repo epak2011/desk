@@ -206,14 +206,16 @@ def reviewed_context(snapshot):
         return None
 
 
-def replay_saved_response(snapshot):
+def replay_saved_response(snapshot, cursor=None):
     """Re-parse this day's private evidence, without a provider request."""
-    with backend.db_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute("SELECT to_regclass('market_briefing_research_evidence')")
-            if not cur.fetchone()[0]: return None
-            cur.execute('SELECT response FROM market_briefing_research_evidence WHERE day=%s',(snapshot['day'],))
-            row = cur.fetchone()
+    if cursor is None:
+        with backend.db_connection() as conn:
+            with conn.cursor() as cur:
+                return replay_saved_response(snapshot,cursor=cur)
+    cursor.execute("SELECT to_regclass('market_briefing_research_evidence')")
+    if not cursor.fetchone()[0]: return None
+    cursor.execute('SELECT response FROM market_briefing_research_evidence WHERE day=%s',(snapshot['day'],))
+    row = cursor.fetchone()
     if not row: return None
     return parse_response(row[0],snapshot)
 
@@ -241,7 +243,7 @@ def load_or_generate(snapshot, api_key):
                     return cached
                 # A parser release never creates another paid day claim.
                 try:
-                    context = replay_saved_response(snapshot)
+                    context = replay_saved_response(snapshot,cursor=cur)
                     if context:
                         cached = dict(daily_context=context,status='ready',version=VERSION,
                             provenance='provider_search_replay',model=MODEL,
