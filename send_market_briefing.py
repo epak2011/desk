@@ -31,6 +31,7 @@ def record_verification(snapshot, delivery):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument('--diagnose-research', action='store_true', help='Read-only free replay of retained research; never generates or sends.')
     parser.add_argument('--preview', type=Path, help='Render saved app snapshot locally; never sends.')
     parser.add_argument('--snapshot', type=Path, help='Input JSON for local preview only.')
     parser.add_argument('--refresh-only', action='store_true', help='Refresh and audit the app; never send.')
@@ -38,6 +39,11 @@ def main():
     parser.add_argument('--enroll', help='Enroll an existing verified app account; migration only.')
     args = parser.parse_args()
     import worker
+    if args.diagnose_research:
+        import market_briefing_research
+        snapshot = next(iter(worker.backend.read_json_table('market_regime_daily', limit=1).values()))
+        print(json.dumps({'research_replay':market_briefing_research.diagnose_saved_response(snapshot)}))
+        return
     if args.preview:
         if args.snapshot:
             snapshot = json.loads(args.snapshot.read_text())

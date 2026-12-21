@@ -5,7 +5,7 @@ on:
       mode:
         description: 'Refresh app only, test delivery, enroll verified account, or send morning briefing'
         type: choice
-        options: [refresh, test, enroll, send]
+        options: [refresh, diagnose, test, enroll, send]
         default: refresh
       recipient:
         description: 'Verified app email for explicit test/enroll only'
@@ -49,6 +49,7 @@ jobs:
         run: |
           case "$BRIEFING_MODE" in
             refresh) python send_market_briefing.py --refresh-only ;;
+            diagnose) python send_market_briefing.py --diagnose-research ;;
             test) python send_market_briefing.py --test-recipient "$BRIEFING_RECIPIENT" ;;
             enroll) python send_market_briefing.py --enroll "$BRIEFING_RECIPIENT" ;;
             *) python send_market_briefing.py ;;

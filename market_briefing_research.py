@@ -220,6 +220,32 @@ def replay_saved_response(snapshot, cursor=None):
     return parse_response(row[0],snapshot)
 
 
+def diagnose_saved_response(snapshot):
+    """Read-only, free replay diagnostics; never generate or change a day claim."""
+    with backend.db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT to_regclass('market_briefing_research_evidence')")
+            if not cur.fetchone()[0]: return {'status':'unavailable','failure_code':'legacy_response_not_retained'}
+            cur.execute('SELECT response FROM market_briefing_research_evidence WHERE day=%s',(snapshot['day'],))
+            row = cur.fetchone()
+    if not row: return {'status':'unavailable','failure_code':'legacy_response_not_retained'}
+    data = row[0]
+    result = {'day':snapshot['day'], 'mode':'read_only_free_replay',
+              'search_url_count':len(searched_urls(data.get('content') or []))}
+    try:
+        raw = research_json(data.get('content') or [])
+        result['returned_story_count'] = len(raw['dc_stories'])
+        result['summary_present'] = bool(raw.get('dc_summary'))
+    except ResearchFailure:
+        result['returned_story_count'] = None
+    try:
+        parsed = parse_response(data,snapshot)
+        result.update(status='ready',verified_story_count=len(parsed['dc_stories']))
+    except ResearchFailure as exc:
+        result.update(status='unavailable',failure_code=exc.code,diagnostics=exc.diagnostics)
+    return result
+
+
 def load_or_generate(snapshot, api_key):
     """A durable day claim prevents duplicate paid requests across worker/email jobs.
 

@@ -157,3 +157,23 @@ def test_reviewed_migration_record_is_date_scoped_and_never_used_before_its_revi
     assert record['model'] is None
     assert research.reviewed_context(dict(now,day='2026-12-20',generated_at='2026-12-20T00:00:00+00:00')) is None
     assert research.reviewed_context(dict(now,generated_at='2026-12-19T00:00:00+00:00')) is None
+
+
+def test_free_saved_response_diagnostic_reports_empty_provider_stories(monkeypatch):
+    from contextlib import contextmanager
+    cur = MagicMock()
+    cur.fetchone.side_effect = [('market_briefing_research_evidence',), ({'stop_reason':'end_turn','content':[
+        {'type':'web_search_tool_result','content':[{'type':'web_search_result','url':'https://www.reuters.com/test'}]},
+        {'type':'text','text':'{"dc_summary":"","dc_stories":[]}'}]},)]
+    @contextmanager
+    def connection():
+        conn = MagicMock()
+        conn.cursor.return_value.__enter__.return_value = cur
+        yield conn
+    monkeypatch.setattr(research.backend,'db_connection',connection)
+    result = research.diagnose_saved_response({'day':'2026-12-21','generated_at':'2026-12-21T15:00:00Z'})
+    assert result['returned_story_count'] == 0
+    assert result['failure_code'] == 'no_verified_stories'
+    assert result['search_url_count'] == 1
+    assert all(call.args[0].startswith('SELECT') for call in cur.execute.call_args_list)
+    assert 'reuters.com' not in str(result)
