@@ -53,25 +53,23 @@ Each refresh/test/scheduled run writes a safe verification receipt and GitHub jo
 
 Provider response semantics: https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool and https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons . No automatic paid continuation was added.
 
-## Dedicated scheduler deployment package
+## GitHub-only morning scheduling
 
-`deploy/market-briefing.render.yaml` defines a separate native Python cron service;
-it is deliberately separate from the API blueprint and is not provisioned by a code push.
-Render bills cron services with a minimum of $1/month plus runtime usage. Deployment
-requires the owner's hosting sign-in and approval of that new service charge.
+The owner chose to keep GitHub Actions; no paid Render cron service is provisioned.
+The primary cron starts at **08:53 Eastern**, checking both UTC offsets for DST.
+It waits until **09:10** to prepare the canonical snapshot/research, then waits until
+**09:20** before invoking the normal validated sender. Backup starts at :13, :23
+and :43 in the configured UTC hours handle delayed runs. Python gates weekdays,
+the unused offset, and the 10:30 AM Eastern deadline. The workflow timeout is 40
+minutes so an on-time early start can wait without timing out.
 
-Import the manifest against `epak2011/desk`, branch `main`, repository root. Reuse the
-existing database, Claude, Resend and unsubscribe configuration through an environment
-group or private service configuration; never put credentials in source. The command
-is `python briefing_scheduler.py`. UTC checks at 13/14 hours handle both US DST offsets:
-09:10 Eastern prepares a snapshot, 09:20 sends, and 09:25 provides a deduplicated retry.
-Python gates the unused UTC offset and weekends. Small startup delays inside each phase
-are tolerated. No scheduler is an exact-second delivery guarantee.
-
-A fresh prepared snapshot is validated and reused for delivery; stale/missing observations
-cause a synchronous refresh and normal validation. Existing per-recipient/day keys and
-the durable research day claim prevent duplicate deliveries and extra daily model requests.
-Keep GitHub as backup until a normal dedicated scheduled inbox delivery is verified.
+A fresh prepared snapshot is validated and reused; missing or stale inputs trigger
+a synchronous refresh before delivery. Existing provider day claims and recipient/day
+delivery keys remain unchanged. An early job cannot send before 09:20. A delayed
+job inside the morning window sends when it runs; an expired job sends nothing.
+GitHub can still delay or drop scheduled runs, so this mitigation improves the buffer
+but is not a precise-time delivery guarantee. Normal scheduled inbox delivery still
+requires observation; a manual dry check is not proof of scheduler reliability.
 
 The research request now starts from dated, trusted publisher RSS discovery candidates
 and enforces the trusted domains in the provider tool configuration. Feed hints do not

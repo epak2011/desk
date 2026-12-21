@@ -12,9 +12,12 @@ on:
         type: string
         required: false
   schedule:
-    # Both UTC offsets; Python gates Eastern time and the database deduplicates.
-    # Retry window also tolerates GitHub scheduled-run delays.
-    - cron: '20,40 13,14,15 * * 1-5'
+    # Primary starts at 08:53 ET (both UTC offsets), before the 09:20 target.
+    # Python waits until 09:10 to prepare and 09:20 to send; unused offsets skip.
+    - cron: '53 12,13 * * 1-5'
+    # Off-peak backup starts tolerate scheduler delays; daily delivery deduplicates.
+    - cron: '13,23,43 13,14,15 * * 1-5'
+
 permissions:
   contents: read
 concurrency:
@@ -24,7 +27,7 @@ jobs:
   briefing:
     if: vars.MARKET_BRIEFING_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 40
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -44,10 +47,11 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Refresh app snapshot and send validated briefing
         env:
-          BRIEFING_MODE: ${{ inputs.mode }}
+          BRIEFING_MODE: ${{ github.event_name == 'schedule' && 'scheduled' || inputs.mode }}
           BRIEFING_RECIPIENT: ${{ inputs.recipient }}
         run: |
           case "$BRIEFING_MODE" in
+            scheduled) python briefing_scheduler.py ;;
             refresh) python send_market_briefing.py --refresh-only ;;
             diagnose) python send_market_briefing.py --diagnose-research ;;
             test) python send_market_briefing.py --test-recipient "$BRIEFING_RECIPIENT" ;;
