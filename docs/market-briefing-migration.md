@@ -52,3 +52,32 @@ Future provider responses retain only research content/citation metadata in the 
 Each refresh/test/scheduled run writes a safe verification receipt and GitHub job summary distinguishing delivery status from complete editorial content. A successful degraded send is not counted as successful detailed research. The first normal weekday morning delivery and an actual validated automated research result remain required before the migration is fully verified.
 
 Provider response semantics: https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool and https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons . No automatic paid continuation was added.
+
+## Dedicated scheduler deployment package
+
+`deploy/market-briefing.render.yaml` defines a separate native Python cron service;
+it is deliberately separate from the API blueprint and is not provisioned by a code push.
+Render bills cron services with a minimum of $1/month plus runtime usage. Deployment
+requires the owner's hosting sign-in and approval of that new service charge.
+
+Import the manifest against `epak2011/desk`, branch `main`, repository root. Reuse the
+existing database, Claude, Resend and unsubscribe configuration through an environment
+group or private service configuration; never put credentials in source. The command
+is `python briefing_scheduler.py`. UTC checks at 13/14 hours handle both US DST offsets:
+09:10 Eastern prepares a snapshot, 09:20 sends, and 09:25 provides a deduplicated retry.
+Python gates the unused UTC offset and weekends. Small startup delays inside each phase
+are tolerated. No scheduler is an exact-second delivery guarantee.
+
+A fresh prepared snapshot is validated and reused for delivery; stale/missing observations
+cause a synchronous refresh and normal validation. Existing per-recipient/day keys and
+the durable research day claim prevent duplicate deliveries and extra daily model requests.
+Keep GitHub as backup until a normal dedicated scheduled inbox delivery is verified.
+
+The research request now starts from dated, trusted publisher RSS discovery candidates
+and enforces the trusted domains in the provider tool configuration. Feed hints do not
+bypass provider-citation/source/date checks. No consensus, reaction or narrative details
+are filled in when unverified. The existing single daily call, model, search and token
+budgets remain unchanged. Overnight refreshes no longer consume the morning research
+claim before 09:10 ET. Existing failed day claims are not reset, so today's empty result
+cannot be presented as repaired by this release. The next normal daily call must establish
+live success; free fixtures establish behavior, not editorial quality.

@@ -29,6 +29,17 @@ def record_verification(snapshot, delivery):
     return result
 
 
+def prepared_snapshot(worker):
+    """Reuse a recently prepared canonical snapshot; validate before every send."""
+    saved = worker.backend.read_json_table('market_regime_daily', limit=1)
+    snapshot = next(iter(saved.values()), {}) if isinstance(saved,dict) else {}
+    try:
+        market_briefing.validate_for_delivery(snapshot)
+        return snapshot
+    except ValueError:
+        return worker.refresh_market_regime_daily({'source':'morning_market_briefing'})
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--diagnose-research', action='store_true', help='Read-only free replay of retained research; never generates or sends.')
@@ -94,7 +105,7 @@ def main():
         return
     # Refresh synchronously, then validate, then freeze/queue, then deliver.
     # Never depend on a separate queued refresh finishing before an email run.
-    snapshot = worker.refresh_market_regime_daily({'source': 'morning_market_briefing'})
+    snapshot = prepared_snapshot(worker)
     queued = worker.queue_market_briefings(snapshot)
     result = worker.drain_notification_outbox()
     record_verification(snapshot,'scheduled_queue_drained')

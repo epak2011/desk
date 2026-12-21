@@ -1,0 +1,30 @@
+# Separate deployment manifest: importing it creates a billed cron service.
+# Existing API blueprint does not automatically provision this service.
+services:
+  - type: cron
+    name: trading-desk-morning-briefing
+    runtime: python
+    plan: starter
+    schedule: "10,20,25 13,14 * * 1-5"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python briefing_scheduler.py
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.12"
+      - key: APP_BASE_URL
+        value: https://tradingdeskinvestments.lovable.app
+      - key: MARKET_BRIEFING_ENABLED
+        value: "true"
+      - key: NOTIFICATIONS_ENABLED
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: NOTIFICATION_FROM_EMAIL
+        value: Trading Desk <outlook@mail.koreangaljourneys.com>
+      - key: UNSUBSCRIBE_SECRET
+        sync: false

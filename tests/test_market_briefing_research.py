@@ -177,3 +177,42 @@ def test_free_saved_response_diagnostic_reports_empty_provider_stories(monkeypat
     assert result['search_url_count'] == 1
     assert all(call.args[0].startswith('SELECT') for call in cur.execute.call_args_list)
     assert 'reuters.com' not in str(result)
+
+
+def test_discovery_hints_require_dated_trusted_publisher_evidence():
+    base={'evidence_type':'publisher_rss','source':'Federal Reserve','title':'An official release',
+          'url':URL,'published_at':'2026-12-18T12:00:00Z','summary':'Publisher excerpt'}
+    snapshot=dict(SNAPSHOT,news=[dict(base,url='https://untrusted.example/story'),
+        dict(base,published_at='2026-12-19T12:00:00Z'),dict(base,published_at='2026-11-01T00:00:00Z'),
+        dict(base,evidence_type='model_claim'),base,base])
+    hints=research.research_candidates(snapshot)
+    assert len(hints)==1 and hints[0]['url']==URL
+    # Hints never bypass the provider-citation requirement.
+    raw=response();raw['content']=raw['content'][1:]
+    with pytest.raises(research.ResearchFailure):research.parse_response(raw,snapshot)
+
+
+def test_generation_uses_server_domain_filter_and_grounded_hints_without_retry(monkeypatch):
+    import anthropic
+    create=MagicMock(return_value=response())
+    client=MagicMock();client.messages.create=create
+    constructor=MagicMock(return_value=client)
+    monkeypatch.setattr(anthropic,'Anthropic',constructor)
+    monkeypatch.setattr(research,'save_response',lambda *_:None)
+    research.generate(SNAPSHOT,'test-key')
+    assert create.call_count==1
+    assert create.call_args.kwargs['tools'][0]['allowed_domains']==list(research.TRUSTED_DOMAINS)
+    assert create.call_args.kwargs['tools'][0]['max_uses']==3
+    assert constructor.call_args.kwargs['max_retries']==0
+
+
+def test_overnight_refresh_does_not_consume_morning_research_claim(monkeypatch):
+    monkeypatch.setattr(research.backend,'has_database',lambda:True)
+    connection=MagicMock();cursor=connection.__enter__.return_value.cursor.return_value.__enter__.return_value
+    cursor.fetchone.return_value=None
+    monkeypatch.setattr(research.backend,'db_connection',lambda:connection)
+    generation=MagicMock();monkeypatch.setattr(research,'generate',generation)
+    result=research.load_or_generate(dict(SNAPSHOT,generated_at='2026-12-18T08:59:59Z'),'existing-key')
+    assert result['reason']=='morning_research_pending'
+    assert not any('INSERT INTO' in call.args[0] for call in cursor.execute.call_args_list)
+    generation.assert_not_called()
