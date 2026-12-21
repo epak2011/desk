@@ -1,136 +1,150 @@
 {
-  "sha256": "69bc4e7b47f654b3599894608d76c29ca0578cc86f3b6e5fc99eef0265ec1bd4",
-  "rows": 4010,
+  "sha256": "9c4a75ff8f6eb8bcd42f6f14045c3b3ebf32b2b3a138d395c522b02507085a26",
+  "rows": 4015,
   "source_manifest": [
     {
-      "file": "provider/SPY.csv",
+      "file": "provider-refresh/SPY-100eaf3a7822010a.csv",
+      "sha256": "100eaf3a7822010a4b7e7c735797498e0b843a8496860804be7742b5c2d9269c",
       "source": "https://finance.yahoo.com/quote/SPY/history/",
-      "sha256": "be3112c291fa29dcec250f4622d882767be5a8552f747b43b91f76408e597293"
+      "checked_at": "2026-12-21T15:11:03.883908+00:00",
+      "observed_through": "2026-12-18",
+      "ticker": "SPY"
     },
     {
-      "file": "provider/QQQ.csv",
+      "file": "provider-refresh/QQQ-573d035f5a6595b0.csv",
+      "sha256": "573d035f5a6595b09f763a79f9938de5fbca5d7c0d151b73d5c6e63909a9e574",
       "source": "https://finance.yahoo.com/quote/QQQ/history/",
-      "sha256": "1be047092bcfaf1764487309852836bf8846504c1c8693c7b03d7ee6b21b24bf"
+      "checked_at": "2026-12-21T15:11:03.883908+00:00",
+      "observed_through": "2026-12-18",
+      "ticker": "QQQ"
     },
     {
-      "file": "provider/TQQQ.csv",
+      "file": "provider-refresh/TQQQ-36a500686ff2529b.csv",
+      "sha256": "36a500686ff2529b69f073592081ca860feaa6c2487a68c44b4c1a6066163ba9",
       "source": "https://finance.yahoo.com/quote/TQQQ/history/",
-      "sha256": "59deb3d7b0b78661d8a48464d41ed792b805e3c14a1e040481ca941edf8b4fb0"
+      "checked_at": "2026-12-21T15:11:03.883908+00:00",
+      "observed_through": "2026-12-18",
+      "ticker": "TQQQ"
     },
     {
-      "file": "provider/SPXL.csv",
+      "file": "provider-refresh/SPXL-be8455d6381fd50a.csv",
+      "sha256": "be8455d6381fd50a9cb7dbeff87120a3f3723c43b4bf4b6200541a1de94662a7",
       "source": "https://finance.yahoo.com/quote/SPXL/history/",
-      "sha256": "b68dd939b5e4dd3b44f83e66f8abebe19ce992275fce3364c886c7e6323714cd"
+      "checked_at": "2026-12-21T15:11:03.883908+00:00",
+      "observed_through": "2026-12-18",
+      "ticker": "SPXL"
     },
     {
-      "file": "provider/EFA.csv",
+      "file": "provider-refresh/EFA-220c75cbe337c867.csv",
+      "sha256": "220c75cbe337c8676d3a3f344a360df27c5650c4c75dd50d55cd33a9af66efdc",
       "source": "https://finance.yahoo.com/quote/EFA/history/",
-      "sha256": "eaf0b0e795b01ac02a12f1cba81809c3d0abc12bf65a94d1c87cda276672b9ee"
+      "checked_at": "2026-12-21T15:11:03.883908+00:00",
+      "observed_through": "2026-12-18",
+      "ticker": "EFA"
     },
     {
-      "file": "provider/IEF.csv",
+      "file": "provider-refresh/IEF-2054ab8c33995a69.csv",
+      "sha256": "2054ab8c33995a69050a493681f5d48629c3e9993602adb18a9db2ea5e312a4f",
       "source": "https://finance.yahoo.com/quote/IEF/history/",
-      "sha256": "26bf6f9a68482eb8e1a81d7f7782fac8d6ed43272b2dc12da5c185f88bbc1f4f"
+      "checked_at": "2026-12-21T15:11:03.883908+00:00",
+      "observed_through": "2026-12-18",
+      "ticker": "IEF"
     },
     {
-      "file": "provider/VNQ.csv",
+      "file": "provider-refresh/VNQ-2da9206918164a48.csv",
+      "sha256": "2da9206918164a48497f097f2cc4d497921de1012d86ccf74f366165c831ae2f",
       "source": "https://finance.yahoo.com/quote/VNQ/history/",
-      "sha256": "85bdec764c854f4b50bb64ce55aa69a85d40996a4bee41903f0bbd96c2a0cfc8"
+      "checked_at": "2026-12-21T15:11:03.883908+00:00",
+      "observed_through": "2026-12-18",
+      "ticker": "VNQ"
     },
     {
-      "file": "provider/DBC.csv",
+      "file": "provider-refresh/DBC-9d9c57ae6891d789.csv",
+      "sha256": "9d9c57ae6891d78974846157ee31370b5a834784f5f39a74367faadff0256aec",
       "source": "https://finance.yahoo.com/quote/DBC/history/",
-      "sha256": "ed0012a11186de97b562f4c48fa49a63f1546d32d714e99dacf3d9cd3a85783a"
+      "checked_at": "2026-12-21T15:11:03.883908+00:00",
+      "observed_through": "2026-12-18",
+      "ticker": "DBC"
     },
     {
-      "file": "provider/AGG.csv",
+      "file": "provider-refresh/AGG-ff3b70f078d6fe05.csv",
+      "sha256": "ff3b70f078d6fe05931fe2356aaf3a8a800f289fc1dc7e31bccb81233f009c17",
       "source": "https://finance.yahoo.com/quote/AGG/history/",
-      "sha256": "2262b9f4cf42ef186dd8beaf90f53cd62e785a5261a56f350390dc743fe8fb25"
+      "checked_at": "2026-12-21T15:11:03.883908+00:00",
+      "observed_through": "2026-12-18",
+      "ticker": "AGG"
     },
     {
-      "file": "provider/XLB.csv",
+      "file": "provider-refresh/XLB-55a7bd966ebe99a7.csv",
+      "sha256": "55a7bd966ebe99a74cc38bc68061e1dbf6ab0d58b8182328f6dbae12b7db2500",
       "source": "https://finance.yahoo.com/quote/XLB/history/",
-      "sha256": "388549dbbc3297ef6bd007a8d43e254eb7a1f9bb8ea4f2bbde5d943d2a6990b3"
+      "checked_at": "2026-12-21T15:11:03.883908+00:00",
+      "observed_through": "2026-12-18",
+      "ticker": "XLB"
     },
     {
-      "file": "provider/XLE.csv",
+      "file": "provider-refresh/XLE-d703bcfc786032df.csv",
+      "sha256": "d703bcfc786032df1983f22281de0a626f1d7efea9454b6191f92ad363c92490",
       "source": "https://finance.yahoo.com/quote/XLE/history/",
-      "sha256": "dc4bbfebec9b81f12f0f7e0e9eb751e3531c4c3dbec8b45e84a38eefe97bc34a"
+      "checked_at": "2026-12-21T15:11:03.883908+00:00",
+      "observed_through": "2026-12-18",
+      "ticker": "XLE"
     },
     {
-      "file": "provider/XLF.csv",
+      "file": "provider-refresh/XLF-57cf87da5c0a5b48.csv",
+      "sha256": "57cf87da5c0a5b48d14bc34aa1e6fc42ec6b1a6016243f74da5170fb49493728",
       "source": "https://finance.yahoo.com/quote/XLF/history/",
-      "sha256": "774f6a934fdd76cf2ea2a29bdcf3df599d232835429fe9ff418e7a9fa893bb87"
+      "checked_at": "2026-12-21T15:11:03.883908+00:00",
+      "observed_through": "2026-12-18",
+      "ticker": "XLF"
     },
     {
-      "file": "provider/XLI.csv",
+      "file": "provider-refresh/XLI-16904b1fd392e28b.csv",
+      "sha256": "16904b1fd392e28b9820cc2235564299e10df7cac122fdb84ad4aff3f983794c",
       "source": "https://finance.yahoo.com/quote/XLI/history/",
-      "sha256": "49423edfe66de4a69b78ca3be5dcb5a6fe770688e14e224997eee9734cc6eb69"
+      "checked_at": "2026-12-21T15:11:03.883908+00:00",
+      "observed_through": "2026-12-18",
+      "ticker": "XLI"
     },
     {
-      "file": "provider/XLK.csv",
+      "file": "provider-refresh/XLK-499e32dab0c82bf1.csv",
+      "sha256": "499e32dab0c82bf14143242caf46cd8b4a316d174d69b8f66358ded269192652",
       "source": "https://finance.yahoo.com/quote/XLK/history/",
-      "sha256": "2a488ee356551f72b53ee9d8e761df23e0ad70e3bd4cf81c769bea07e2af6787"
+      "checked_at": "2026-12-21T15:11:03.883908+00:00",
+      "observed_through": "2026-12-18",
+      "ticker": "XLK"
     },
     {
-      "file": "provider/XLP.csv",
+      "file": "provider-refresh/XLP-8de7b60e52b9f67d.csv",
+      "sha256": "8de7b60e52b9f67d8879e942d6d28761f7be95df974a8d3260b036133e4b74b3",
       "source": "https://finance.yahoo.com/quote/XLP/history/",
-      "sha256": "ef6b4cdd246e73127d5857205b80d72847e919babcfe4712824c37ab9e021b7f"
+      "checked_at": "2026-12-21T15:11:03.883908+00:00",
+      "observed_through": "2026-12-18",
+      "ticker": "XLP"
     },
     {
-      "file": "provider/XLU.csv",
+      "file": "provider-refresh/XLU-0dcc15240ea6f788.csv",
+      "sha256": "0dcc15240ea6f7887a86c783ad7e170a9213108b037a55a8dc47f0fbcd003f63",
       "source": "https://finance.yahoo.com/quote/XLU/history/",
-      "sha256": "74c05a295427a480a165a8fc79fd1b4544b7809ff06e0d2a0846218d98219001"
+      "checked_at": "2026-12-21T15:11:03.883908+00:00",
+      "observed_through": "2026-12-18",
+      "ticker": "XLU"
     },
     {
-      "file": "provider/XLV.csv",
+      "file": "provider-refresh/XLV-4140ea82bc56c71c.csv",
+      "sha256": "4140ea82bc56c71c3b87041d241d96ad1d4a6860cf411f1ff61c782f777c25c5",
       "source": "https://finance.yahoo.com/quote/XLV/history/",
-      "sha256": "9eebc9197c596a36e97193133a9a5b507ba1c841325224f78689429925004f5c"
+      "checked_at": "2026-12-21T15:11:03.883908+00:00",
+      "observed_through": "2026-12-18",
+      "ticker": "XLV"
     },
     {
-      "file": "provider/XLY.csv",
+      "file": "provider-refresh/XLY-c4fe7ba2e5d5fff7.csv",
+      "sha256": "c4fe7ba2e5d5fff7bd969834405630052c09897b128fc1d734fc7cdcada28505",
       "source": "https://finance.yahoo.com/quote/XLY/history/",
-      "sha256": "00be21b8bb3352a43845f45b9251831e7e7db585e8fdea6e759e321507e017fc"
-    },
-    {
-      "file": "sources/10_Portfolios_Prior_12_2_CSV.zip",
-      "source": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/10_Portfolios_Prior_12_2_CSV.zip",
-      "sha256": "3e998f9accb367c4085a889757fd9e36aa0e24734393f4a5aa11f8a6f9cea9f1"
-    },
-    {
-      "file": "sources/Portfolios_Formed_on_BE-ME_CSV.zip",
-      "source": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Portfolios_Formed_on_BE-ME_CSV.zip",
-      "sha256": "c1c0a2ed9c8e95a3d2a3ec5462bbf142a231eb3f62084ad3df8b494477375809"
-    },
-    {
-      "file": "sources/Portfolios_Formed_on_OP_CSV.zip",
-      "source": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Portfolios_Formed_on_OP_CSV.zip",
-      "sha256": "5fe6dc4e9d4d6b1bcc5e58843063daea70306bedda3c9ec73dc070dd777c3a72"
-    },
-    {
-      "file": "sources/Portfolios_Formed_on_INV_CSV.zip",
-      "source": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Portfolios_Formed_on_INV_CSV.zip",
-      "sha256": "24e4fa5c59744a90f4c96bc8d7afe279f633de2507df0193c560d239d44594d4"
-    },
-    {
-      "file": "sources/6_Portfolios_2x3_CSV.zip",
-      "source": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/6_Portfolios_2x3_CSV.zip",
-      "sha256": "9b2df595953a45509158ce7f3d5efbf0a652024f55bf0c3e7e0974e24cf1d088"
-    },
-    {
-      "file": "sources/F-F_Research_Data_Factors_CSV.zip",
-      "source": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip",
-      "sha256": "f1a8f8fbe751f733e5d4382744cbf0732160a288f10af8aba400867d8fa029ba"
-    },
-    {
-      "file": "sources/Quality-Minus-Junk-10-QualitySorted-Portfolios-Monthly.xlsx",
-      "source": "https://www.aqr.com/-/media/AQR/Documents/Insights/Data-Sets/Quality-Minus-Junk-10-QualitySorted-Portfolios-Monthly.xlsx",
-      "sha256": "ebb945c4769242aee75d3cbb63acaf43a5801a0a4b86f3980fb0e318c64b8c4e"
-    },
-    {
-      "file": "sources/Quality-Minus-Junk-Factors-Monthly.xlsx",
-      "source": "https://www.aqr.com/-/media/AQR/Documents/Insights/Data-Sets/Quality-Minus-Junk-Factors-Monthly.xlsx",
-      "sha256": "133747a568eaf3afcefb3bcb544f61d15cb01cfd1344640bfb5e673e4737cc43"
+      "checked_at": "2026-12-21T15:11:03.883908+00:00",
+      "observed_through": "2026-12-18",
+      "ticker": "XLY"
     }
   ]
 }

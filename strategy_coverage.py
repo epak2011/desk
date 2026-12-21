@@ -11,7 +11,7 @@ def load(directory=ROOT):
   d=json.loads(gzip.decompress(raw));assert d['study_id']=='strategy_2026_ytd_v1' and d['research_only'] is True and d['eligible_to_implement'] is False
   assert {g['id'] for g in d['groups']}=={'funds','academic','variants','published','january'}
   for g in d['groups']:
-   assert g['partial_year'] is True and g['completed_years']==0 and '2026-01-01'<=g['start']<g['end']<='2026-12-11'
+   assert g['partial_year'] is True and g['completed_years']==0 and '2026-01-01'<=g['start']<g['end']<=d['latest_fund_session']<=d['as_of'][:10]<'2027-01-01'
    assert {'SPY','QQQ'} <= {r['id'] for r in g['results']}
    for r in g['results']:
     assert math.isfinite(r['total_return_pct']) and math.isclose(r['final_value'],10000*(1+r['total_return_pct']/100),abs_tol=1e-6)
