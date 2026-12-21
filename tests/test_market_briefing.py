@@ -218,3 +218,27 @@ def test_validation_identifies_failed_source():
     snapshot['macro']['yield_curve_bps'] = None
     with pytest.raises(ValueError, match='yield_curve_bps: missing or stale'):
         briefing.validate_for_delivery(snapshot, NOW)
+
+
+def test_email_summary_matches_app_labels_and_context_explains_conditions():
+    snapshot = valid_snapshot()
+    snapshot.update(opportunity_label='Mixed', change_label='Unchanged', change_detail='Stance unchanged.')
+    context = worker._regime_decision_context(stance='Mixed', score=1,
+        assets={'SPY': {'vs_20d_pct': 1.6, 'vs_50d_pct': -1.2, 'return_20d_pct': 2},
+                'RSP': {'return_20d_pct': -0.8}, '^VIX': {'last': 17.5}}, errors={},
+        canonical={'window': 'Mixed', 'action': 'Hold Off', 'timing': 'Acceptable'})
+    snapshot['why_today_fallback'] = context['why_today']
+    result = briefing.render(snapshot, app_url='https://desk.example', unsubscribe_url='https://desk.example/optout')
+    summary = result['text'].split('Morning Briefing')[1].split("Today's Market")[0]
+    assert 'Be selective' in summary and 'Longer-term outlook' in summary
+    assert 'Expansion' not in summary and 'Portfolio Stance' not in summary
+    today_context = result['text'].split("Today's Context")[1].split('Forward Watch')[0]
+    assert 'short-term recovery' in today_context and 'not broadly shared' in today_context
+    assert 'Stance unchanged.' not in today_context
+    assert 'VIX is 17.5' not in today_context
+
+
+def test_missing_trend_is_not_presented_as_a_confirmed_breakdown():
+    result = worker._regime_decision_context(stance='Mixed', score=0, assets={}, errors={})
+    assert 'required moving-average reading is unavailable' in result['why_today']
+    assert 'SPY is below both' not in result['why_today']

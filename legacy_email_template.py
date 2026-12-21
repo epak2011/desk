@@ -114,7 +114,15 @@ def render(snapshot, *, app_url, unsubscribe_url):
     stamp = datetime.fromisoformat(str(snapshot['generated_at']).replace('Z', '+00:00')).astimezone(ET)
     date_str = stamp.strftime('%a, %b %d %Y')
     explanation = snapshot.get('why_today_fallback') or snapshot.get('why_today') or 'Current market context unavailable.'
-    cells = [('Regime', regime), ('Portfolio Stance', stance.upper()), ('Action', action), ('Short-Term', str(timing).upper())]
+    outlook = {'hold_off': 'Be selective', 'enter': 'Enter selectively', 'enter_now': 'Enter selectively',
+               'avoid': 'Avoid new exposure', 'watch': 'Watch for now', 'accumulate': 'Accumulate gradually'}.get(
+                   str(snapshot.get('opportunity_action') or '').lower(), 'Unavailable')
+    timing_display = 'Wait for a pullback' if str(timing).lower() == 'pullback watch' else str(timing)
+    change_display = {'unchanged': 'No change', 'improved': 'Improved', 'deteriorated': 'Deteriorated'}.get(
+        str(snapshot.get('change_label') or '').lower(), snapshot.get('change_label') or 'Comparison unavailable')
+    cycle = (crypto.get('cycle') or {}).get('label') or 'Unavailable'
+    cells = [('Longer-term outlook · 2–12 weeks', outlook), ('Near-term timing · days–2 weeks', timing_display),
+             ('Since the last update', change_display), ('Background context · crypto cycle', cycle)]
     grid = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;margin-bottom:12px;">'
     for index in (0, 2):
         grid += '<tr>'
@@ -138,7 +146,7 @@ def render(snapshot, *, app_url, unsubscribe_url):
     metric = crypto.get('metrics') or {}
     if metric:
         market += paragraph(f'BTC ${number(metric.get("btc_price"), 0)} ({number(metric.get("vs_200d_pct"), 1, "%")} vs 200d) · ETH ${number(metric.get("eth_price"), 0)}')
-    headline = context.get('dc_summary') or context.get('headline') or snapshot.get('change_detail') or explanation
+    headline = context.get('dc_summary') or context.get('headline') or explanation
     market += paragraph('SPY observation: ' + source_date(spy.get('observed_at')) + ' · VIX observation: ' + source_date(vix.get('observed_at')), 'font-size:10px;color:#586A86;')
     market += '<div style="border-top:1px solid #D5E0ED;margin-top:12px;padding-top:12px;"><div class="lbl">Today\'s Context</div>' + paragraph(headline) + '</div>'
     forward = editorial.get('forward_watch') or snapshot.get('forward_watch') or []

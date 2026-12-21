@@ -530,19 +530,34 @@ def _regime_decision_context(*, stance: str, score: int, assets: dict, errors: d
             if delta else f"The {stance} stance and score of {score} are unchanged from the prior snapshot."
         )
 
-    trend_text = (
-        f"SPY is {abs(spy.get('vs_20d_pct') or 0):.1f}% {'above' if above_20 else 'below'} its 20-day average and "
-        f"{abs(spy.get('vs_50d_pct') or 0):.1f}% {'above' if above_50 else 'below'} its 50-day average"
-    )
-    breadth_text = f"equal-weight breadth is {abs(breadth_gap):.1f} points {'ahead of' if breadth_gap >= 0 else 'behind'} SPY over 20 sessions"
-    hy_oas = macro.get("hy_oas_bps")
-    credit_text = f"high-yield spreads are {hy_oas:.0f} bps" if hy_oas is not None else ("credit data is unavailable" if credit_20 is None else f"high-yield credit is {credit_20:+.1f}% over 20 sessions")
-    volatility_text = "volatility data is unavailable" if vix_level is None else f"VIX is {vix_level:.1f}"
-    why_today = (
-        f"{trend_text}. {breadth_text.capitalize()}, while {credit_text} and {volatility_text}. "
-        f"Together those live inputs make the 2–12 week opportunity window {label.lower()}. "
-        f"The practical call is to {'add exposure in stages only where company-level triggers agree' if favorable else 'protect capital and wait for confirmation' if defensive else 'keep exposure selective and wait for cleaner confirmation'}."
-    )
+    # Interpret observed conditions without inventing a daily move or news catalyst.
+    d20, d50 = spy.get("vs_20d_pct"), spy.get("vs_50d_pct")
+    if d20 is None or d50 is None:
+        trend_text = "Trend confirmation is incomplete because a required moving-average reading is unavailable."
+    elif above_20 and not above_50:
+        trend_text = "The short-term recovery has not yet repaired the broader trend: SPY is above its 20-day average but still below its 50-day average."
+    elif above_20 and above_50:
+        trend_text = "SPY is holding above both its 20-day and 50-day averages, providing a constructive trend backdrop."
+    elif not above_20 and above_50:
+        trend_text = "SPY has slipped below its short-term trend, but its 50-day average still provides broader trend support."
+    else:
+        trend_text = "SPY is below both its 20-day and 50-day averages, so the trend does not yet support broad new exposure."
+    if rsp.get("return_20d_pct") is None or spy.get("return_20d_pct") is None:
+        breadth_text = "Participation cannot be confirmed from the available breadth readings."
+    elif breadth_gap < -1:
+        breadth_text = "Equal-weight stocks are lagging the index, so the strength is not broadly shared."
+    elif breadth_gap >= 0:
+        breadth_text = "Equal-weight stocks are keeping pace with the index, supporting broader participation."
+    else:
+        breadth_text = "Equal-weight stocks are slightly behind the index; participation is not providing strong confirmation."
+    volatility_text = ("Volatility confirmation is unavailable." if vix_level is None else
+                       "VIX is below the framework's stress threshold; that alone does not establish an attractive entry." if vix_level < 30 else
+                       "VIX is at or above the framework's stress threshold, adding a reason for caution.")
+    posture = ("The engine favors adding selectively, with individual stock triggers still required." if favorable else
+               "The engine favors avoiding new exposure until conditions improve." if defensive else
+               "The engine remains mixed: be selective rather than treating the recovery as a broad buying signal.")
+    watch = "A recovery above the 50-day average with stronger participation would address the current gaps." if d50 is not None and not above_50 else "Watch whether trend support and participation hold together."
+    why_today = " ".join((trend_text, breadth_text, volatility_text, posture, watch))
 
     drivers, risks = list(canonical.get("drivers") or []), list(canonical.get("risks") or [])
     if not drivers and not risks:
