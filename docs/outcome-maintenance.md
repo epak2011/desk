@@ -40,3 +40,11 @@ projection parity on a bounded original-record sample. The operator commands
 `python send_market_briefing.py --audit-outcomes` and `--score-outcomes` make no
 Claude calls and send no emails. The audit reserves normal read allowance but
 never writes decisions or publishes a scoring result.
+
+For this migration only, `--recover-outcomes-once` can verify one batch after a
+legacy full-read failure has taken the normal cooldown slot. It inserts the fixed
+`bounded_outcome_recovery_v1` claim with `ON CONFLICT DO NOTHING`; reruns cannot
+reuse it. It does not alter the normal attempt row, any AI claim or a successful
+publication. The same bounded reader and history allowance apply. This is an
+explicit operator workflow mode, never an automatic schedule mode. A skipped
+normal run or a used recovery claim is not reported as scoring success.

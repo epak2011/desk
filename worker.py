@@ -1733,6 +1733,7 @@ def score_due_rule_outcomes(
     max_entries: int = 12,
     *,
     min_interval_hours: float = OUTCOME_SCORING_MIN_INTERVAL_HOURS,
+    recovery: bool = False,
 ) -> dict:
     """Score a bounded original-record batch, retaining exact full-history cohorts.
 
@@ -1753,8 +1754,9 @@ def score_due_rule_outcomes(
             "skipped": "scored_recently",
             "last_scored_at": recent.get("generated_at"),
         }
-    if not backend.reserve_outcome_scoring_attempt():
-        return {"scored": 0, "errors": {}, "skipped": "attempt_cooldown"}
+    claimed = backend.reserve_outcome_scoring_recovery() if recovery else backend.reserve_outcome_scoring_attempt()
+    if not claimed:
+        return {"scored": 0, "errors": {}, "skipped": "repair_already_attempted" if recovery else "attempt_cooldown"}
     import outcome_store
     store = outcome_store.OutcomeStore()
     # Cohort selection uses the exact original algorithm over compact metadata.

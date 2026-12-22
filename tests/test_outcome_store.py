@@ -129,3 +129,14 @@ def test_load_selects_exact_cohorts_and_does_not_silently_drop_detail(monkeypatc
     assert reader.counts=={'total_count':len(rows),'engine_count':len(rows)-1}
     monkeypatch.setattr(reader,'_read',lambda q,p=():index if not p else [])
     with pytest.raises(RuntimeError,match='incomplete'):reader.load()
+
+
+def test_repair_claim_is_fixed_single_use_and_never_updates_normal_attempt(monkeypatch):
+    cur=MagicMock();cur.fetchone.side_effect=[('bounded_outcome_recovery_v1',),None]
+    monkeypatch.setattr(backend,'ensure_backend_schema',lambda:None)
+    monkeypatch.setattr(backend,'db_connection',lambda:fake_connection(cur))
+    assert backend.reserve_outcome_scoring_recovery() is True
+    assert backend.reserve_outcome_scoring_recovery() is False
+    for call in cur.execute.call_args_list:
+        assert 'ON CONFLICT (key) DO NOTHING' in call.args[0]
+        assert 'outcome_scoring_attempt' not in call.args[0] and 'UPDATE' not in call.args[0]

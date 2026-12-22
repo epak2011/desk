@@ -960,6 +960,23 @@ def reserve_outcome_scoring_attempt() -> bool:
             return cur.fetchone() is not None
 
 
+def reserve_outcome_scoring_recovery() -> bool:
+    """One operator recovery for the bounded-reader migration; never reset retries.
+
+    The fixed key cannot be reused. The normal six-hour attempt row, twenty-hour
+    publication check, history allowance and all AI day claims remain unchanged.
+    """
+    ensure_backend_schema()
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                INSERT INTO engine_review_status (key, payload, updated_at)
+                VALUES ('bounded_outcome_recovery_v1', '{"purpose":"bounded_reader_migration"}'::jsonb, NOW())
+                ON CONFLICT (key) DO NOTHING RETURNING key
+            """)
+            return cur.fetchone() is not None
+
+
 def enqueue_job(
     job_type: str,
     *,

@@ -235,3 +235,13 @@ def test_partial_error_publication_does_not_mask_retry_for_twenty_hours():
             'evidence_quality':{'scoring_error_count':1,'maintenance_status':'partial_error'}}
     with patch.object(worker.backend,'read_engine_review_status',return_value=status):
         assert worker._outcome_scoring_recently_ran(20) is None
+
+
+def test_repeated_operator_recovery_cannot_bypass_normal_guards_or_read_again():
+    with patch.object(worker.backend,'read_engine_review_status',return_value={}), \
+         patch.object(worker.backend,'reserve_outcome_scoring_recovery',return_value=False), \
+         patch.object(worker.backend,'reserve_outcome_scoring_attempt') as normal, \
+         patch.object(outcome_store,'OutcomeStore') as reader:
+        result=worker.score_due_rule_outcomes(recovery=True)
+    assert result['skipped']=='repair_already_attempted'
+    normal.assert_not_called();reader.assert_not_called()

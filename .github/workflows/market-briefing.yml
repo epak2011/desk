@@ -5,7 +5,7 @@ on:
       mode:
         description: 'Refresh app only, test delivery, enroll verified account, or send morning briefing'
         type: choice
-        options: [refresh, diagnose, history-audit, outcome-audit, outcome-score, test, enroll, send]
+        options: [refresh, diagnose, history-audit, outcome-audit, outcome-score, outcome-recover, test, enroll, send]
         default: refresh
       recipient:
         description: 'Verified app email for explicit test/enroll only'
@@ -78,6 +78,7 @@ jobs:
             history-audit) python send_market_briefing.py --audit-history ;;
             outcome-audit) python send_market_briefing.py --audit-outcomes ;;
             outcome-score) python send_market_briefing.py --score-outcomes ;;
+            outcome-recover) python send_market_briefing.py --recover-outcomes-once ;;
             test) python send_market_briefing.py --test-recipient "$BRIEFING_RECIPIENT" ;;
             enroll) python send_market_briefing.py --enroll "$BRIEFING_RECIPIENT" ;;
             *) python send_market_briefing.py ;;

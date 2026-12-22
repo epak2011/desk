@@ -43,6 +43,7 @@ def prepared_snapshot(worker):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--audit-outcomes', action='store_true', help='Validate bounded outcome reads and projection parity; no scoring or model requests.')
+    parser.add_argument('--recover-outcomes-once', action='store_true', help='One recorded bounded-reader migration recovery; no retry/day-claim resets.')
     parser.add_argument('--score-outcomes', action='store_true', help='Run one normal bounded outcome maintenance batch; no model or email calls.')
     parser.add_argument('--audit-history', action='store_true', help='Read history byte counts only; no history download, scoring or model requests.')
     parser.add_argument('--diagnose-research', action='store_true', help='Read-only free replay of retained research; never generates or sends.')
@@ -71,8 +72,8 @@ def main():
         print(json.dumps(dict(outcome_read_audit='passed',**store.counts,cohort_count=len(rows),
                               original_rows_verified=len(originals),reserved_read_bytes=store.bytes_read)))
         return
-    if args.score_outcomes:
-        result = worker.score_due_rule_outcomes()
+    if args.score_outcomes or args.recover_outcomes_once:
+        result = worker.score_due_rule_outcomes(recovery=args.recover_outcomes_once)
         print(json.dumps({'outcome_maintenance':{key:value for key,value in result.items() if key not in ('flags','errors')},
                           'error_count':len(result.get('errors') or {})}))
         if result.get('errors'):
