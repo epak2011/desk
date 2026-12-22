@@ -1647,12 +1647,14 @@ def queue_scheduled_backend_maintenance() -> dict:
     return {"queued": queued}
 
 
-def _backfill_shadow_candidates(entries: list[dict]) -> int:
+def _backfill_shadow_candidates(entries: list[dict], *, persist=None) -> int:
     """Attach current shadow candidates to historical immutable snapshots.
 
     Only missing candidate versions are appended. Existing historical shadow
     records are never rewritten, and the production action remains untouched.
     """
+    from outcome_store import BACKFILL_VERSION
+    persist = persist or backend.upsert_decision_log
     target_candidates = {"entry_timing_guard", "regime_quality_gate", "confirmed_structural_avoid", "confirmed_entry_hold"}
     updated = 0
     for entry in entries or []:
@@ -1677,12 +1679,15 @@ def _backfill_shadow_candidates(entries: list[dict]) -> int:
             if (str(row.get("candidate")), str(row.get("version"))) not in existing_keys
         ]
         if not additions:
+            entry["shadow_backfill_version"] = BACKFILL_VERSION
+            persist(entry)
             continue
         entry["shadow_evaluations"] = existing + additions
         outcome = entry.get("outcome") if isinstance(entry.get("outcome"), dict) else None
         if outcome and engine_evaluation.number_or_none(outcome.get("forward_return_pct")) is not None:
             outcome["shadow_results"] = engine_evaluation.shadow_outcomes(entry, outcome)
-        backend.upsert_decision_log(entry)
+        entry["shadow_backfill_version"] = BACKFILL_VERSION
+        persist(entry)
         updated += 1
     return updated
 
@@ -1706,6 +1711,11 @@ def _outcome_scoring_recently_ran(min_interval_hours: float) -> dict | None:
         raise RuntimeError("Outcome scoring checkpoint unavailable; history scan deferred") from exc
     if not isinstance(last_status, dict):
         return None
+    # A partial-error publication is evidence of the completed paths, not a
+    # successful maintenance checkpoint. The durable six-hour attempt gate
+    # still bounds retries and bandwidth use.
+    if (last_status.get('evidence_quality') or {}).get('scoring_error_count', 0):
+        return None
     generated_at = last_status.get("generated_at")
     if not generated_at:
         return None
@@ -1724,18 +1734,12 @@ def score_due_rule_outcomes(
     *,
     min_interval_hours: float = OUTCOME_SCORING_MIN_INTERVAL_HOURS,
 ) -> dict:
-    """Refresh due outcome paths once daily and persist the current review gate.
+    """Score a bounded original-record batch, retaining exact full-history cohorts.
 
-    This is invoked on every scheduled worker maintenance pass (roughly every
-    5 minutes during US market hours, hourly outside that window), but scoring is
-    only meaningful once a day. It used to read the entire unbounded
-    decisions_log table (into the double-digit megabytes) on every one of
-    those passes regardless, which is what kept Supabase egress elevated even
-    after decisions_log reads were cached in-process elsewhere: the worker is
-    a fresh process on every run, so that in-process cache never carries over
-    between runs. Gate on the cheap engine_review_status row instead (a single
-    small JSON document, written at the end of a real run) and skip the
-    expensive unbounded read entirely when the last run is still fresh.
+    Cheap daily/cooldown gates precede all history reads. A compact full index
+    selects the canonical cohorts; report projections omit bulky frozen inputs.
+    Only due/backfill originals are hydrated. The same transfer/run/monthly
+    allowances gate every read, and failures preserve the prior publication.
     """
     recent = _outcome_scoring_recently_ran(min_interval_hours)
     if recent is not None:
@@ -1751,12 +1755,13 @@ def score_due_rule_outcomes(
         }
     if not backend.reserve_outcome_scoring_attempt():
         return {"scored": 0, "errors": {}, "skipped": "attempt_cooldown"}
-    saved_entries = backend.read_decision_logs()
-    all_entries = [row for row in saved_entries if (
-        row.get("auto_logged") or row.get("source") == "rules_engine"
-    )]
-    backfilled = _backfill_shadow_candidates(all_entries)
-    cohorts = engine_evaluation.independent_cohorts(all_entries, spacing_days=7)
+    import outcome_store
+    store = outcome_store.OutcomeStore()
+    # Cohort selection uses the exact original algorithm over compact metadata.
+    # Report projections are never treated as original records for scoring/writes.
+    saved_entries = store.load()
+    cohorts = engine_evaluation.independent_cohorts(saved_entries, spacing_days=7)
+    max_entries = min(12, max(1, int(max_entries)))
     today = date.today()
     due = []
     for entry in cohorts:
@@ -1789,7 +1794,13 @@ def score_due_rule_outcomes(
         priority = 0 if needs_primary and (today - logged).days >= 20 else 2 if needs_primary else 1
         return priority, logged, str(entry.get("id") or "")
     due.sort(key=score_priority)
-    due = due[:max(1, int(max_entries))]
+    due = due[:max_entries]
+    shadow_pending = [row for row in cohorts if outcome_store.needs_backfill(row)]
+    backfill_ids = [row['id'] for row in shadow_pending[:max_entries]]
+    originals = store.full_rows([row['id'] for row in due] + backfill_ids)
+    original_backfill = [row for row in originals.values() if outcome_store.needs_backfill(row)]
+    backfilled = _backfill_shadow_candidates(original_backfill, persist=store.persist)
+    due = [originals[row['id']] for row in due]
 
     benchmark = None
     if due:
@@ -1832,7 +1843,7 @@ def score_due_rule_outcomes(
                 "score_version": OUTCOME_SCORE_VERSION,
                 **scored,
             }
-            backend.upsert_decision_log({**entry, "outcome": new_outcome})
+            store.persist({**entry, "outcome": new_outcome})
             entry["outcome"] = new_outcome
             updated += 1
         except Exception as exc:
@@ -1840,8 +1851,13 @@ def score_due_rule_outcomes(
 
     # Entries are updated in place by backfill/scoring; a second full download
     # duplicates the same evidence and invalidates the process read cache.
-    refreshed = saved_entries
-    evidence = engine_evaluation.rules_performance_snapshot(refreshed, as_of=today)
+    refreshed = [originals.get(row['id'], row) for row in saved_entries]
+    evidence = outcome_store.report(refreshed, store.counts, as_of=today)
+    evidence['evidence_quality']['shadow_backfill_pending'] = sum(outcome_store.needs_backfill(row) for row in refreshed)
+    evidence['evidence_quality']['maintenance_read_bytes'] = store.bytes_read
+    evidence['evidence_quality']['scoring_error_count'] = len(errors)
+    evidence['evidence_quality']['maintenance_status'] = 'partial_error' if errors else 'batch_complete'
+    evidence['evidence_quality']['maintenance_scope'] = 'exact_full_history_cohorts_bounded_original_batch'
     flags = evidence["flags"]
     alerting = [row for row in flags if row.get("status") in {"watch", "review_logic"}]
     status = {
@@ -1861,6 +1877,10 @@ def score_due_rule_outcomes(
         "alerts": len(alerting),
         "flags": flags,
         "remaining_due": status["remaining_due"],
+        "maintenance_read_bytes": store.bytes_read,
+        "hydrated_original_count": len(originals),
+        "cohort_count": len(cohorts),
+        "logged_count": store.counts["engine_count"],
     }
 
 
@@ -2156,6 +2176,9 @@ def main() -> int:
                 f"{outcome_result.get('scored', 0)} updated, "
                 f"{outcome_result.get('alerts', 0)} review alert(s)"
             )
+            if outcome_result.get("errors"):
+                _gha_warning(f"Outcome scoring incomplete for {len(outcome_result['errors'])} ticker(s); pending evidence remains disclosed.")
+                maintenance_failed = True
             for flag in outcome_result.get("flags") or []:
                 print(
                     "logic review gate: "

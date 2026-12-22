@@ -16,7 +16,7 @@ COPY position_management.py ./
 COPY trigger_presentation.py ./
 COPY research_protocol.py research_event_store.py ./
 COPY market_news.py macro_reconciliation.py market_briefing_sources.py legacy_email_template.py email_brand.py market_briefing_research.py ./
-COPY engine_evaluation.py ./
+COPY engine_evaluation.py outcome_store.py ./
 COPY backtest_store.py ./
 COPY research_reliability.py ./
 COPY strategy_research.py standalone_research.py etf_research.py fund_simulator.py fund_expenses.py ./

@@ -738,6 +738,17 @@ def reserve_history_read(cur) -> dict:
         FROM decisions_log
     """)
     payload_bytes = int(cur.fetchone()[0])
+    return reserve_history_payload(cur, payload_bytes, acquire_lock=False)
+
+
+def reserve_history_payload(cur, payload_bytes: int, *, acquire_lock: bool = True) -> dict:
+    """Apply the same per-transfer and rolling allowance to bounded evidence reads."""
+    payload_bytes = int(payload_bytes)
+    if payload_bytes < 0:
+        raise ValueError("History payload byte count must be nonnegative")
+    limit = 1_000_000_000
+    if acquire_lock:
+        cur.execute("SELECT pg_advisory_xact_lock(726194204)")
     if payload_bytes > 32_000_000:
         raise HistoryReadBudgetExceeded("Full history exceeds the 32 MB transfer limit; use saved summaries.")
     reserved_bytes = int(payload_bytes * 1.1) + 1024

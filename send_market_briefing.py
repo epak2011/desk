@@ -42,6 +42,8 @@ def prepared_snapshot(worker):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument('--audit-outcomes', action='store_true', help='Validate bounded outcome reads and projection parity; no scoring or model requests.')
+    parser.add_argument('--score-outcomes', action='store_true', help='Run one normal bounded outcome maintenance batch; no model or email calls.')
     parser.add_argument('--audit-history', action='store_true', help='Read history byte counts only; no history download, scoring or model requests.')
     parser.add_argument('--diagnose-research', action='store_true', help='Read-only free replay of retained research; never generates or sends.')
     parser.add_argument('--preview', type=Path, help='Render saved app snapshot locally; never sends.')
@@ -51,6 +53,31 @@ def main():
     parser.add_argument('--enroll', help='Enroll an existing verified app account; migration only.')
     args = parser.parse_args()
     import worker
+    if args.audit_outcomes:
+        import outcome_store
+        import engine_evaluation
+        from datetime import date
+        store = outcome_store.OutcomeStore()
+        rows = store.load()
+        selected = rows[:12]
+        originals = store.full_rows([row['id'] for row in selected])
+        for row in selected:
+            if outcome_store.project(originals[row['id']]) != row:
+                raise RuntimeError('Database outcome projection parity failed; scoring withheld')
+        original_report = engine_evaluation.evidence_payload(engine_evaluation.rules_performance_snapshot(list(originals.values()),as_of=date.today()),include_cases=True)
+        compact_report = engine_evaluation.evidence_payload(engine_evaluation.rules_performance_snapshot(selected,as_of=date.today()),include_cases=True)
+        if original_report != compact_report:
+            raise RuntimeError('Published outcome report parity failed; scoring withheld')
+        print(json.dumps(dict(outcome_read_audit='passed',**store.counts,cohort_count=len(rows),
+                              original_rows_verified=len(originals),reserved_read_bytes=store.bytes_read)))
+        return
+    if args.score_outcomes:
+        result = worker.score_due_rule_outcomes()
+        print(json.dumps({'outcome_maintenance':{key:value for key,value in result.items() if key not in ('flags','errors')},
+                          'error_count':len(result.get('errors') or {})}))
+        if result.get('errors'):
+            raise SystemExit('Some outcome paths remain unscored; see private maintenance diagnostics.')
+        return
     if args.audit_history:
         with worker.backend.db_connection() as conn:
             with conn.cursor() as cur:

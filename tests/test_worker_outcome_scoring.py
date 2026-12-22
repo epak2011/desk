@@ -1,10 +1,11 @@
 import unittest
 from datetime import date, datetime, timedelta, timezone
-from unittest.mock import patch
+from unittest.mock import patch, MagicMock
 
 import pandas as pd
 
 import worker
+import outcome_store
 
 
 def market_history(start_price=100, sessions=40):
@@ -19,8 +20,30 @@ def market_history(start_price=100, sessions=40):
     )
 
 
+class MemoryStore:
+    """Fixture adapter with original-record hydration and normal publication counts."""
+    def __init__(self):
+        self.loader = MagicMock(return_value=[])
+        self.bytes_read = 0
+        self.counts = {}
+        self.rows = []
+    def load(self):
+        self.rows = self.loader()
+        self.counts = outcome_store.population(self.rows)
+        return self.rows
+    def full_rows(self,ids):
+        return {row['id']:row for row in self.rows if row['id'] in ids}
+    def persist(self,row):
+        worker.backend.upsert_decision_log(row)
+
+
+
 class WorkerOutcomeScoringTests(unittest.TestCase):
     def setUp(self):
+        self.store = MemoryStore()
+        store_patch = patch.object(outcome_store, 'OutcomeStore', return_value=self.store)
+        store_patch.start()
+        self.addCleanup(store_patch.stop)
         reservation = patch.object(worker.backend, "reserve_outcome_scoring_attempt", return_value=True)
         reservation.start()
         self.addCleanup(reservation.stop)
@@ -29,7 +52,7 @@ class WorkerOutcomeScoringTests(unittest.TestCase):
         self.addCleanup(checkpoint.stop)
 
     def test_failed_or_competing_attempt_cooldown_prevents_history_scan(self):
-        with patch.object(worker.backend, "reserve_outcome_scoring_attempt", return_value=False), patch.object(worker.backend, "read_decision_logs") as history:
+        with patch.object(worker.backend, "reserve_outcome_scoring_attempt", return_value=False), patch.object(self.store, "loader") as history:
             self.assertEqual(worker.score_due_rule_outcomes()["skipped"], "attempt_cooldown")
             history.assert_not_called()
 
@@ -79,7 +102,7 @@ class WorkerOutcomeScoringTests(unittest.TestCase):
             stored[0] = updated.copy()
 
         with (
-            patch.object(worker.backend, "read_decision_logs", side_effect=lambda: [row.copy() for row in stored]) as history_reads,
+            patch.object(self.store, "loader", side_effect=lambda: [row.copy() for row in stored]) as history_reads,
             patch.object(worker.backend, "upsert_decision_log", side_effect=save_entry),
             patch.object(worker.backend, "write_engine_review_status", side_effect=lambda payload: saved_statuses.append(payload)),
             patch.object(worker, "_download_history", return_value=market_history()),
@@ -110,7 +133,7 @@ class WorkerOutcomeScoringTests(unittest.TestCase):
             "auto_logged": True,
         }
         with (
-            patch.object(worker.backend, "read_decision_logs", return_value=[entry]),
+            patch.object(self.store, "loader", return_value=[entry]),
             patch.object(worker.backend, "write_engine_review_status"),
             patch.object(worker, "_download_history") as download,
         ):
@@ -133,7 +156,7 @@ class WorkerOutcomeScoringTests(unittest.TestCase):
         }
         with (
             patch.object(worker.backend, "read_engine_review_status", return_value=recent_status),
-            patch.object(worker.backend, "read_decision_logs") as read_logs,
+            patch.object(self.store, "loader") as read_logs,
         ):
             result = worker.score_due_rule_outcomes(max_entries=12)
 
@@ -146,7 +169,7 @@ class WorkerOutcomeScoringTests(unittest.TestCase):
     def test_checkpoint_failure_does_not_download_history(self):
         with (
             patch.object(worker.backend, "read_engine_review_status", side_effect=RuntimeError("database unavailable")),
-            patch.object(worker.backend, "read_decision_logs") as read_logs,
+            patch.object(self.store, "loader") as read_logs,
         ):
             with self.assertRaisesRegex(RuntimeError, "history scan deferred"):
                 worker.score_due_rule_outcomes(max_entries=12)
@@ -158,7 +181,7 @@ class WorkerOutcomeScoringTests(unittest.TestCase):
         }
         with (
             patch.object(worker.backend, "read_engine_review_status", return_value=stale_status),
-            patch.object(worker.backend, "read_decision_logs", return_value=[]) as read_logs,
+            patch.object(self.store, "loader", return_value=[]) as read_logs,
             patch.object(worker.backend, "write_engine_review_status"),
         ):
             result = worker.score_due_rule_outcomes(max_entries=12)
@@ -170,7 +193,7 @@ class WorkerOutcomeScoringTests(unittest.TestCase):
         recent_status = {"generated_at": datetime.now(timezone.utc).isoformat()}
         with (
             patch.object(worker.backend, "read_engine_review_status", return_value=recent_status),
-            patch.object(worker.backend, "read_decision_logs", return_value=[]) as read_logs,
+            patch.object(self.store, "loader", return_value=[]) as read_logs,
             patch.object(worker.backend, "write_engine_review_status"),
         ):
             result = worker.score_due_rule_outcomes(max_entries=12, min_interval_hours=0)
@@ -193,7 +216,7 @@ class WorkerOutcomeScoringTests(unittest.TestCase):
         }
         saved = []
         with (
-            patch.object(worker.backend, "read_decision_logs", return_value=[old, primary]),
+            patch.object(self.store, "loader", return_value=[old, primary]),
             patch.object(worker.backend, "upsert_decision_log", side_effect=lambda row: saved.append(row)),
             patch.object(worker.backend, "write_engine_review_status"),
             patch.object(worker, "_download_history", return_value=market_history()),
@@ -205,3 +228,10 @@ class WorkerOutcomeScoringTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_partial_error_publication_does_not_mask_retry_for_twenty_hours():
+    status={'generated_at':datetime.now(timezone.utc).isoformat(),
+            'evidence_quality':{'scoring_error_count':1,'maintenance_status':'partial_error'}}
+    with patch.object(worker.backend,'read_engine_review_status',return_value=status):
+        assert worker._outcome_scoring_recently_ran(20) is None
