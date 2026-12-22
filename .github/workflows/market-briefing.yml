@@ -11,6 +11,10 @@ on:
         description: 'Verified app email for explicit test/enroll only'
         type: string
         required: false
+  workflow_run:
+    workflows: [Trading Desk worker]
+    types: [completed]
+    branches: [main]
   schedule:
     # Primary starts at 08:53 ET (both UTC offsets), before the 09:20 target.
     # Python waits until 09:10 to prepare and 09:20 to send; unused offsets skip.
@@ -25,7 +29,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   briefing:
-    if: vars.MARKET_BRIEFING_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
+    if: (vars.MARKET_BRIEFING_ENABLED == 'true' || github.event_name == 'workflow_dispatch') && (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'schedule')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
@@ -39,15 +43,32 @@ jobs:
       APP_BASE_URL: https://tradingdeskinvestments.lovable.app
     steps:
       - uses: actions/checkout@v4
+      - name: Gate automatic runs before dependency installation
+        id: morning
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          python3 - <<'PYTHON'
+          import os
+          from datetime import datetime, timezone
+          from briefing_scheduler import phase
+          run = os.environ['EVENT_NAME'] == 'workflow_dispatch' or phase(datetime.now(timezone.utc)) != 'skip'
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f"run={str(run).lower()}\n")
+          print(f"Morning work required: {run}")
+          PYTHON
       - uses: actions/setup-python@v5
+        if: steps.morning.outputs.run == 'true'
         with:
           python-version: '3.12'
           cache: pip
       - name: Install backend dependencies
+        if: steps.morning.outputs.run == 'true'
         run: python -m pip install -r requirements.txt
       - name: Refresh app snapshot and send validated briefing
+        if: steps.morning.outputs.run == 'true'
         env:
-          BRIEFING_MODE: ${{ github.event_name == 'schedule' && 'scheduled' || inputs.mode }}
+          BRIEFING_MODE: ${{ github.event_name != 'workflow_dispatch' && 'scheduled' || inputs.mode }}
           BRIEFING_RECIPIENT: ${{ inputs.recipient }}
         run: |
           case "$BRIEFING_MODE" in

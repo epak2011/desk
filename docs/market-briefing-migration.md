@@ -79,3 +79,12 @@ budgets remain unchanged. Overnight refreshes no longer consume the morning rese
 claim before 09:10 ET. Existing failed day claims are not reset, so today's empty result
 cannot be presented as repaired by this release. The next normal daily call must establish
 live success; free fixtures establish behavior, not editorial quality.
+
+The morning workflow also listens for completion of scheduled **Trading Desk worker**
+runs on `main`. This is a second launch path if its own cron is missed. Worker
+maintenance can fail after a successful market refresh, so the completion's success
+status is not used as proof of data quality: the normal snapshot audit still gates
+sending. Only scheduled main-branch worker runs qualify. Automatic runs outside the
+morning window skip before dependency installation. Manual modes remain explicit.
+This remains GitHub-only, so a complete absence of morning GitHub activity can still
+prevent delivery; the backup is not an independent hosting scheduler.
