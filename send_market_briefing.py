@@ -42,6 +42,7 @@ def prepared_snapshot(worker):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument('--audit-history', action='store_true', help='Read history byte counts only; no history download, scoring or model requests.')
     parser.add_argument('--diagnose-research', action='store_true', help='Read-only free replay of retained research; never generates or sends.')
     parser.add_argument('--preview', type=Path, help='Render saved app snapshot locally; never sends.')
     parser.add_argument('--snapshot', type=Path, help='Input JSON for local preview only.')
@@ -50,6 +51,18 @@ def main():
     parser.add_argument('--enroll', help='Enroll an existing verified app account; migration only.')
     args = parser.parse_args()
     import worker
+    if args.audit_history:
+        with worker.backend.db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("""SELECT COUNT(*), COALESCE(SUM(octet_length(entry::text)),0),
+                    COUNT(*) FILTER (WHERE entry->'auto_logged' = 'true'::jsonb OR entry->>'source' = 'rules_engine'),
+                    COALESCE(SUM(octet_length(entry::text)) FILTER
+                    (WHERE entry->'auto_logged' = 'true'::jsonb OR entry->>'source' = 'rules_engine'),0)
+                    FROM decisions_log""")
+                row = cur.fetchone()
+        print(json.dumps(dict(history_metadata_only=True,total_count=row[0],total_bytes=int(row[1]),
+                              engine_count=row[2],engine_bytes=int(row[3]))))
+        return
     if args.diagnose_research:
         import market_briefing_research
         snapshot = next(iter(worker.backend.read_json_table('market_regime_daily', limit=1).values()))

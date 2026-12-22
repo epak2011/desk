@@ -242,3 +242,20 @@ def test_missing_trend_is_not_presented_as_a_confirmed_breakdown():
     result = worker._regime_decision_context(stance='Mixed', score=0, assets={}, errors={})
     assert 'required moving-average reading is unavailable' in result['why_today']
     assert 'SPY is below both' not in result['why_today']
+
+
+def test_history_audit_reads_counts_without_history_transfer_or_generation(monkeypatch,capsys):
+    import send_market_briefing
+    connection=MagicMock()
+    cursor=connection.__enter__.return_value.cursor.return_value.__enter__.return_value
+    cursor.fetchone.return_value=(100,40_000_000,90,5_000_000)
+    monkeypatch.setattr(worker.backend,'db_connection',lambda:connection)
+    history=MagicMock(side_effect=AssertionError('full history transfer'))
+    refresh=MagicMock(side_effect=AssertionError('new generation'))
+    monkeypatch.setattr(worker.backend,'read_decision_logs',history)
+    monkeypatch.setattr(worker,'refresh_market_regime_daily',refresh)
+    monkeypatch.setattr('sys.argv',['send_market_briefing.py','--audit-history'])
+    send_market_briefing.main()
+    result=json.loads(capsys.readouterr().out)
+    assert result['engine_bytes']==5_000_000 and result['history_metadata_only'] is True
+    history.assert_not_called();refresh.assert_not_called()
