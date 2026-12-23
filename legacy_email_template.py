@@ -136,8 +136,9 @@ def render(snapshot, *, app_url, unsubscribe_url):
     decision += paragraph(explanation, 'color:#fff;margin-top:12px;')
     decision += '<div style="border-top:1px solid #395296;margin-top:14px;padding-top:12px;"><div style="font-size:9px;color:#AACBFF;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Since the last update</div>'
     decision += paragraph(snapshot.get('change_detail') or 'Change comparison unavailable.', 'color:#fff;margin-top:4px;') + '</div>'
-    body = card('The Call', decision, dark=True)
-    body += card('Morning Briefing', grid)
+    body = card('Delivery update',paragraph(snapshot['delivery_notice'])) if snapshot.get('delivery_notice') else ''
+    body += card('The Call', decision, dark=True)
+    body += card('Market Briefing' if snapshot.get('delivery_notice') else 'Morning Briefing', grid)
     spy, vix = assets.get('SPY') or {}, assets.get('^VIX') or {}
     # The app supplies SPY, not the SPX cash index: preserve the real instrument label.
     change = spy.get('change_pct')

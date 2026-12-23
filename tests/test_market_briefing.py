@@ -259,3 +259,55 @@ def test_history_audit_reads_counts_without_history_transfer_or_generation(monke
     result=json.loads(capsys.readouterr().out)
     assert result['engine_bytes']==5_000_000 and result['history_metadata_only'] is True
     history.assert_not_called();refresh.assert_not_called()
+
+
+@pytest.mark.parametrize('stamp,expected',[
+    ('2026-12-23T19:00:00Z',True),('2026-12-23T21:30:00Z',False),
+    ('2026-12-26T19:00:00Z',False),('2026-12-23T14:19:59Z',False)])
+def test_catchup_requires_explicit_daytime_window(stamp,expected):
+    now=datetime.fromisoformat(stamp.replace('Z','+00:00'))
+    assert briefing.catchup_due(now) is expected
+    if now.hour>=19:assert briefing.briefing_due(now) is False
+
+
+def test_delayed_recovery_keeps_day_key_freshness_and_expiration(monkeypatch):
+    for key,value in {'MARKET_BRIEFING_ENABLED':'true','NOTIFICATIONS_ENABLED':'true','RESEND_API_KEY':'test',
+        'NOTIFICATION_FROM_EMAIL':'desk@example.com','APP_BASE_URL':'https://desk.example','UNSUBSCRIBE_SECRET':'test'}.items():
+        monkeypatch.setenv(key,value)
+    now=datetime(2026,12,23,19,0,tzinfo=timezone.utc)
+    snapshot=valid_snapshot();snapshot.update(day='2026-12-23',generated_at=now.isoformat())
+    for item in snapshot['assets'].values():item['observed_at']='2026-12-23'
+    users=MagicMock(return_value=[{'user_id':'test-user','state':{'notification_preferences':{'email':'user@example.com'}}}])
+    enqueue=MagicMock(return_value='row-1')
+    monkeypatch.setattr(worker.backend,'notification_users',users)
+    monkeypatch.setattr(worker.backend,'enqueue_notification',enqueue)
+    assert worker.queue_market_briefings(snapshot,now=now)['waiting'] is True
+    assert worker.queue_market_briefings(snapshot,now=now,catchup=True)['queued']==1
+    queued=enqueue.call_args.kwargs
+    assert queued['digest_key']==briefing.delivery_key('user@example.com','2026-12-23')
+    assert queued['expires_at']=='2026-12-23T14:15:00-05:00'
+    assert queued['subject'].startswith('[Delayed delivery]')
+    assert '02:00 PM EST' in queued['text_body'] and 'Morning Briefing' not in queued['text_body']
+    assert 'delivery_notice' not in snapshot
+    snapshot['assets']['SPY']['observed_at']='2026-12-22'
+    with pytest.raises(ValueError,match='withheld'):worker.queue_market_briefings(snapshot,now=now,catchup=True)
+    assert enqueue.call_count==1
+
+
+def test_explicit_recovery_refresh_does_not_pass_model_credentials(monkeypatch):
+    dates=pd.bdate_range(end='2026-12-23',periods=220)
+    frame=pd.DataFrame({'Close':range(100,320)},index=dates)
+    monkeypatch.setattr(worker,'_download_history',lambda _:frame)
+    monkeypatch.setattr(worker,'_macro_regime_inputs',lambda:{})
+    monkeypatch.setattr(worker,'_fetch_regime_news',lambda:([],{}))
+    monkeypatch.setattr(worker.market_briefing_sources,'collect',lambda:{'news':[],'calendar':[],'calendar_coverage':{},'checked_at':'2026-12-23T19:00:00Z'})
+    monkeypatch.setattr(worker.backend,'read_json_table',lambda *_a,**_k:{})
+    monkeypatch.setattr(worker.backend,'upsert_json_table',MagicMock())
+    monkeypatch.setattr(worker,'_crypto_regime_snapshot',lambda *_a,**_k:{})
+    monkeypatch.setattr(worker,'_streamlit_regime_score',lambda **_:dict(score=0,window='Mixed',action='Hold Off',timing='Acceptable',signals={},drivers=[],risks=[]))
+    monkeypatch.setattr(worker,'_api_key',lambda:'existing-credential-must-not-be-used')
+    monkeypatch.setattr(worker.market_briefing,'audit_snapshot',lambda *_a,**_k:{'status':'trusted','executable':True})
+    research=MagicMock(return_value={'status':'unavailable'})
+    monkeypatch.setattr(worker.market_briefing_research,'load_or_generate',research)
+    worker.refresh_market_regime_daily({'skip_research_generation':True})
+    assert research.call_args.args[1]==''

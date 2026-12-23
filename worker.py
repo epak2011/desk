@@ -716,7 +716,7 @@ def refresh_market_regime_daily(payload: dict | None = None) -> dict:
         result["freshness"] = "blocked"
         result["opportunity_action"] = "Data unavailable"
     if result["data_trust"]["executable"]:
-        editorial = market_briefing_research.load_or_generate(result, _api_key())
+        editorial = market_briefing_research.load_or_generate(result, "" if payload.get("skip_research_generation") else _api_key())
         result["briefing_editorial"] = editorial
         if editorial.get("status") == "ready":
             context = dict(editorial["daily_context"])
@@ -864,10 +864,10 @@ def queue_daily_user_digests(*, now: datetime | None = None) -> dict:
     return {"enabled": True, "users": len(users), "queued": queued, "empty": empty}
 
 
-def queue_market_briefings(snapshot: dict, *, now: datetime | None = None) -> dict:
+def queue_market_briefings(snapshot: dict, *, now: datetime | None = None, catchup: bool = False) -> dict:
     """Freeze the just-completed canonical snapshot into one morning email/user."""
     current = now or datetime.now(timezone.utc)
-    if not market_briefing.briefing_due(current):
+    if not (market_briefing.catchup_due(current) if catchup else market_briefing.briefing_due(current)):
         return {"queued": 0, "waiting": True}
     config = email_delivery.config_from_env()
     base_url = os.environ.get("APP_BASE_URL", "").strip().rstrip("/")
@@ -879,6 +879,11 @@ def queue_market_briefings(snapshot: dict, *, now: datetime | None = None) -> di
     users = backend.notification_users(channel="market_briefing")
     day = current.astimezone(ZoneInfo("America/New_York")).date().isoformat()
     expires = current.astimezone(ZoneInfo("America/New_York")).replace(hour=10, minute=30, second=0, microsecond=0)
+    if catchup:
+        end = current.astimezone(ZoneInfo("America/New_York")).replace(hour=16,minute=30,second=0,microsecond=0)
+        expires = min(current.astimezone(ZoneInfo("America/New_York")) + timedelta(minutes=15),end)
+        snapshot = dict(snapshot,delivery_notice='Delayed delivery. Market data refreshed at ' +
+            datetime.fromisoformat(snapshot['generated_at'].replace('Z','+00:00')).astimezone(ZoneInfo('America/New_York')).strftime('%I:%M %p %Z') + '.')
     queued = 0
     for user in users:
         prefs = (user.get("state") or {}).get("notification_preferences") or {}

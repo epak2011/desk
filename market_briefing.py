@@ -28,6 +28,12 @@ def briefing_due(now=None):
     return local.weekday() < 5 and (9, 20) <= (local.hour, local.minute) < (10, 30)
 
 
+def catchup_due(now=None):
+    """Explicit operator recovery only; never an automatic afternoon schedule."""
+    local = (now or datetime.now(timezone.utc)).astimezone(ET)
+    return local.weekday() < 5 and (9,20) <= (local.hour,local.minute) < (16,30)
+
+
 def latest_completed_session(now):
     import exchange_calendars as calendars
     local = now.astimezone(ET)
@@ -107,4 +113,5 @@ def render(snapshot, *, app_url, unsubscribe_url):
     result = legacy_email_template.render(snapshot, app_url=base, unsubscribe_url=unsub)
     action = str(snapshot.get('opportunity_action') or 'Unavailable').replace('_', ' ').upper()
     stance = snapshot.get('opportunity_label') or snapshot.get('portfolio_stance') or 'Unavailable'
-    return dict(result, subject=f'Trading Desk · Market Outlook · {snapshot.get("day")} | {action} | {stance}', version=VERSION)
+    prefix = '[Delayed delivery] ' if snapshot.get('delivery_notice') else ''
+    return dict(result, subject=f'{prefix}Trading Desk · Market Outlook · {snapshot.get("day")} | {action} | {stance}', version=VERSION)

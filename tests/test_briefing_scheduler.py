@@ -9,7 +9,7 @@ from send_market_briefing import prepared_snapshot
     ('2026-12-22T13:53:00Z','prepare'), ('2026-12-22T14:10:00Z','prepare'),
     ('2026-12-22T14:19:59Z','prepare'), ('2026-12-22T14:20:00Z','send'),
     ('2026-12-22T14:21:30Z','send'), ('2026-12-22T15:23:00Z','send'),
-    ('2026-12-22T15:30:00Z','skip'), ('2026-12-22T12:53:00Z','skip'),
+    ('2026-12-22T15:30:00Z','skip'), ('2026-12-22T12:53:00Z','prepare'),
     ('2026-07-15T12:53:00Z','prepare'), ('2026-07-15T13:20:00Z','send'),
     ('2026-07-15T14:43:00Z','skip'), ('2026-12-26T14:20:00Z','skip')])
 def test_github_scheduler_handles_dst_delay_and_weekends(stamp,expected):
@@ -22,7 +22,7 @@ class Clock:
     def sleep(self,seconds): self.sleeps.append(seconds);self.now+=timedelta(seconds=seconds)
 
 
-@pytest.mark.parametrize('stamp',['2026-12-22T13:53:00Z','2026-07-15T12:53:00Z'])
+@pytest.mark.parametrize('stamp',['2026-12-22T09:00:00Z','2026-12-23T10:14:23Z','2026-07-15T08:00:00Z','2026-12-22T13:53:00Z'])
 def test_early_start_prepares_then_never_sends_before_0920(stamp):
     clock=Clock(stamp);calls=[]
     def run(args,**kwargs): calls.append((args,clock.now.astimezone(scheduler.ET)))
@@ -58,3 +58,10 @@ def test_send_uses_validated_prepared_snapshot_or_refreshes(monkeypatch):
     validation.side_effect=ValueError('stale')
     prepared_snapshot(w)
     w.refresh_market_regime_daily.assert_called_once()
+
+
+@pytest.mark.parametrize('stamp,expected',[
+    ('2026-12-23T08:59:59Z','skip'),('2026-12-23T09:00:00Z','prepare'),
+    ('2026-12-23T10:14:23Z','prepare'),('2026-12-23T17:24:48Z','skip')])
+def test_observed_early_and_expired_runner_cases(stamp,expected):
+    assert scheduler.phase(datetime.fromisoformat(stamp.replace('Z','+00:00')))==expected

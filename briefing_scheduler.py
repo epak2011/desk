@@ -12,7 +12,7 @@ def phase(now):
     local = now.astimezone(ET)
     if local.weekday() >= 5:
         return 'skip'
-    if (8, 50) <= (local.hour, local.minute) < (9, 20):
+    if (4, 0) <= (local.hour, local.minute) < (9, 20):
         return 'prepare'
     if (9, 20) <= (local.hour, local.minute) < (10, 30):
         return 'send'

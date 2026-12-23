@@ -56,12 +56,16 @@ Provider response semantics: https://platform.claude.com/docs/en/agents-and-tool
 ## GitHub-only morning scheduling
 
 The owner chose to keep GitHub Actions; no paid Render cron service is provisioned.
-The primary cron starts at **08:53 Eastern**, checking both UTC offsets for DST.
+Primary cron requests begin at **04:17 Eastern**, checking both UTC offsets for DST.
+An existing scheduled-worker completion can also supply an early runner. The
+runner admits starts from 04:00 onward and remains active instead of discarding
+the early run. An additional 08:53 start and the existing backups remain.
 It waits until **09:10** to prepare the canonical snapshot/research, then waits until
 **09:20** before invoking the normal validated sender. Backup starts at :13, :23
 and :43 in the configured UTC hours handle delayed runs. Python gates weekdays,
-the unused offset, and the 10:30 AM Eastern deadline. The workflow timeout is 40
-minutes so an on-time early start can wait without timing out.
+the unused offset, and the 10:30 AM Eastern deadline. The workflow timeout is 360
+minutes, within GitHub’s six-hour hosted-job limit, so a 04:00 start can wait
+until 09:20 and complete preparation/delivery without timing out.
 
 A fresh prepared snapshot is validated and reused; missing or stale inputs trigger
 a synchronous refresh before delivery. Existing provider day claims and recipient/day
@@ -88,3 +92,16 @@ sending. Only scheduled main-branch worker runs qualify. Automatic runs outside 
 morning window skip before dependency installation. Manual modes remain explicit.
 This remains GitHub-only, so a complete absence of morning GitHub activity can still
 prevent delivery; the backup is not an independent hosting scheduler.
+
+
+## Explicit delayed recovery
+
+The `catchup` operator mode is separate from automatic scheduling. It refreshes
+and audits current market observations, reuses any saved research without passing
+model credentials to generation, labels subject/body as delayed and uses the
+same recipient/day key as the normal briefing. A catch-up can only be started on
+a weekday from 09:20 through 16:29 Eastern. Its queued message expires after 15
+minutes or at 16:30, whichever comes first. Canonical data/trust checks remain
+unchanged. Automatic runs still stop sending at 10:30; they never use this mode.
+Existing expired day keys are not overwritten or reset. A green skipped workflow
+is explicitly labelled “No email sent” in its summary, not delivery success.

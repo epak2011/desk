@@ -5,7 +5,7 @@ on:
       mode:
         description: 'Refresh app only, test delivery, enroll verified account, or send morning briefing'
         type: choice
-        options: [refresh, diagnose, history-audit, outcome-audit, outcome-score, outcome-recover, test, enroll, send]
+        options: [refresh, diagnose, history-audit, outcome-audit, outcome-score, outcome-recover, test, enroll, send, catchup]
         default: refresh
       recipient:
         description: 'Verified app email for explicit test/enroll only'
@@ -16,8 +16,9 @@ on:
     types: [completed]
     branches: [main]
   schedule:
-    # Primary starts at 08:53 ET (both UTC offsets), before the 09:20 target.
+    # Start during the early-run window and keep that runner until 09:20 ET.
     # Python waits until 09:10 to prepare and 09:20 to send; unused offsets skip.
+    - cron: '17 8,9 * * 1-5'
     - cron: '53 12,13 * * 1-5'
     # Off-peak backup starts tolerate scheduler delays; daily delivery deduplicates.
     - cron: '13,23,43 13,14,15 * * 1-5'
@@ -31,7 +32,7 @@ jobs:
   briefing:
     if: (vars.MARKET_BRIEFING_ENABLED == 'true' || github.event_name == 'workflow_dispatch') && (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'schedule')
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 360
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -56,6 +57,9 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write(f"run={str(run).lower()}\n")
           print(f"Morning work required: {run}")
+          if not run:
+              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+                  summary.write('## No email sent\nThis automatic run arrived outside the accepted start/delivery window. A successful skip is not delivery confirmation.\n')
           PYTHON
       - uses: actions/setup-python@v5
         if: steps.morning.outputs.run == 'true'
@@ -81,5 +85,6 @@ jobs:
             outcome-recover) python send_market_briefing.py --recover-outcomes-once ;;
             test) python send_market_briefing.py --test-recipient "$BRIEFING_RECIPIENT" ;;
             enroll) python send_market_briefing.py --enroll "$BRIEFING_RECIPIENT" ;;
+            catchup) python send_market_briefing.py --catchup ;;
             *) python send_market_briefing.py ;;
           esac

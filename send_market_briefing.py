@@ -46,6 +46,7 @@ def main():
     parser.add_argument('--recover-outcomes-once', action='store_true', help='One recorded bounded-reader migration recovery; no retry/day-claim resets.')
     parser.add_argument('--score-outcomes', action='store_true', help='Run one normal bounded outcome maintenance batch; no model or email calls.')
     parser.add_argument('--audit-history', action='store_true', help='Read history byte counts only; no history download, scoring or model requests.')
+    parser.add_argument('--catchup', action='store_true', help='Explicit same-day delayed recovery; fresh data and normal daily dedup, no new model calls.')
     parser.add_argument('--diagnose-research', action='store_true', help='Read-only free replay of retained research; never generates or sends.')
     parser.add_argument('--preview', type=Path, help='Render saved app snapshot locally; never sends.')
     parser.add_argument('--snapshot', type=Path, help='Input JSON for local preview only.')
@@ -140,6 +141,17 @@ def main():
         if not worker.backend.enroll_market_briefing(args.enroll):
             raise SystemExit('Enrollment requires an existing verified Trading Desk account.')
         print('Market briefing subscription enabled for the verified account.')
+        return
+    if args.catchup:
+        if not market_briefing.catchup_due():
+            raise SystemExit('Delayed recovery is limited to weekdays before 16:30 Eastern.')
+        snapshot = worker.refresh_market_regime_daily({'source':'explicit_delayed_briefing','skip_research_generation':True})
+        queued = worker.queue_market_briefings(snapshot,catchup=True)
+        result = worker.drain_notification_outbox()
+        record_verification(snapshot,'explicit_delayed_queue_drained')
+        print(json.dumps({'briefing':queued,'delivery':result,'delayed':True}))
+        if not queued.get('subscribers') or result.get('failed'):
+            raise SystemExit('Delayed briefing incomplete: subscription or delivery failure.')
         return
     if not market_briefing.briefing_due():
         print('Outside weekday 9:20–10:30 ET delivery window. No send.')
