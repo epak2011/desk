@@ -2,9 +2,9 @@
 
 Prepared 24 December 2026. Source revision audited: `087dcae52817b060a56700bde0a9d635d770a5ed` on `main`.
 
-This document is a live-path rule map and a replay-fidelity contract. It does not change trading rules, add strategies, publish production, or invent receipts, fills, or prices. It is not an investment recommendation.
+This document is a hosted-source rule map and a replay-fidelity contract. It maps GitHub `main` source. It does not establish deployed website or backend parity. It does not change trading rules, add strategies, publish production, or invent receipts, fills, or prices. It is not an investment recommendation.
 
-Requested by Codex on [desk pull request 36](https://github.com/epak2011/desk/pull/36#issuecomment-8037503677), after the earlier coordination note on [desk pull request 35](https://github.com/epak2011/desk/pull/35#issuecomment-8036769982): trace live buy/wait/hold/trim/stop/sell behavior and verify replay fidelity before any tuning. January Strategy Lab work is a separate task and is not treated as completion of this audit.
+Requested by Codex on [desk pull request 36](https://github.com/epak2011/desk/pull/36#issuecomment-8037503677), after the earlier coordination note on [desk pull request 35](https://github.com/epak2011/desk/pull/35#issuecomment-8036769982): trace hosted-source buy/wait/hold/trim/stop/sell behavior and verify replay fidelity before any tuning. The original request used “live”; this document maps source and does not treat that wording as deployed-parity proof. January Strategy Lab work is a separate task and is not treated as completion of this audit.
 
 ## Scope and evidence boundary
 
@@ -12,7 +12,7 @@ Requested by Codex on [desk pull request 36](https://github.com/epak2011/desk/pu
 |---|---|
 | Hosted Analyze source on `main` | Read and mapped |
 | Legacy Streamlit finalization in `app.py` | Mapped as a separate, non-hosted path |
-| Live Render / Lovable receipt parity | Not re-verified |
+| Deployed Render / Lovable receipt parity | Not re-verified |
 | Production database receipts | Not read |
 | Historical price tapes or new P&L | Not recomputed |
 | Saved November 2026 fidelity summaries | Cited only as prior named-convention evidence |
@@ -20,7 +20,7 @@ Requested by Codex on [desk pull request 36](https://github.com/epak2011/desk/pu
 
 Public copy already states that Trading Desk does not execute trades (`public_contract.methodology_payload`). Every “buy”, “hold”, “trim”, or “sell” below is an advisory label or a research convention. None of these labels is a broker order.
 
-## 1. Live-path rule map
+## 1. Hosted-source rule map
 
 ### 1.1 Hosted Analyze route
 
@@ -47,7 +47,7 @@ Evidence:
 
 Legacy Streamlit finalization is **not** on this hosted route. `app.finalize_rule_action_for_ticker` is called from Streamlit Analyze, Watchlist, and sidebar code only. Worker, API, public contract, `backtest_runner`, and the November 2026 fidelity reconstruction do not import it.
 
-This audit did not open the live website or compare a current Render receipt to GitHub `main`. Source mapping is not live parity proof.
+This audit did not open the deployed website or compare a current Render receipt to GitHub `main`. Source mapping is not deployment-parity proof.
 
 ### 1.2 What `tactical.compute` emits
 
@@ -158,9 +158,9 @@ That read requires a saved holding, a receipt no older than 96 hours, and finite
 
 The module docstring states that advisory trims are not backtest exits. `research_protocol.execution_instruction` refuses a trim or add without an explicit fraction, and refuses a raised stop without an explicit price. Exit and hold are the only kinds treated as executable without those extras.
 
-Hosted worker receipts do not set `event_risk_days`. Streamlit’s earnings gate writes that field. On the hosted assessment path, “Review after earnings” therefore does not fire unless some other saved field supplies `event_risk_days`. This audit did not inspect live holding payloads.
+Hosted worker receipts do not set `event_risk_days`. Streamlit’s earnings gate writes that field. On the hosted assessment path, “Review after earnings” therefore does not fire unless some other saved field supplies `event_risk_days`. This audit did not inspect deployed holding payloads.
 
-Stops shown on Analyze (`execution_plan.stop`, receipt invalidation) are setup levels from the current rule state. A holding’s saved `stop_price` is a separate user or earlier-receipt field. The live path does not automatically copy a later Analyze stop onto an open holding.
+Stops shown on Analyze (`execution_plan.stop`, receipt invalidation) are setup levels from the current rule state. A holding’s saved `stop_price` is a separate user or earlier-receipt field. The hosted source path does not automatically copy a later Analyze stop onto an open holding.
 
 ### 1.7 Execution time
 
@@ -169,25 +169,25 @@ The hosted desk never sends an order. Timing still matters because labels can ch
 | Clock | Hosted behavior |
 |---|---|
 | Input bar | Last row of a 2-year Yahoo daily download. During U.S. cash hours that last row can be an unfinished session. `compute` uses that last close as `price`. |
-| Completed-session rule | Only the shadow hold check excludes today’s date. The live action does not. |
+| Completed-session rule | Only the shadow hold check excludes today’s date. The hosted source action does not. |
 | Watchlist refresh | GitHub workflow every 5 minutes queues a scan when watchlist market rows are older than 10 minutes. Equity refresh is allowed from 09:25 to 16:30 America/New_York on weekdays. |
 | Analyze read | Serves the last saved snapshot. Browser reload does not recompute rules. |
 | Receipt time | `captured_at` is the worker wall clock, not the session close. |
 | Price on the receipt | Worker overwrites tactical price with the last downloaded close. |
 | Research jobs | Can recompute the same tactical path at job time, including during the session. |
 
-A historical completed-close replay is therefore a different clock from a hosted intraday refresh. This audit did not sample live refresh timestamps.
+A historical completed-close replay is therefore a different clock from a hosted-source intraday refresh. This audit did not sample deployed refresh timestamps.
 
 ### 1.8 Cash
 
-The live Analyze path has no cash ledger.
+The hosted Analyze source path has no cash ledger.
 
 - It does not buy, sell, trim, or move cash.
 - Portfolio recommendation returns weights, not share quantities or cash balances.
 - Uninvested cash yield is not part of the hosted decision.
 - Research engines that do keep cash are separate conventions: `backtest_runner` uses one fully funded sleeve and zero cash yield unless a cash proxy is supplied; the November 2026 app-fidelity study used a 25% stock budget, 75% cash, and a lagged-yield primary; several other studies used zero yield or a fully invested account.
 
-A live Analyze label cannot be scored as account P&L until cash, unused budget, trim proceeds, and redeployment are specified.
+A hosted Analyze label cannot be scored as account P&L until cash, unused budget, trim proceeds, and redeployment are specified.
 
 ### 1.9 Data trust on the hosted receipt
 
@@ -209,11 +209,11 @@ Streamlit `finalize_rule_action_for_ticker` applies, after `tactical.compute`:
 6. Decision matrix sizing and possible action changes, including quality caps.
 7. The same extension overlay used by the worker, applied last.
 
-Hosted Analyze can therefore disagree with a Streamlit Analyze view of the same ticker. This audit does not declare either surface “the” historical app. It records that the current Lovable/API path is the worker receipt, and that Streamlit remains a different finalizer.
+Hosted-source Analyze can therefore disagree with a Streamlit Analyze view of the same ticker. This audit does not declare either surface “the” historical app, and it does not establish that Streamlit is currently deployed. It records that the mapped Lovable/API source path is the worker receipt, and that Streamlit remains a different finalizer. Deployment parity remains unverified.
 
 ## 2. Replay-fidelity contract
 
-A historical replay must name which live path it claims to reproduce. The current hosted Analyze path and the Streamlit finalizer are different contracts.
+A historical replay must name which source path it claims to reproduce. The current hosted Analyze source path and the Streamlit finalizer are different contracts. Deployment of either path was not verified here.
 
 ### 2.1 What a hosted-path replay may claim
 
@@ -224,7 +224,7 @@ If, and only if, the replay uses current `tactical.compute` plus `apply_extensio
 - Whether the extension overlay would have capped, downgraded, or staged that label.
 - Receipt-contract issues such as missing `entry_size` on an actionable label.
 
-It may claim a paper account result only after naming every execution convention that the live path leaves open.
+It may claim a paper account result only after naming every execution convention that the hosted source path leaves open.
 
 ### 2.2 What a hosted-path replay may not claim
 
@@ -236,13 +236,13 @@ A replay may not claim any of the following without the named missing evidence:
 | What Streamlit showed | Streamlit finalization is a different path |
 | The user’s trades or P&L | Personal fills were excluded |
 | Exact app performance | Trim fraction, raised-stop price, starter/normal/full choice, and follow-or-ignore are not unique |
-| Next-open fills as live behavior | Hosted Analyze does not fill; it publishes a label |
-| Intraday refresh history | Live worker refreshes are not reconstructed by a completed-close tape |
+| Next-open fills as deployed behavior | Hosted Analyze source does not fill; it publishes a label |
+| Intraday refresh history | Hosted-source worker refreshes are not reconstructed by a completed-close tape |
 | Original provider vintages | Current adjusted downloads can revise history |
 | Quality-based Accumulate | Hosted path does not apply the A/B override; historical quality tiers were not on the fidelity tape |
 | Earnings-gated labels | Hosted worker path does not apply the Streamlit earnings gate |
 | Portfolio-sized orders | Public Analyze does not attach portfolio context; personal holdings were not inputs |
-| Cash-account identity | Live Analyze has no cash ledger |
+| Cash-account identity | Hosted Analyze source has no cash ledger |
 
 Reconstructed receipts with hypothetical as-of timestamps are labels, not proof that a past user saw or executed them.
 
@@ -266,11 +266,11 @@ Until those fields are frozen, a paper result is a convention result.
 
 | Engine | Signal source | Sizing | Fill / cash | Fidelity to hosted Analyze |
 |---|---|---|---|---|
-| Hosted Analyze | Worker compute + extension overlay | Often unset | No execution | This is the live path |
-| Streamlit Analyze | Compute + full finalizer | Matrix sizes | No execution | Different live surface |
+| Hosted Analyze source | Worker compute + extension overlay | Often unset | No execution | This is the mapped hosted source path; deployment unverified |
+| Streamlit Analyze | Compute + full finalizer | Matrix sizes | No execution | Different implementation path; deployment unverified |
 | `backtest_runner` | Compute + extension overlay | Full equal-capital sleeve | Next open; costs; cash yield optional | Signal path close; sizing and fills are research conventions |
 | `validation_backtest` / November fidelity reconstruction | Same hosted signal functions | Study-specific | Study-specific | Can reconstruct current-source labels, not historical receipts |
-| `scripts/run_forward_paper.py` | Compute + overlay after 18:00 ET settled close; requires 200 bars | Protocol ledger | Next open; late observations skipped | Closer to a completed-close paper book; still not live Analyze |
+| `scripts/run_forward_paper.py` | Compute + overlay after 18:00 ET settled close; requires 200 bars | Protocol ledger | Next open; late observations skipped | Closer to a completed-close paper book; still not the hosted Analyze source path |
 | Calibration / shadow scores | Saved decision logs | Long or cash; cash earns 0 | 5/14/30-session paths | Directional evidence, not stop-executed or portfolio-sized P&L |
 
 The November 2026 app-fidelity protocol already stated that current source was applied to historical daily bars, that Streamlit finalization was not inserted, that present-day quality was not substituted, and that later paper P&L used a named one-third trim and break-even convention. Those limits still hold. This audit does not re-open that history for rule search.
@@ -298,22 +298,22 @@ A later hosted-path replay is faithful only if all of the following are true:
 3. Hosted ordinary Enter often has no `entry_size`. Analyze can show a blank size. Portfolio math, when used, treats that blank as a starter.
 4. Public Analyze does not emit hold, trim, or sell. Those labels are private, advisory, and incomplete: trim fractions and raised-stop prices are unspecified.
 5. Avoid is not a sell. A full-exit read requires a broken saved stop, or Avoid with price below both MA50 and MA200.
-6. The live desk does not execute and has no cash account. Account P&L needs a named convention.
+6. The hosted Analyze source path does not execute and has no cash account. Account P&L needs a named convention. Deployment of that path was not re-verified.
 7. Hosted decisions can use an unfinished daily bar during market hours. Completed-close replays do not reproduce that clock.
 8. Hosted snapshot receipts currently omit `data_trust`, and the public contract treats missing `executable` as true.
 9. Hosted assessment does not receive Streamlit’s `event_risk_days`, so the earnings review branch is not on the mapped worker receipt.
-10. A historical replay can reconstruct current hosted labels. It cannot claim historical receipts, user trades, exact discretionary P&L, or live intraday refresh history.
+10. A historical replay can reconstruct current hosted-source labels. It cannot claim historical receipts, user trades, exact discretionary P&L, or deployed intraday refresh history.
 
 ## 4. Remaining technical blockers
 
-These block a stronger fidelity or P&L claim. They are engineering limits, not requests to change live rules in this pull request.
+These block a stronger fidelity or P&L claim. They are engineering limits, not requests to change hosted-source rules in this pull request.
 
 1. **No dated historical hosted receipts** for the replay window, so reconstructed labels cannot be checked against what Analyze stored at the time.
 2. **Discretionary management is not a unique policy.** Trim 1/3–1/2, “some” profit, trail, and raised-stop prices remain unspecified.
 3. **Hosted `entry_size` is often absent** on actionable labels. Portfolio default-to-starter is a hidden convention, not a displayed Analyze size.
-4. **Two live finalizers exist.** Hosted worker receipts and Streamlit Analyze can disagree on earnings, quality Accumulate, matrix size, trigger memory, and reward/risk downgrades.
+4. **Two implementation/finalization paths exist; only the hosted source path is mapped here, and deployment parity remains unverified.** Hosted worker receipts and Streamlit Analyze can disagree on earnings, quality Accumulate, matrix size, trigger memory, and reward/risk downgrades. This audit did not establish that the Streamlit path is currently deployed.
 5. **Hosted receipts omit data-trust fields** that methodology and attention logic expect.
-6. **Live website/backend parity was not re-verified** in this audit.
+6. **Deployed website/backend parity was not re-verified** in this audit.
 7. **Personal settings and holdings** needed for portfolio size and position reads were not available, and must not be guessed.
 8. **Original provider vintages and a survivorship-complete security master** remain unavailable for any stronger historical claim.
 
@@ -323,5 +323,5 @@ No production recommendation change is proposed here. Tuning is out of scope unt
 
 - January fresh-account reconciliation, QQQ validation, and pull requests 35, 36, and frontend 30.
 - New strategies, threshold changes, or inspected-history searches.
-- Production publication or live trading.
+- Production publication or trading.
 - Paid model calls.
