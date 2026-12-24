@@ -61,7 +61,7 @@ def _evidence_manifest():
 def _read_curve(account,lo,hi):
  manifest,files=_evidence_manifest();window=f'{lo}-{hi}';item=files[(account,window)]
  rows=list(csv.DictReader(io.StringIO(gzip.decompress((EVIDENCE/item['file']).read_bytes()).decode())))
- if not rows or rows[0]['date']!=f'{lo}-01-02' and not rows[0]['date'].startswith(f'{lo}-01-'):raise ValueError('start')
+ if not rows or not rows[0]['date'].startswith(f'{lo}-01-'):raise ValueError('start')
  dates=[r['date'] for r in rows]
  if dates!=sorted(dates) or len(dates)!=len(set(dates)):raise ValueError('dates')
  if not math.isclose(float(rows[0]['value']),10000,abs_tol=1e-6):raise ValueError('capital')
@@ -99,6 +99,24 @@ def _fresh_row(account,rows,column,lo,hi):
  years=len(annual)
  return dict(id=account,name=NAMES[account],final_value=final,total_return_pct=100*(final/10000-1),cagr_pct=100*((final/10000)**(1/years)-1),mean_year_pct=statistics.mean(a['return_pct'] for a in annual),median_year_pct=statistics.median(a['return_pct'] for a in annual),drawdown_pct=_drawdown(rows,column),drawdown_basis='daily',annual=annual,points=points,start_date=rows[0]['date'],start_value=float(rows[0][column]))
 
+def _require_aligned_curves(curves):
+ dates=[r['date'] for r in curves['top1']]
+ if not dates:raise ValueError('dates')
+ spy_dates=None
+ for account in ['top1','top3','top5']:
+  rows=curves[account]
+  account_dates=[r['date'] for r in rows]
+  if account_dates!=dates:raise ValueError('date mismatch')
+  if any('spy_value' not in r for r in rows):raise ValueError('embedded spy')
+  # Embedded SPY has no separate date column. Its date array is the dates of the rows that carry spy_value.
+  account_spy_dates=[r['date'] for r in rows if 'spy_value' in r]
+  if account_spy_dates!=account_dates:raise ValueError('spy dates')
+  if spy_dates is None:spy_dates=account_spy_dates
+  elif account_spy_dates!=spy_dates:raise ValueError('spy dates')
+  if account!='top1' and [r['spy_value'] for r in rows]!=[r['spy_value'] for r in curves['top1']]:raise ValueError('spy mismatch')
+ if spy_dates!=dates:raise ValueError('spy dates')
+ return dates
+
 def _fresh(lo,hi,period):
  withheld=[dict(id='QQQ',reason=QQQ_WITHHOLD)]
  base=dict(interpretation='fresh_january_close_investment',label='Partial fresh January-close comparison. Top 1, Top 3, Top 5, and the January study embedded SPY only. This is not a complete five-account comparison.',complete_five_account_comparison=False,partial_comparison=True,cash_and_holdings_reconciled=False,cash_and_holdings_note=CASH_NOTE,withheld_accounts=withheld,qqq_withheld=True,supplemental_prices_used=False,benchmark='January study embedded spy_value')
@@ -110,9 +128,8 @@ def _fresh(lo,hi,period):
   curves={};hashes=[]
   for account in ['top1','top3','top5']:
    rows,digest=_read_curve(account,lo,hi);curves[account]=rows;hashes.append(digest)
+  _require_aligned_curves(curves)
   spy_rows=curves['top1']
-  for account in ['top3','top5']:
-   if [r['spy_value'] for r in curves[account]]!=[r['spy_value'] for r in spy_rows]:raise ValueError('spy mismatch')
   if not math.isclose(float(spy_rows[0]['spy_value']),10000,abs_tol=1e-6):raise ValueError('spy capital')
   built=[_fresh_row(account,curves[account],'value',lo,hi) for account in ['top1','top3','top5']]
   built.append(_fresh_row('SPY',spy_rows,'spy_value',lo,hi))
@@ -141,7 +158,15 @@ def _comparison(lo,hi,period):
    r['comparisons'][b]=dict(final_gap=r['final_value']-control['final_value'],better=sum(g>.01 for g in gaps),same=sum(abs(g)<=.01 for g in gaps),worse=sum(g<-.01 for g in gaps),years=len(gaps))
  fresh=_fresh(lo,hi,period)
  limitations=['Historical membership, prices and corporate-action reconstruction remain conditional research inputs, not a globally vendor-certified investable universe.','These rules were developed through historical exploration. Historical outperformance is not a forecast.','Custom year ranges supply month-end drawdowns. Exact previously saved full windows also retain their daily drawdowns; the basis is explicitly labelled.','The fresh January-close series is partial. QQQ is withheld, and cash and holdings are not independently reconciled.','Supplemental SPY and QQQ prices are not used for the fresh series.']
- return dict(study_id='january_winners_comparison_v1',research_only=True,eligible_to_implement=False,initial_capital=10000,available_start_year=2001,available_end_year=2025,source_sha256=digest,scope=scope,results=rows,results_interpretation='continuing_account_december_close_rebase',results_label='Legacy December-close rebase. The results list is not a fresh January purchase and is not a complete fresh five-account comparison.',complete_fresh_comparison=False,legacy=_legacy(rows,scope),fresh=fresh,rules=['At the final December trading close, rank eligible historical S&P 500 stocks by the previous calendar year’s total return.','Exclude stocks whose prior-year return was 200% or more.','At the first January trading close, own the highest-ranked 1, 3 or 5 eligible stocks. Top 3 and Top 5 start equally weighted.','Hold until the next January rebalance. Documented acquisitions convert to cash or successor shares; cash waits until rebalance.','SPY and QQQ are buy-and-hold total-return benchmarks on the same period and starting capital. No added money, commissions or taxes.'],limitations=limitations)
+ if period=='ytd':
+  interpretation='partial_year_first_january_close'
+  label='2026 YTD starts with $10,000 at the first January close. This partial year is not a December-close rebase and is not mixed into completed-year results.'
+  legacy=None
+ else:
+  interpretation='continuing_account_december_close_rebase'
+  label='Legacy December-close rebase. The results list is not a fresh January purchase and is not a complete fresh five-account comparison.'
+  legacy=_legacy(rows,scope)
+ return dict(study_id='january_winners_comparison_v1',research_only=True,eligible_to_implement=False,initial_capital=10000,available_start_year=2001,available_end_year=2025,source_sha256=digest,scope=scope,results=rows,results_interpretation=interpretation,results_label=label,complete_fresh_comparison=False,legacy=legacy,fresh=fresh,rules=['At the final December trading close, rank eligible historical S&P 500 stocks by the previous calendar year’s total return.','Exclude stocks whose prior-year return was 200% or more.','At the first January trading close, own the highest-ranked 1, 3 or 5 eligible stocks. Top 3 and Top 5 start equally weighted.','Hold until the next January rebalance. Documented acquisitions convert to cash or successor shares; cash waits until rebalance.','SPY and QQQ are buy-and-hold total-return benchmarks on the same period and starting capital. No added money, commissions or taxes.'],limitations=limitations)
 
 def comparison(start_year=2001,end_year=2025,period='history'):
  if period not in ['history','ytd']:raise ValueError('Choose completed years or 2026 YTD.')

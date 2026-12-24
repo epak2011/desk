@@ -91,4 +91,32 @@ class JanuaryComparisonTests(unittest.TestCase):
   self.assertEqual([r['id'] for r in ytd['results']],j.IDS)
   self.assertFalse(ytd['fresh']['available']);self.assertEqual(ytd['fresh']['results'],[])
   for r in ytd['results']:self.assertIsNone(r['cagr_pct'])
+ def test_ytd_metadata_keeps_the_january_close_execution_convention(self):
+  ytd=j.comparison(period='ytd')
+  self.assertEqual(ytd['results_interpretation'],'partial_year_first_january_close')
+  self.assertNotEqual(ytd['results_interpretation'],'continuing_account_december_close_rebase')
+  self.assertIsNone(ytd['legacy'])
+  self.assertIn('first January close', ytd['results_label'])
+  self.assertNotEqual(ytd['results_label'], j.comparison(2020,2025)['results_label'])
+  self.assertIn('first January close', ytd['scope']['note'])
+  for r in ytd['results']:
+   self.assertEqual(r['points'][0]['date'],'2026-01-02');self.assertEqual(r['points'][0]['value'],10000)
+  history=j.comparison(2020,2025)
+  self.assertEqual(history['results_interpretation'],'continuing_account_december_close_rebase')
+  self.assertEqual(history['legacy']['interpretation'],'continuing_account_december_close_rebase')
+ def test_fresh_curves_require_matching_dates_including_embedded_spy(self):
+  curves={account:_curve(name) for account,name in [('top1','daily-top1-2020-2025-close.csv.gz'),('top3','daily-top3-2020-2025-close.csv.gz'),('top5','daily-top5-2020-2025-close.csv.gz')]}
+  dates=[r['date'] for r in curves['top1']]
+  for account in ['top1','top3','top5']:
+   self.assertEqual([r['date'] for r in curves[account]],dates)
+   self.assertTrue(all('spy_value' in r for r in curves[account]))
+  self.assertEqual(j._require_aligned_curves(curves),dates)
+  for account in ['top1','top3','top5']:
+   self.assertEqual([r['date'] for r in curves[account] if 'spy_value' in r],dates)
+  shifted=[dict(r) for r in curves['top3']]
+  shifted[1]=dict(shifted[1],date='2099-01-06')
+  self.assertEqual([r['spy_value'] for r in shifted],[r['spy_value'] for r in curves['top1']])
+  self.assertNotEqual([r['date'] for r in shifted if 'spy_value' in r],dates)
+  with self.assertRaises(ValueError):
+   j._require_aligned_curves({**curves,'top3':shifted})
 if __name__=='__main__':unittest.main()
