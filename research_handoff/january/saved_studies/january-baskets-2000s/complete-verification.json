@@ -1,0 +1,1784 @@
+{
+  "completed_checks": [
+    {
+      "n": 1,
+      "start": 2000,
+      "end": 2000,
+      "warrant": "mid",
+      "independent_endpoint": 6037.549407114624,
+      "ledger_endpoint": 6037.549407114624,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2001,
+      "end": 2001,
+      "warrant": "mid",
+      "independent_endpoint": 4021.5568862275445,
+      "ledger_endpoint": 4021.556886227545,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2002,
+      "end": 2002,
+      "warrant": "mid",
+      "independent_endpoint": 8292.134831460675,
+      "ledger_endpoint": 8292.134831460675,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2003,
+      "end": 2003,
+      "warrant": "mid",
+      "independent_endpoint": 17636.36363636364,
+      "ledger_endpoint": 17636.36363636364,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2004,
+      "end": 2004,
+      "warrant": "mid",
+      "independent_endpoint": 6743.630478135042,
+      "ledger_endpoint": 6743.630478135042,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2005,
+      "end": 2005,
+      "warrant": "mid",
+      "independent_endpoint": 16277.452388529426,
+      "ledger_endpoint": 16277.452388529426,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2006,
+      "end": 2006,
+      "warrant": "mid",
+      "independent_endpoint": 9461.32672912039,
+      "ledger_endpoint": 9461.32672912039,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2007,
+      "end": 2007,
+      "warrant": "mid",
+      "independent_endpoint": 9823.11838028904,
+      "ledger_endpoint": 9823.11838028904,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2008,
+      "end": 2008,
+      "warrant": "mid",
+      "independent_endpoint": 3243.0998961461814,
+      "ledger_endpoint": 3243.0998961461814,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2009,
+      "end": 2009,
+      "warrant": "mid",
+      "independent_endpoint": 10909.625499235612,
+      "ledger_endpoint": 10909.625499235612,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2010,
+      "end": 2010,
+      "warrant": "mid",
+      "independent_endpoint": 17053.334140320385,
+      "ledger_endpoint": 17053.33414032039,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2011,
+      "end": 2011,
+      "warrant": "mid",
+      "independent_endpoint": 7899.947986306734,
+      "ledger_endpoint": 7899.947986306734,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2012,
+      "end": 2012,
+      "warrant": "mid",
+      "independent_endpoint": 12979.606676522735,
+      "ledger_endpoint": 12979.606676522733,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2012,
+      "end": 2012,
+      "warrant": "low",
+      "independent_endpoint": 12979.606676522735,
+      "ledger_endpoint": 12979.606676522733,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2012,
+      "end": 2012,
+      "warrant": "high",
+      "independent_endpoint": 12979.606676522735,
+      "ledger_endpoint": 12979.606676522733,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2013,
+      "end": 2013,
+      "warrant": "mid",
+      "independent_endpoint": 11047.010936773115,
+      "ledger_endpoint": 11047.010936773113,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2014,
+      "end": 2014,
+      "warrant": "mid",
+      "independent_endpoint": 17903.823029416406,
+      "ledger_endpoint": 17903.823029416406,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2015,
+      "end": 2015,
+      "warrant": "mid",
+      "independent_endpoint": 10156.223178854085,
+      "ledger_endpoint": 10156.223178854087,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2016,
+      "end": 2016,
+      "warrant": "mid",
+      "independent_endpoint": 11258.639312508034,
+      "ledger_endpoint": 11258.639312508032,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2017,
+      "end": 2017,
+      "warrant": "mid",
+      "independent_endpoint": 9568.725498381602,
+      "ledger_endpoint": 9568.725498381602,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2018,
+      "end": 2018,
+      "warrant": "mid",
+      "independent_endpoint": 13755.902956159944,
+      "ledger_endpoint": 13755.902956159944,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2019,
+      "end": 2019,
+      "warrant": "mid",
+      "independent_endpoint": 24354.75347645437,
+      "ledger_endpoint": 24354.753476454374,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2020,
+      "end": 2020,
+      "warrant": "mid",
+      "independent_endpoint": 18678.208133307748,
+      "ledger_endpoint": 18678.208133307744,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2021,
+      "end": 2021,
+      "warrant": "mid",
+      "independent_endpoint": 22447.233409139426,
+      "ledger_endpoint": 22447.233409139422,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2022,
+      "end": 2022,
+      "warrant": "mid",
+      "independent_endpoint": 14602.762145660305,
+      "ledger_endpoint": 14602.762145660305,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2023,
+      "end": 2023,
+      "warrant": "mid",
+      "independent_endpoint": 9898.067020110595,
+      "ledger_endpoint": 9898.067020110597,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2024,
+      "end": 2024,
+      "warrant": "mid",
+      "independent_endpoint": 16972.40135936532,
+      "ledger_endpoint": 16972.40135936532,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2025,
+      "end": 2025,
+      "warrant": "mid",
+      "independent_endpoint": 13487.808268960081,
+      "ledger_endpoint": 13487.808268960083,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2000,
+      "end": 2002,
+      "warrant": "mid",
+      "independent_endpoint": 2087.519577357254,
+      "ledger_endpoint": 2087.5195773572545,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2003,
+      "end": 2007,
+      "warrant": "mid",
+      "independent_endpoint": 17180.196401830006,
+      "ledger_endpoint": 17180.196401830002,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2007,
+      "end": 2009,
+      "warrant": "mid",
+      "independent_endpoint": 3720.447384610201,
+      "ledger_endpoint": 3720.4473846102014,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2000,
+      "end": 2009,
+      "warrant": "mid",
+      "independent_endpoint": 1412.6237152371182,
+      "ledger_endpoint": 1412.6237152371177,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2010,
+      "end": 2025,
+      "warrant": "mid",
+      "independent_endpoint": 1847615.8316450028,
+      "ledger_endpoint": 1847615.8316450035,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2010,
+      "end": 2025,
+      "warrant": "low",
+      "independent_endpoint": 1847615.8316450028,
+      "ledger_endpoint": 1847615.8316450035,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2010,
+      "end": 2025,
+      "warrant": "high",
+      "independent_endpoint": 1847615.8316450028,
+      "ledger_endpoint": 1847615.8316450035,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2000,
+      "end": 2025,
+      "warrant": "mid",
+      "independent_endpoint": 256872.13405805963,
+      "ledger_endpoint": 256872.13405805963,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2000,
+      "end": 2025,
+      "warrant": "low",
+      "independent_endpoint": 256872.13405805963,
+      "ledger_endpoint": 256872.13405805963,
+      "components_match": true
+    },
+    {
+      "n": 1,
+      "start": 2000,
+      "end": 2025,
+      "warrant": "high",
+      "independent_endpoint": 256872.13405805963,
+      "ledger_endpoint": 256872.13405805963,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2000,
+      "end": 2000,
+      "warrant": "mid",
+      "independent_endpoint": 10145.772247098803,
+      "ledger_endpoint": 10145.772247098805,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2001,
+      "end": 2001,
+      "warrant": "mid",
+      "independent_endpoint": 6150.72041076886,
+      "ledger_endpoint": 6150.720410768859,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2002,
+      "end": 2002,
+      "warrant": "mid",
+      "independent_endpoint": 7441.90788933509,
+      "ledger_endpoint": 7441.907889335091,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2003,
+      "end": 2003,
+      "warrant": "mid",
+      "independent_endpoint": 17061.48011832905,
+      "ledger_endpoint": 17061.480118329047,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2004,
+      "end": 2004,
+      "warrant": "mid",
+      "independent_endpoint": 12618.236987720833,
+      "ledger_endpoint": 12618.236987720833,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2005,
+      "end": 2005,
+      "warrant": "mid",
+      "independent_endpoint": 18231.18951638583,
+      "ledger_endpoint": 18231.18951638583,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2006,
+      "end": 2006,
+      "warrant": "mid",
+      "independent_endpoint": 9685.719011749537,
+      "ledger_endpoint": 9685.719011749537,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2007,
+      "end": 2007,
+      "warrant": "mid",
+      "independent_endpoint": 11689.654636030582,
+      "ledger_endpoint": 11689.654636030584,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2008,
+      "end": 2008,
+      "warrant": "mid",
+      "independent_endpoint": 4516.3857219687425,
+      "ledger_endpoint": 4516.385721968742,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2009,
+      "end": 2009,
+      "warrant": "mid",
+      "independent_endpoint": 10438.636013662834,
+      "ledger_endpoint": 10438.636013662835,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2010,
+      "end": 2010,
+      "warrant": "mid",
+      "independent_endpoint": 15434.917268890918,
+      "ledger_endpoint": 15434.91726889092,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2011,
+      "end": 2011,
+      "warrant": "mid",
+      "independent_endpoint": 8861.420522528213,
+      "ledger_endpoint": 8861.420522528213,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2012,
+      "end": 2012,
+      "warrant": "mid",
+      "independent_endpoint": 11688.030957351328,
+      "ledger_endpoint": 11688.030957351328,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2012,
+      "end": 2012,
+      "warrant": "low",
+      "independent_endpoint": 11534.215231842702,
+      "ledger_endpoint": 11534.215231842698,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2012,
+      "end": 2012,
+      "warrant": "high",
+      "independent_endpoint": 11843.457318729159,
+      "ledger_endpoint": 11843.457318729155,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2013,
+      "end": 2013,
+      "warrant": "mid",
+      "independent_endpoint": 14840.940098126108,
+      "ledger_endpoint": 14840.940098126108,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2014,
+      "end": 2014,
+      "warrant": "mid",
+      "independent_endpoint": 13618.307960163109,
+      "ledger_endpoint": 13618.307960163109,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2015,
+      "end": 2015,
+      "warrant": "mid",
+      "independent_endpoint": 12395.244493349266,
+      "ledger_endpoint": 12395.244493349262,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2016,
+      "end": 2016,
+      "warrant": "mid",
+      "independent_endpoint": 10902.33004621407,
+      "ledger_endpoint": 10902.33004621407,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2017,
+      "end": 2017,
+      "warrant": "mid",
+      "independent_endpoint": 11412.777562282594,
+      "ledger_endpoint": 11412.777562282596,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2018,
+      "end": 2018,
+      "warrant": "mid",
+      "independent_endpoint": 11305.581166627888,
+      "ledger_endpoint": 11305.58116662789,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2019,
+      "end": 2019,
+      "warrant": "mid",
+      "independent_endpoint": 15059.945349701491,
+      "ledger_endpoint": 15059.94534970149,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2020,
+      "end": 2020,
+      "warrant": "mid",
+      "independent_endpoint": 16405.01795527587,
+      "ledger_endpoint": 16405.017955275875,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2021,
+      "end": 2021,
+      "warrant": "mid",
+      "independent_endpoint": 17844.389621523354,
+      "ledger_endpoint": 17844.389621523358,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2022,
+      "end": 2022,
+      "warrant": "mid",
+      "independent_endpoint": 12339.435225531382,
+      "ledger_endpoint": 12339.435225531384,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2023,
+      "end": 2023,
+      "warrant": "mid",
+      "independent_endpoint": 10152.463677045447,
+      "ledger_endpoint": 10152.463677045447,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2024,
+      "end": 2024,
+      "warrant": "mid",
+      "independent_endpoint": 14968.767322905094,
+      "ledger_endpoint": 14968.767322905094,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2025,
+      "end": 2025,
+      "warrant": "mid",
+      "independent_endpoint": 11575.49883532549,
+      "ledger_endpoint": 11575.498835325492,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2000,
+      "end": 2002,
+      "warrant": "mid",
+      "independent_endpoint": 4341.692057221669,
+      "ledger_endpoint": 4341.69205722167,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2003,
+      "end": 2007,
+      "warrant": "mid",
+      "independent_endpoint": 44281.21434758882,
+      "ledger_endpoint": 44281.21434758884,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2007,
+      "end": 2009,
+      "warrant": "mid",
+      "independent_endpoint": 5674.294929903652,
+      "ledger_endpoint": 5674.294929903652,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2000,
+      "end": 2009,
+      "warrant": "mid",
+      "independent_endpoint": 9621.52705776591,
+      "ledger_endpoint": 9621.527057765914,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2010,
+      "end": 2025,
+      "warrant": "mid",
+      "independent_endpoint": 577360.4219038676,
+      "ledger_endpoint": 577360.421903867,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2010,
+      "end": 2025,
+      "warrant": "low",
+      "independent_endpoint": 569807.9600298414,
+      "ledger_endpoint": 569807.9600298415,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2010,
+      "end": 2025,
+      "warrant": "high",
+      "independent_endpoint": 584991.9671483022,
+      "ledger_endpoint": 584991.9671483021,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2000,
+      "end": 2025,
+      "warrant": "mid",
+      "independent_endpoint": 552775.4574599284,
+      "ledger_endpoint": 552775.4574599281,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2000,
+      "end": 2025,
+      "warrant": "low",
+      "independent_endpoint": 545544.5919399176,
+      "ledger_endpoint": 545544.5919399175,
+      "components_match": true
+    },
+    {
+      "n": 3,
+      "start": 2000,
+      "end": 2025,
+      "warrant": "high",
+      "independent_endpoint": 560082.0388492582,
+      "ledger_endpoint": 560082.0388492583,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2000,
+      "end": 2000,
+      "warrant": "mid",
+      "independent_endpoint": 9998.04987847133,
+      "ledger_endpoint": 9998.04987847133,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2001,
+      "end": 2001,
+      "warrant": "mid",
+      "independent_endpoint": 6439.188828123021,
+      "ledger_endpoint": 6439.188828123022,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2002,
+      "end": 2002,
+      "warrant": "mid",
+      "independent_endpoint": 8028.821607322053,
+      "ledger_endpoint": 8028.821607322053,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2003,
+      "end": 2003,
+      "warrant": "mid",
+      "independent_endpoint": 16004.925654381572,
+      "ledger_endpoint": 16004.92565438157,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2004,
+      "end": 2004,
+      "warrant": "mid",
+      "independent_endpoint": 11311.029294149053,
+      "ledger_endpoint": 11311.029294149053,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2005,
+      "end": 2005,
+      "warrant": "mid",
+      "independent_endpoint": 15632.83097069325,
+      "ledger_endpoint": 15632.83097069325,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2006,
+      "end": 2006,
+      "warrant": "mid",
+      "independent_endpoint": 9664.307838665585,
+      "ledger_endpoint": 9664.307838665583,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2007,
+      "end": 2007,
+      "warrant": "mid",
+      "independent_endpoint": 9258.849378056571,
+      "ledger_endpoint": 9258.849378056571,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2008,
+      "end": 2008,
+      "warrant": "mid",
+      "independent_endpoint": 3911.6276494553304,
+      "ledger_endpoint": 3911.627649455331,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2009,
+      "end": 2009,
+      "warrant": "mid",
+      "independent_endpoint": 10091.49803838677,
+      "ledger_endpoint": 10091.49803838677,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2010,
+      "end": 2010,
+      "warrant": "mid",
+      "independent_endpoint": 14765.025805545027,
+      "ledger_endpoint": 14765.025805545025,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2011,
+      "end": 2011,
+      "warrant": "mid",
+      "independent_endpoint": 8003.304674567039,
+      "ledger_endpoint": 8003.30467456704,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2012,
+      "end": 2012,
+      "warrant": "mid",
+      "independent_endpoint": 12265.827225706167,
+      "ledger_endpoint": 12265.827225706165,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2012,
+      "end": 2012,
+      "warrant": "low",
+      "independent_endpoint": 12173.53779040099,
+      "ledger_endpoint": 12173.53779040099,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2012,
+      "end": 2012,
+      "warrant": "high",
+      "independent_endpoint": 12359.083042532864,
+      "ledger_endpoint": 12359.083042532864,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2013,
+      "end": 2013,
+      "warrant": "mid",
+      "independent_endpoint": 13725.352111995304,
+      "ledger_endpoint": 13725.352111995304,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2014,
+      "end": 2014,
+      "warrant": "mid",
+      "independent_endpoint": 12998.308924366822,
+      "ledger_endpoint": 12998.30892436682,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2015,
+      "end": 2015,
+      "warrant": "mid",
+      "independent_endpoint": 12670.249830627305,
+      "ledger_endpoint": 12670.249830627305,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2016,
+      "end": 2016,
+      "warrant": "mid",
+      "independent_endpoint": 15406.857966488771,
+      "ledger_endpoint": 15406.857966488773,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2017,
+      "end": 2017,
+      "warrant": "mid",
+      "independent_endpoint": 12020.39901528162,
+      "ledger_endpoint": 12020.39901528162,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2018,
+      "end": 2018,
+      "warrant": "mid",
+      "independent_endpoint": 10227.483160054357,
+      "ledger_endpoint": 10227.483160054355,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2019,
+      "end": 2019,
+      "warrant": "mid",
+      "independent_endpoint": 12326.247439549581,
+      "ledger_endpoint": 12326.24743954958,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2020,
+      "end": 2020,
+      "warrant": "mid",
+      "independent_endpoint": 15931.934582316608,
+      "ledger_endpoint": 15931.934582316608,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2021,
+      "end": 2021,
+      "warrant": "mid",
+      "independent_endpoint": 16912.894293435165,
+      "ledger_endpoint": 16912.894293435165,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2022,
+      "end": 2022,
+      "warrant": "mid",
+      "independent_endpoint": 10399.656001657158,
+      "ledger_endpoint": 10399.656001657158,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2023,
+      "end": 2023,
+      "warrant": "mid",
+      "independent_endpoint": 10890.20537885631,
+      "ledger_endpoint": 10890.20537885631,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2024,
+      "end": 2024,
+      "warrant": "mid",
+      "independent_endpoint": 13930.31241160708,
+      "ledger_endpoint": 13930.31241160708,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2025,
+      "end": 2025,
+      "warrant": "mid",
+      "independent_endpoint": 11425.833177664208,
+      "ledger_endpoint": 11425.83317766421,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2000,
+      "end": 2002,
+      "warrant": "mid",
+      "independent_endpoint": 4623.9259656410295,
+      "ledger_endpoint": 4623.925965641027,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2003,
+      "end": 2007,
+      "warrant": "mid",
+      "independent_endpoint": 25192.219777944676,
+      "ledger_endpoint": 25192.21977794469,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2007,
+      "end": 2009,
+      "warrant": "mid",
+      "independent_endpoint": 3774.5482168952985,
+      "ledger_endpoint": 3774.5482168952976,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2000,
+      "end": 2009,
+      "warrant": "mid",
+      "independent_endpoint": 4892.160350475952,
+      "ledger_endpoint": 4892.160350475951,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2010,
+      "end": 2025,
+      "warrant": "mid",
+      "independent_endpoint": 402554.9353661882,
+      "ledger_endpoint": 402554.9353661881,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2010,
+      "end": 2025,
+      "warrant": "low",
+      "independent_endpoint": 399576.9839830502,
+      "ledger_endpoint": 399576.98398305045,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2010,
+      "end": 2025,
+      "warrant": "high",
+      "independent_endpoint": 405564.06948632206,
+      "ledger_endpoint": 405564.069486322,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2000,
+      "end": 2025,
+      "warrant": "mid",
+      "independent_endpoint": 197639.8330058623,
+      "ledger_endpoint": 197639.83300586228,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2000,
+      "end": 2025,
+      "warrant": "low",
+      "independent_endpoint": 196177.76717992092,
+      "ledger_endpoint": 196177.76717992092,
+      "components_match": true
+    },
+    {
+      "n": 5,
+      "start": 2000,
+      "end": 2025,
+      "warrant": "high",
+      "independent_endpoint": 199117.20842160413,
+      "ledger_endpoint": 199117.20842160424,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2000,
+      "end": 2000,
+      "warrant": "mid",
+      "independent_endpoint": 9639.78861352831,
+      "ledger_endpoint": 9639.78861352831,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2001,
+      "end": 2001,
+      "warrant": "mid",
+      "independent_endpoint": 8967.380694732832,
+      "ledger_endpoint": 8967.380694732832,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2002,
+      "end": 2002,
+      "warrant": "mid",
+      "independent_endpoint": 7816.70214172872,
+      "ledger_endpoint": 7816.70214172872,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2003,
+      "end": 2003,
+      "warrant": "mid",
+      "independent_endpoint": 15020.406584523971,
+      "ledger_endpoint": 15020.406584523971,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2004,
+      "end": 2004,
+      "warrant": "mid",
+      "independent_endpoint": 11455.230609544473,
+      "ledger_endpoint": 11455.230609544475,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2005,
+      "end": 2005,
+      "warrant": "mid",
+      "independent_endpoint": 12964.441531136277,
+      "ledger_endpoint": 12964.441531136277,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2006,
+      "end": 2006,
+      "warrant": "mid",
+      "independent_endpoint": 10229.443128252115,
+      "ledger_endpoint": 10229.443128252115,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2007,
+      "end": 2007,
+      "warrant": "mid",
+      "independent_endpoint": 9861.609629096736,
+      "ledger_endpoint": 9861.609629096736,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2008,
+      "end": 2008,
+      "warrant": "mid",
+      "independent_endpoint": 4333.532856747826,
+      "ledger_endpoint": 4333.532856747826,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2009,
+      "end": 2009,
+      "warrant": "mid",
+      "independent_endpoint": 10613.836095267905,
+      "ledger_endpoint": 10613.836095267903,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2010,
+      "end": 2010,
+      "warrant": "mid",
+      "independent_endpoint": 14240.9644947035,
+      "ledger_endpoint": 14240.964494703496,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2011,
+      "end": 2011,
+      "warrant": "mid",
+      "independent_endpoint": 8935.592226851877,
+      "ledger_endpoint": 8935.592226851877,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2012,
+      "end": 2012,
+      "warrant": "mid",
+      "independent_endpoint": 11012.396018108919,
+      "ledger_endpoint": 11012.396018108919,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2012,
+      "end": 2012,
+      "warrant": "low",
+      "independent_endpoint": 10966.25130045633,
+      "ledger_endpoint": 10966.25130045633,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2012,
+      "end": 2012,
+      "warrant": "high",
+      "independent_endpoint": 11059.023926522266,
+      "ledger_endpoint": 11059.023926522268,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2013,
+      "end": 2013,
+      "warrant": "mid",
+      "independent_endpoint": 13835.329975978984,
+      "ledger_endpoint": 13835.329975978984,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2014,
+      "end": 2014,
+      "warrant": "mid",
+      "independent_endpoint": 11707.248179563749,
+      "ledger_endpoint": 11707.24817956375,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2015,
+      "end": 2015,
+      "warrant": "mid",
+      "independent_endpoint": 11407.22836142432,
+      "ledger_endpoint": 11407.22836142432,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2016,
+      "end": 2016,
+      "warrant": "mid",
+      "independent_endpoint": 12244.126451017151,
+      "ledger_endpoint": 12244.126451017151,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2017,
+      "end": 2017,
+      "warrant": "mid",
+      "independent_endpoint": 11595.45430008843,
+      "ledger_endpoint": 11595.454300088431,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2018,
+      "end": 2018,
+      "warrant": "mid",
+      "independent_endpoint": 9127.680853465288,
+      "ledger_endpoint": 9127.680853465288,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2019,
+      "end": 2019,
+      "warrant": "mid",
+      "independent_endpoint": 13326.72660829203,
+      "ledger_endpoint": 13326.726608292032,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2020,
+      "end": 2020,
+      "warrant": "mid",
+      "independent_endpoint": 14612.727424995608,
+      "ledger_endpoint": 14612.727424995606,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2021,
+      "end": 2021,
+      "warrant": "mid",
+      "independent_endpoint": 15195.680106335003,
+      "ledger_endpoint": 15195.680106335003,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2022,
+      "end": 2022,
+      "warrant": "mid",
+      "independent_endpoint": 9085.045145496113,
+      "ledger_endpoint": 9085.045145496115,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2023,
+      "end": 2023,
+      "warrant": "mid",
+      "independent_endpoint": 10628.496175951443,
+      "ledger_endpoint": 10628.496175951444,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2024,
+      "end": 2024,
+      "warrant": "mid",
+      "independent_endpoint": 13966.02918623662,
+      "ledger_endpoint": 13966.02918623662,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2025,
+      "end": 2025,
+      "warrant": "mid",
+      "independent_endpoint": 11060.798239247792,
+      "ledger_endpoint": 11060.798239247792,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2000,
+      "end": 2002,
+      "warrant": "mid",
+      "independent_endpoint": 6033.138948692509,
+      "ledger_endpoint": 6033.138948692509,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2003,
+      "end": 2007,
+      "warrant": "mid",
+      "independent_endpoint": 22292.760884782852,
+      "ledger_endpoint": 22292.760884782856,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2007,
+      "end": 2009,
+      "warrant": "mid",
+      "independent_endpoint": 4763.572493102459,
+      "ledger_endpoint": 4763.572493102458,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2000,
+      "end": 2009,
+      "warrant": "mid",
+      "independent_endpoint": 6664.586487681639,
+      "ledger_endpoint": 6664.586487681633,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2010,
+      "end": 2025,
+      "warrant": "mid",
+      "independent_endpoint": 151384.29700013399,
+      "ledger_endpoint": 151384.29700013393,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2010,
+      "end": 2025,
+      "warrant": "low",
+      "independent_endpoint": 150760.16037377375,
+      "ledger_endpoint": 150760.16037377375,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2010,
+      "end": 2025,
+      "warrant": "high",
+      "independent_endpoint": 152014.96908855034,
+      "ledger_endpoint": 152014.9690885503,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2000,
+      "end": 2025,
+      "warrant": "mid",
+      "independent_endpoint": 101057.42613341234,
+      "ledger_endpoint": 101057.42613341221,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2000,
+      "end": 2025,
+      "warrant": "low",
+      "independent_endpoint": 100640.7802707605,
+      "ledger_endpoint": 100640.78027076046,
+      "components_match": true
+    },
+    {
+      "n": 10,
+      "start": 2000,
+      "end": 2025,
+      "warrant": "high",
+      "independent_endpoint": 101478.43477996624,
+      "ledger_endpoint": 101478.43477996612,
+      "components_match": true
+    }
+  ],
+  "prior_result_regressions": [
+    {
+      "n": 1,
+      "start": 2010,
+      "end": 2010,
+      "delta": 0.0
+    },
+    {
+      "n": 1,
+      "start": 2011,
+      "end": 2011,
+      "delta": 0.0
+    },
+    {
+      "n": 1,
+      "start": 2012,
+      "end": 2012,
+      "delta": 1.8189894035458565e-12
+    },
+    {
+      "n": 1,
+      "start": 2013,
+      "end": 2013,
+      "delta": 1.8189894035458565e-12
+    },
+    {
+      "n": 1,
+      "start": 2014,
+      "end": 2014,
+      "delta": 0.0
+    },
+    {
+      "n": 1,
+      "start": 2015,
+      "end": 2015,
+      "delta": -1.8189894035458565e-12
+    },
+    {
+      "n": 1,
+      "start": 2016,
+      "end": 2016,
+      "delta": 0.0
+    },
+    {
+      "n": 1,
+      "start": 2017,
+      "end": 2017,
+      "delta": 0.0
+    },
+    {
+      "n": 1,
+      "start": 2018,
+      "end": 2018,
+      "delta": 0.0
+    },
+    {
+      "n": 1,
+      "start": 2019,
+      "end": 2019,
+      "delta": 0.0
+    },
+    {
+      "n": 1,
+      "start": 2020,
+      "end": 2020,
+      "delta": 0.0
+    },
+    {
+      "n": 1,
+      "start": 2021,
+      "end": 2021,
+      "delta": 0.0
+    },
+    {
+      "n": 1,
+      "start": 2022,
+      "end": 2022,
+      "delta": 0.0
+    },
+    {
+      "n": 1,
+      "start": 2023,
+      "end": 2023,
+      "delta": 0.0
+    },
+    {
+      "n": 1,
+      "start": 2024,
+      "end": 2024,
+      "delta": 0.0
+    },
+    {
+      "n": 1,
+      "start": 2025,
+      "end": 2025,
+      "delta": 0.0
+    },
+    {
+      "n": 1,
+      "start": 2010,
+      "end": 2025,
+      "delta": 0.0
+    },
+    {
+      "n": 3,
+      "start": 2010,
+      "end": 2010,
+      "delta": 0.0
+    },
+    {
+      "n": 3,
+      "start": 2011,
+      "end": 2011,
+      "delta": 0.0
+    },
+    {
+      "n": 3,
+      "start": 2012,
+      "end": 2012,
+      "delta": 0.0
+    },
+    {
+      "n": 3,
+      "start": 2013,
+      "end": 2013,
+      "delta": 0.0
+    },
+    {
+      "n": 3,
+      "start": 2014,
+      "end": 2014,
+      "delta": 0.0
+    },
+    {
+      "n": 3,
+      "start": 2015,
+      "end": 2015,
+      "delta": 0.0
+    },
+    {
+      "n": 3,
+      "start": 2016,
+      "end": 2016,
+      "delta": 0.0
+    },
+    {
+      "n": 3,
+      "start": 2017,
+      "end": 2017,
+      "delta": 0.0
+    },
+    {
+      "n": 3,
+      "start": 2018,
+      "end": 2018,
+      "delta": 0.0
+    },
+    {
+      "n": 3,
+      "start": 2019,
+      "end": 2019,
+      "delta": 0.0
+    },
+    {
+      "n": 3,
+      "start": 2020,
+      "end": 2020,
+      "delta": 0.0
+    },
+    {
+      "n": 3,
+      "start": 2021,
+      "end": 2021,
+      "delta": 0.0
+    },
+    {
+      "n": 3,
+      "start": 2022,
+      "end": 2022,
+      "delta": 0.0
+    },
+    {
+      "n": 3,
+      "start": 2023,
+      "end": 2023,
+      "delta": 0.0
+    },
+    {
+      "n": 3,
+      "start": 2024,
+      "end": 2024,
+      "delta": 0.0
+    },
+    {
+      "n": 3,
+      "start": 2025,
+      "end": 2025,
+      "delta": 0.0
+    },
+    {
+      "n": 3,
+      "start": 2010,
+      "end": 2025,
+      "delta": 0.0
+    },
+    {
+      "n": 5,
+      "start": 2010,
+      "end": 2010,
+      "delta": 1.8189894035458565e-12
+    },
+    {
+      "n": 5,
+      "start": 2011,
+      "end": 2011,
+      "delta": 0.0
+    },
+    {
+      "n": 5,
+      "start": 2012,
+      "end": 2012,
+      "delta": 1.8189894035458565e-12
+    },
+    {
+      "n": 5,
+      "start": 2013,
+      "end": 2013,
+      "delta": 0.0
+    },
+    {
+      "n": 5,
+      "start": 2014,
+      "end": 2014,
+      "delta": 0.0
+    },
+    {
+      "n": 5,
+      "start": 2015,
+      "end": 2015,
+      "delta": 0.0
+    },
+    {
+      "n": 5,
+      "start": 2016,
+      "end": 2016,
+      "delta": 1.8189894035458565e-12
+    },
+    {
+      "n": 5,
+      "start": 2017,
+      "end": 2017,
+      "delta": 0.0
+    },
+    {
+      "n": 5,
+      "start": 2018,
+      "end": 2018,
+      "delta": -1.8189894035458565e-12
+    },
+    {
+      "n": 5,
+      "start": 2019,
+      "end": 2019,
+      "delta": 0.0
+    },
+    {
+      "n": 5,
+      "start": 2020,
+      "end": 2020,
+      "delta": 0.0
+    },
+    {
+      "n": 5,
+      "start": 2021,
+      "end": 2021,
+      "delta": 0.0
+    },
+    {
+      "n": 5,
+      "start": 2022,
+      "end": 2022,
+      "delta": 0.0
+    },
+    {
+      "n": 5,
+      "start": 2023,
+      "end": 2023,
+      "delta": 0.0
+    },
+    {
+      "n": 5,
+      "start": 2024,
+      "end": 2024,
+      "delta": 0.0
+    },
+    {
+      "n": 5,
+      "start": 2025,
+      "end": 2025,
+      "delta": 0.0
+    },
+    {
+      "n": 5,
+      "start": 2010,
+      "end": 2025,
+      "delta": 0.0
+    },
+    {
+      "n": 10,
+      "start": 2010,
+      "end": 2010,
+      "delta": 0.0
+    },
+    {
+      "n": 10,
+      "start": 2011,
+      "end": 2011,
+      "delta": 0.0
+    },
+    {
+      "n": 10,
+      "start": 2012,
+      "end": 2012,
+      "delta": -1.8189894035458565e-12
+    },
+    {
+      "n": 10,
+      "start": 2013,
+      "end": 2013,
+      "delta": 0.0
+    },
+    {
+      "n": 10,
+      "start": 2014,
+      "end": 2014,
+      "delta": 0.0
+    },
+    {
+      "n": 10,
+      "start": 2015,
+      "end": 2015,
+      "delta": 0.0
+    },
+    {
+      "n": 10,
+      "start": 2016,
+      "end": 2016,
+      "delta": 0.0
+    },
+    {
+      "n": 10,
+      "start": 2017,
+      "end": 2017,
+      "delta": 0.0
+    },
+    {
+      "n": 10,
+      "start": 2018,
+      "end": 2018,
+      "delta": 0.0
+    },
+    {
+      "n": 10,
+      "start": 2019,
+      "end": 2019,
+      "delta": 0.0
+    },
+    {
+      "n": 10,
+      "start": 2020,
+      "end": 2020,
+      "delta": 0.0
+    },
+    {
+      "n": 10,
+      "start": 2021,
+      "end": 2021,
+      "delta": -1.8189894035458565e-12
+    },
+    {
+      "n": 10,
+      "start": 2022,
+      "end": 2022,
+      "delta": -1.8189894035458565e-12
+    },
+    {
+      "n": 10,
+      "start": 2023,
+      "end": 2023,
+      "delta": 0.0
+    },
+    {
+      "n": 10,
+      "start": 2024,
+      "end": 2024,
+      "delta": 0.0
+    },
+    {
+      "n": 10,
+      "start": 2025,
+      "end": 2025,
+      "delta": 0.0
+    },
+    {
+      "n": 10,
+      "start": 2010,
+      "end": 2025,
+      "delta": 0.0
+    }
+  ],
+  "production_artifact_sha256": "acf9b0d7eb6cab4c67b42a04529ae371681179cece00940e0f8b57eefd1804a0",
+  "scope": "Conditional source and membership quality; complete accounting replay, not global historical vendor certification."
+}
