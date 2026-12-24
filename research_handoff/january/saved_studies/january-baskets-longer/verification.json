@@ -1,0 +1,16 @@
+{
+  "independent_lot_product_primary_accounts": 9,
+  "all_three_component_paths_reconcile": true,
+  "recent_comparisons_preserved": 132,
+  "separate_traded_close_evidence_without_volume_imputation": true,
+  "synthetic_share_basis_cash_receivable_and_missing_open_tests": true,
+  "three_vs_ten_session_settlement_ending_unchanged": true,
+  "attempted": 432,
+  "completed": 393,
+  "withheld": 39,
+  "source_certified": false,
+  "warrant_mid_is_execution_proxy": true,
+  "production_changed": false,
+  "paid_calls": 0,
+  "published_artifact_unchanged": "acf9b0d7eb6cab4c67b42a04529ae371681179cece00940e0f8b57eefd1804a0"
+}

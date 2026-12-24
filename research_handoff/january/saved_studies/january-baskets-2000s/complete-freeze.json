@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-25",
+  "policy": {
+    "cap_pct": 200,
+    "strict_ceiling": true,
+    "baskets": [
+      1,
+      3,
+      5,
+      10
+    ],
+    "fill": "first January session close",
+    "initial": 10000,
+    "deposits": 0,
+    "costs": 0,
+    "taxes": 0,
+    "cash_yield": 0
+  },
+  "files": {
+    "work/january-historical-extension/complete_stress.py": "69289b6a2b9770af02dec160d5125d4f1db9051028033d67fb0d08e2c771e492",
+    "work/january-historical-extension/stress_2000s_core.py": "627399a0a89d0cc1fca81a77c59beecc8ff7a74af733fbbbfa20486b0ba1c16a",
+    "outputs/january-baskets-2000s/additional-listing-facts.json": "30242df4bd8681e1365063960736973865eebf96a454544f622c67b5a960c8c9",
+    "outputs/january-baskets-2000s/ranking-source-bounds.json": "9511d075af5f0c2341a868b976ebedf60a697ac13585dd0be727364c7be84ccc",
+    "outputs/january-baskets-2000s/corporate-event-facts.json": "bb1ea69c5ecdac91d618503a1bba403366c444dce2f17ede221554313f7ffb76",
+    "outputs/january-baskets-2000s/crsp-signed-prices-selected.csv.gz": "204b1ce59198798975de919437e797f287f77ad928dbb4e2e2804083b309a55e",
+    "outputs/historical-coverage-review/candidate/prices.parquet": "8d01997cc73ccb6a55426da017e3910e1d2fe89b112cba9fe04c5a41049bc695",
+    "outputs/historical-coverage-review/candidate/membership_intervals.parquet": "83141f0c7d9eb69793db60694432426ea94eaa8c92e7e50c741bb5f605c48d54"
+  }
+}
