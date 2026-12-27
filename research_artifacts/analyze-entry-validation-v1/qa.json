@@ -1,0 +1,534 @@
+{
+  "passed": true,
+  "checks": 52,
+  "mismatches": 0,
+  "source_sha256": {
+    "analyze_decision_adapter.py": "e93cde3725083f1d189529e6ce65d97861d262ecfe83fa53cdcc6e7045d75e24",
+    "analyze_contract.py": "4c26055fd4f07b4b4eb74521e708b523bd08a363067e050ed03145351b90ec1a",
+    "tactical.py": "2e7e9edf9e5183badae71416e46427688b3892a9121bc878d1dab1f0aa18de47",
+    "decision_contract.py": "23d9108b0cb0629251fdf74fcda08e32fda51cb0bf4ffcfb553f488d412ce14c",
+    "position_policy.py": "22c36017a8863ed5a06cbda8bb533fd8452bf7576d143c44b553220272e374d9",
+    "validation_backtest.py": "a251bf0aab30dd8c4a2341b1e654e723db3525ee84945e86700a6621da5e34f3",
+    "backtest_runner.py": "39797589cf84190cb363854045c5dfee2b4a918a18bdc24d4b076ebdbc061264",
+    "scripts/analyze_entry_validation.py": "e1a3d8804de865eb80f1427052f0af2ee0910b952e4d7a4912e22b1f18556461",
+    "scripts/download_validation_inputs.py": "5d49eaeb1c88e4b8ba5939b967b675a6a50f322fabbc5593ea7ebc1147aa9de7",
+    "docs/analyze-historical-validation-v1.md": "c1067a653c9c10f85f4b002e89716caef042e4a3381b8972053d298d93f96957"
+  },
+  "frozen_manifest_sha256": "12e3d511b14969cb990654447e8f02153cb98bb37e732c1667ad699cd4ebfbba",
+  "numeric_normalization": "Floating-point values rounded to 8 decimal places; categorical values exact.",
+  "synthetic_natural_actions": {
+    "enter_now": 1,
+    "avoid": 1,
+    "hold_off": 1,
+    "watch": 1
+  },
+  "details": [
+    {
+      "check": "real_parity",
+      "passed": true,
+      "ticker": "AAPL",
+      "date": "2020-12-31",
+      "action": "enter_now",
+      "entry_size": null,
+      "differences": []
+    },
+    {
+      "check": "future_perturbation",
+      "passed": true,
+      "ticker": "AAPL",
+      "date": "2020-12-31"
+    },
+    {
+      "check": "real_parity",
+      "passed": true,
+      "ticker": "AAPL",
+      "date": "2022-11-25",
+      "action": "hold_off",
+      "entry_size": null,
+      "differences": []
+    },
+    {
+      "check": "future_perturbation",
+      "passed": true,
+      "ticker": "AAPL",
+      "date": "2022-11-25"
+    },
+    {
+      "check": "real_parity",
+      "passed": true,
+      "ticker": "AAPL",
+      "date": "2024-02-29",
+      "action": "hold_off",
+      "entry_size": null,
+      "differences": []
+    },
+    {
+      "check": "future_perturbation",
+      "passed": true,
+      "ticker": "AAPL",
+      "date": "2024-02-29"
+    },
+    {
+      "check": "real_parity",
+      "passed": true,
+      "ticker": "AAPL",
+      "date": "2025-12-31",
+      "action": "hold_off",
+      "entry_size": null,
+      "differences": []
+    },
+    {
+      "check": "future_perturbation",
+      "passed": true,
+      "ticker": "AAPL",
+      "date": "2025-12-31"
+    },
+    {
+      "check": "real_parity",
+      "passed": true,
+      "ticker": "MSFT",
+      "date": "2020-12-31",
+      "action": "enter_now",
+      "entry_size": null,
+      "differences": []
+    },
+    {
+      "check": "future_perturbation",
+      "passed": true,
+      "ticker": "MSFT",
+      "date": "2020-12-31"
+    },
+    {
+      "check": "real_parity",
+      "passed": true,
+      "ticker": "MSFT",
+      "date": "2022-11-25",
+      "action": "hold_off",
+      "entry_size": null,
+      "differences": []
+    },
+    {
+      "check": "future_perturbation",
+      "passed": true,
+      "ticker": "MSFT",
+      "date": "2022-11-25"
+    },
+    {
+      "check": "real_parity",
+      "passed": true,
+      "ticker": "MSFT",
+      "date": "2024-02-29",
+      "action": "hold_off",
+      "entry_size": null,
+      "differences": []
+    },
+    {
+      "check": "future_perturbation",
+      "passed": true,
+      "ticker": "MSFT",
+      "date": "2024-02-29"
+    },
+    {
+      "check": "real_parity",
+      "passed": true,
+      "ticker": "MSFT",
+      "date": "2025-12-31",
+      "action": "hold_off",
+      "entry_size": null,
+      "differences": []
+    },
+    {
+      "check": "future_perturbation",
+      "passed": true,
+      "ticker": "MSFT",
+      "date": "2025-12-31"
+    },
+    {
+      "check": "real_parity",
+      "passed": true,
+      "ticker": "NVDA",
+      "date": "2020-12-31",
+      "action": "hold_off",
+      "entry_size": null,
+      "differences": []
+    },
+    {
+      "check": "future_perturbation",
+      "passed": true,
+      "ticker": "NVDA",
+      "date": "2020-12-31"
+    },
+    {
+      "check": "real_parity",
+      "passed": true,
+      "ticker": "NVDA",
+      "date": "2022-11-25",
+      "action": "enter_now",
+      "entry_size": null,
+      "differences": []
+    },
+    {
+      "check": "future_perturbation",
+      "passed": true,
+      "ticker": "NVDA",
+      "date": "2022-11-25"
+    },
+    {
+      "check": "real_parity",
+      "passed": true,
+      "ticker": "NVDA",
+      "date": "2024-02-29",
+      "action": "enter_now",
+      "entry_size": null,
+      "differences": []
+    },
+    {
+      "check": "future_perturbation",
+      "passed": true,
+      "ticker": "NVDA",
+      "date": "2024-02-29"
+    },
+    {
+      "check": "real_parity",
+      "passed": true,
+      "ticker": "NVDA",
+      "date": "2025-12-31",
+      "action": "enter_now",
+      "entry_size": null,
+      "differences": []
+    },
+    {
+      "check": "future_perturbation",
+      "passed": true,
+      "ticker": "NVDA",
+      "date": "2025-12-31"
+    },
+    {
+      "check": "real_parity",
+      "passed": true,
+      "ticker": "ABNB",
+      "date": "2022-11-25",
+      "action": "avoid",
+      "entry_size": null,
+      "differences": []
+    },
+    {
+      "check": "future_perturbation",
+      "passed": true,
+      "ticker": "ABNB",
+      "date": "2022-11-25"
+    },
+    {
+      "check": "real_parity",
+      "passed": true,
+      "ticker": "ABNB",
+      "date": "2024-02-29",
+      "action": "enter_now",
+      "entry_size": null,
+      "differences": []
+    },
+    {
+      "check": "future_perturbation",
+      "passed": true,
+      "ticker": "ABNB",
+      "date": "2024-02-29"
+    },
+    {
+      "check": "real_parity",
+      "passed": true,
+      "ticker": "ABNB",
+      "date": "2025-12-31",
+      "action": "enter_now",
+      "entry_size": null,
+      "differences": []
+    },
+    {
+      "check": "future_perturbation",
+      "passed": true,
+      "ticker": "ABNB",
+      "date": "2025-12-31"
+    },
+    {
+      "check": "real_parity",
+      "passed": true,
+      "ticker": "GEV",
+      "date": "2025-12-31",
+      "action": "enter_now",
+      "entry_size": null,
+      "differences": []
+    },
+    {
+      "check": "future_perturbation",
+      "passed": true,
+      "ticker": "GEV",
+      "date": "2025-12-31"
+    },
+    {
+      "check": "synthetic_rising",
+      "passed": true,
+      "ticker": "DEMO",
+      "date": "2024-11-29",
+      "action": "enter_now",
+      "entry_size": null,
+      "differences": []
+    },
+    {
+      "check": "synthetic_falling",
+      "passed": true,
+      "ticker": "DEMO",
+      "date": "2024-11-29",
+      "action": "avoid",
+      "entry_size": null,
+      "differences": []
+    },
+    {
+      "check": "synthetic_flat",
+      "passed": true,
+      "ticker": "DEMO",
+      "date": "2024-11-29",
+      "action": "hold_off",
+      "entry_size": null,
+      "differences": []
+    },
+    {
+      "check": "synthetic_spike",
+      "passed": true,
+      "ticker": "DEMO",
+      "date": "2024-11-29",
+      "action": "watch",
+      "entry_size": "none",
+      "differences": []
+    },
+    {
+      "check": "synthetic_overlay_enter",
+      "passed": true,
+      "action": "enter_now",
+      "entry_size": null
+    },
+    {
+      "check": "synthetic_overlay_watch",
+      "passed": true,
+      "action": "watch",
+      "entry_size": null
+    },
+    {
+      "check": "synthetic_overlay_hold_off",
+      "passed": true,
+      "action": "hold_off",
+      "entry_size": null
+    },
+    {
+      "check": "synthetic_overlay_avoid",
+      "passed": true,
+      "action": "avoid",
+      "entry_size": null
+    },
+    {
+      "check": "synthetic_overlay_extension_starter",
+      "passed": true,
+      "action": "enter_now",
+      "entry_size": "starter"
+    },
+    {
+      "check": "synthetic_overlay_extension_watch",
+      "passed": true,
+      "action": "watch",
+      "entry_size": "none"
+    },
+    {
+      "check": "synthetic_overlay_extension_accumulate",
+      "passed": true,
+      "action": "accumulate",
+      "entry_size": "starter"
+    },
+    {
+      "check": "early_close_boundary",
+      "passed": true,
+      "early_close": "2024-11-29T18:00:00+00:00"
+    },
+    {
+      "check": "window_boundary",
+      "passed": true
+    },
+    {
+      "check": "two_year_window_boundary",
+      "passed": true
+    },
+    {
+      "check": "reject_duplicate_input",
+      "passed": true
+    },
+    {
+      "check": "reject_unordered_input",
+      "passed": true
+    },
+    {
+      "check": "missing_holding_bar_blocks_pair",
+      "passed": true
+    },
+    {
+      "check": "missing_decision_bar_blocks_pair",
+      "passed": true
+    },
+    {
+      "check": "synthetic_split_dividend_accounting",
+      "passed": true,
+      "terminal": 10400.0
+    },
+    {
+      "check": "never_buy_cash",
+      "passed": true
+    }
+  ],
+  "window_sensitivity": {
+    "description": "Two-year windows versus all available downloaded prefix (from December 2018). Descriptive; reports are not combined.",
+    "checkpoints": 16,
+    "action_differences": 1,
+    "details": [
+      {
+        "ticker": "AAPL",
+        "date": "2020-12-31",
+        "two_year_bars": 506,
+        "available_prefix_bars": 521,
+        "two_year_action": "enter_now",
+        "available_prefix_action": "enter_now",
+        "same_action": true
+      },
+      {
+        "ticker": "AAPL",
+        "date": "2022-11-25",
+        "two_year_bars": 504,
+        "available_prefix_bars": 1000,
+        "two_year_action": "hold_off",
+        "available_prefix_action": "hold_off",
+        "same_action": true
+      },
+      {
+        "ticker": "AAPL",
+        "date": "2024-02-29",
+        "two_year_bars": 504,
+        "available_prefix_bars": 1315,
+        "two_year_action": "hold_off",
+        "available_prefix_action": "hold_off",
+        "same_action": true
+      },
+      {
+        "ticker": "AAPL",
+        "date": "2025-12-31",
+        "two_year_bars": 502,
+        "available_prefix_bars": 1776,
+        "two_year_action": "hold_off",
+        "available_prefix_action": "hold_off",
+        "same_action": true
+      },
+      {
+        "ticker": "MSFT",
+        "date": "2020-12-31",
+        "two_year_bars": 506,
+        "available_prefix_bars": 521,
+        "two_year_action": "enter_now",
+        "available_prefix_action": "enter_now",
+        "same_action": true
+      },
+      {
+        "ticker": "MSFT",
+        "date": "2022-11-25",
+        "two_year_bars": 504,
+        "available_prefix_bars": 1000,
+        "two_year_action": "hold_off",
+        "available_prefix_action": "hold_off",
+        "same_action": true
+      },
+      {
+        "ticker": "MSFT",
+        "date": "2024-02-29",
+        "two_year_bars": 504,
+        "available_prefix_bars": 1315,
+        "two_year_action": "hold_off",
+        "available_prefix_action": "hold_off",
+        "same_action": true
+      },
+      {
+        "ticker": "MSFT",
+        "date": "2025-12-31",
+        "two_year_bars": 502,
+        "available_prefix_bars": 1776,
+        "two_year_action": "hold_off",
+        "available_prefix_action": "hold_off",
+        "same_action": true
+      },
+      {
+        "ticker": "NVDA",
+        "date": "2020-12-31",
+        "two_year_bars": 506,
+        "available_prefix_bars": 521,
+        "two_year_action": "hold_off",
+        "available_prefix_action": "hold_off",
+        "same_action": true
+      },
+      {
+        "ticker": "NVDA",
+        "date": "2022-11-25",
+        "two_year_bars": 504,
+        "available_prefix_bars": 1000,
+        "two_year_action": "enter_now",
+        "available_prefix_action": "enter_now",
+        "same_action": true
+      },
+      {
+        "ticker": "NVDA",
+        "date": "2024-02-29",
+        "two_year_bars": 504,
+        "available_prefix_bars": 1315,
+        "two_year_action": "enter_now",
+        "available_prefix_action": "enter_now",
+        "same_action": true
+      },
+      {
+        "ticker": "NVDA",
+        "date": "2025-12-31",
+        "two_year_bars": 502,
+        "available_prefix_bars": 1776,
+        "two_year_action": "enter_now",
+        "available_prefix_action": "enter_now",
+        "same_action": true
+      },
+      {
+        "ticker": "ABNB",
+        "date": "2022-11-25",
+        "two_year_bars": 494,
+        "available_prefix_bars": 494,
+        "two_year_action": "avoid",
+        "available_prefix_action": "hold_off",
+        "same_action": false
+      },
+      {
+        "ticker": "ABNB",
+        "date": "2024-02-29",
+        "two_year_bars": 504,
+        "available_prefix_bars": 809,
+        "two_year_action": "enter_now",
+        "available_prefix_action": "enter_now",
+        "same_action": true
+      },
+      {
+        "ticker": "ABNB",
+        "date": "2025-12-31",
+        "two_year_bars": 502,
+        "available_prefix_bars": 1270,
+        "two_year_action": "enter_now",
+        "available_prefix_action": "enter_now",
+        "same_action": true
+      },
+      {
+        "ticker": "GEV",
+        "date": "2025-12-31",
+        "two_year_bars": 443,
+        "available_prefix_bars": 443,
+        "two_year_action": "enter_now",
+        "available_prefix_action": "enter_now",
+        "same_action": true
+      }
+    ]
+  }
+}
