@@ -1,0 +1,61 @@
+{
+  "kind": "limited real-data source parity QA; not P&L or broad validation",
+  "source_sha256": {
+    "analyze_decision_adapter.py": "e93cde3725083f1d189529e6ce65d97861d262ecfe83fa53cdcc6e7045d75e24",
+    "analyze_contract.py": "4c26055fd4f07b4b4eb74521e708b523bd08a363067e050ed03145351b90ec1a",
+    "tactical.py": "2e7e9edf9e5183badae71416e46427688b3892a9121bc878d1dab1f0aa18de47",
+    "decision_contract.py": "23d9108b0cb0629251fdf74fcda08e32fda51cb0bf4ffcfb553f488d412ce14c",
+    "position_policy.py": "22c36017a8863ed5a06cbda8bb533fd8452bf7576d143c44b553220272e374d9",
+    "scripts/check_analyze_historical_parity.py": "b51ee279813fc35cf7127ca6e38761c719b4387eb5787e36db541ab1b958c6bd"
+  },
+  "provider_sha256": {
+    "SPY": "53d59b1b790454513111238325d5c2b92917fa1aa469ad294db79c77004b95a3",
+    "AAPL": "3cefc02fe5775064233bdd3673af8d1540b926866c49af7884df24ffcd2c05aa",
+    "MSFT": "ea0ea31b751c14b4bc0b5a397eb7eeee2042485ab53177a17c7698b4deb40ad8",
+    "NVDA": "ddeec55c64331db07cb80e37b78453439205b98708a7dbaa6e3118bff8bf8fc3"
+  },
+  "checks": [
+    {
+      "symbol": "AAPL",
+      "cutoff": "2022-12-30T21:00:00+00:00",
+      "action": "avoid",
+      "parity": true,
+      "future_price_perturbation": true
+    },
+    {
+      "symbol": "MSFT",
+      "cutoff": "2022-12-30T21:00:00+00:00",
+      "action": "hold_off",
+      "parity": true,
+      "future_price_perturbation": true
+    },
+    {
+      "symbol": "NVDA",
+      "cutoff": "2022-12-30T21:00:00+00:00",
+      "action": "hold_off",
+      "parity": true,
+      "future_price_perturbation": true
+    },
+    {
+      "symbol": "AAPL",
+      "cutoff": "2025-12-31T21:00:00+00:00",
+      "action": "hold_off",
+      "parity": true,
+      "future_price_perturbation": true
+    },
+    {
+      "symbol": "MSFT",
+      "cutoff": "2025-12-31T21:00:00+00:00",
+      "action": "hold_off",
+      "parity": true,
+      "future_price_perturbation": true
+    },
+    {
+      "symbol": "NVDA",
+      "cutoff": "2025-12-31T21:00:00+00:00",
+      "action": "enter_now",
+      "parity": true,
+      "future_price_perturbation": true
+    }
+  ]
+}
