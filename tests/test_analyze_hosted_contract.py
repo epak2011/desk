@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+from contextlib import ExitStack
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -162,30 +163,69 @@ class HostedAnalyzeContractTests(unittest.TestCase):
         )
         self.assertTrue(still_held["entry_level_held"])
 
-    @patch("worker.auto_log_rule_decision", return_value=False)
-    @patch("worker._capture_entry_event", return_value=({"status": "unavailable"}, {"eligible": False}))
-    @patch("worker._quote_meta", return_value={"company_name": "Demo Inc."})
-    @patch("worker.backend.read_json_table", return_value={})
-    @patch("worker.backend.upsert_json_table")
-    @patch("worker._download_benchmark")
-    @patch("worker._download_history")
-    def test_refresh_market_snapshot_receipt_omits_trust_and_ordinary_size(
-        self, history, benchmark, upsert, _read, _meta, _event, _log
-    ):
-        closes = [100 + n * 0.35 for n in range(220)]
-        frame = _history(closes)
-        history.return_value = frame
-        benchmark.return_value = _history([100 + n * 0.15 for n in range(220)])
-        worker.refresh_market_snapshot("DEMO")
-        rule_write = next(call for call in upsert.call_args_list if call.args[0] == "rule_outputs")
-        receipt = rule_write.args[3]["decision_receipt"]
-        self.assertEqual(receipt.get("data_trust") or {}, {})
-        overlay = tactical.apply_extension_execution_overlay(
-            tactical.compute(frame, _history([100 + n * 0.15 for n in range(220)]))
-        )
-        if overlay.get("action") == "enter_now" and not overlay.get("extension_overlay_applied"):
-            self.assertFalse(overlay.get("entry_size"))
-            self.assertFalse(receipt.get("entry_size"))
+    def _refresh_with_saved_output(self, compute=None):
+        frame = _history([100 + n * 0.35 for n in range(220)])
+        bench = _history([100 + n * 0.15 for n in range(220)])
+        with ExitStack() as stack:
+            stack.enter_context(patch("worker.auto_log_rule_decision", return_value=False))
+            stack.enter_context(patch("worker._capture_entry_event", return_value=({"status": "unavailable"}, {"eligible": False})))
+            stack.enter_context(patch("worker._quote_meta", return_value={"company_name": "Demo Inc."}))
+            stack.enter_context(patch("worker.backend.read_json_table", return_value={}))
+            upsert = stack.enter_context(patch("worker.backend.upsert_json_table"))
+            stack.enter_context(patch("worker._download_benchmark", return_value=bench))
+            stack.enter_context(patch("worker._download_history", return_value=frame))
+            overlay = stack.enter_context(patch(
+                "worker.tactical.apply_extension_execution_overlay",
+                wraps=tactical.apply_extension_execution_overlay,
+            ))
+            if compute is not None:
+                stack.enter_context(patch("worker.tactical.compute", return_value=compute))
+            result = worker.refresh_market_snapshot("DEMO")
+            overlay.assert_called_once()
+        writes = [call for call in upsert.call_args_list if call.args[0] == "rule_outputs"]
+        self.assertEqual(len(writes), 1)
+        return result, writes[0].args[3]
+
+    def test_refresh_market_snapshot_receipt_omits_trust_and_ordinary_size(self):
+        price = 100 + 219 * 0.35
+        result, saved = self._refresh_with_saved_output({
+            "action": "enter_now",
+            "price": price,
+            "entry": price,
+            "stop": price * 0.94,
+            "ma20": price,
+            "ma50": price,
+            "ma200": price,
+            "rsi14": 55,
+            "setup_score": 9.0,
+            "reward_risk": 2.0,
+            "trigger": {
+                "summary": "Enter above the fixture level.",
+                "levels": {"buy_above": price, "abort_below": price * 0.94},
+            },
+        })
+        receipt = saved["decision_receipt"]
+        self.assertEqual(result["action"], "enter_now")
+        self.assertEqual(saved["action"], "enter_now")
+        self.assertEqual(receipt["action"], "enter_now")
+        self.assertFalse(saved.get("extension_overlay_applied"))
+        self.assertNotIn("entry_size", saved)
+        self.assertIsNone(receipt["entry_size"])
+        self.assertEqual(receipt["invariant_issues"], ["entry_size_missing"])
+        self.assertEqual(receipt["data_trust"], {})
+        self.assertTrue(saved["decision_consistency"]["ok"])
+        payload = public_contract.analyze_page_payload("DEMO", rule=saved)
+        self.assertEqual(payload["hero"]["action"], "enter_now")
+        self.assertIsNone(payload["hero"]["size_now"])
+
+    def test_refresh_market_snapshot_real_compute_watch_characterization(self):
+        result, saved = self._refresh_with_saved_output()
+        receipt = saved["decision_receipt"]
+        self.assertEqual(result["action"], "watch")
+        self.assertEqual(saved["action"], "watch")
+        self.assertEqual(receipt["action"], "watch")
+        self.assertIsNone(receipt["entry_size"])
+        self.assertEqual(receipt["data_trust"], {})
 
 
 if __name__ == "__main__":
