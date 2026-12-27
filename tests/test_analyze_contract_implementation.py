@@ -292,7 +292,20 @@ class AnalyzeContractImplementationTests(unittest.TestCase):
         self.assertIn("analyze_contract", schemas["DecisionResponse"]["properties"])
         fixture = json.loads((root / "contracts/examples/decision.json").read_text())
         self.assertEqual(fixture["analyze_contract"], analyze_contract.public_view(fixture["decision"]))
-        self.assertIn("analyze_contract.py", (root / "Dockerfile.api").read_text())
+        copied = set()
+        for line in (root / "Dockerfile.api").read_text().splitlines():
+            if line.startswith("COPY "):
+                copied.update(line.split()[1:-1])
+        self.assertIn("analyze_contract.py", copied)
+        self.assertIn("public_contract.py", copied)
+        self.assertIn("portfolio_context.py", copied)
+        # The API serializes saved metadata without importing the worker adapter.
+        for name in ("analyze_contract.py", "analyze_decision_adapter.py", "data_trust.py"):
+            self.assertTrue((root / name).is_file(), name)
+        for workflow in (root / ".github/workflows/desk-worker.yml", root / "desk-worker.yml"):
+            content = workflow.read_text()
+            self.assertIn("actions/checkout@v4", content)
+            self.assertNotIn("sparse-checkout", content)
 
 
 if __name__ == "__main__":

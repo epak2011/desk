@@ -80,3 +80,47 @@ These observations establish API revision and response agreement for one saved n
 Changing the legacy boolean itself remains a separate compatibility decision. Setting it to false for unknown trust would make the current frontend hide the original recommendation and would affect existing consumers. Retaining it preserves compatibility while the new field states the actual trust.
 
 Choosing a default allocation for an unspecified advisory size, or switching hosted Analyze to completed closes, would change product behavior. Neither change is included. Release requires review and deployment of the backend API, worker, and frontend; merging into the backend's main branch can auto-deploy according to `render.yaml`.
+
+## Release ordering and packaging
+
+This is a plan for a separately authorized release. The implementation retains the session-close correction from `43f62f2`: an unfinished-bar decision becomes unknown and informational when its session closes, until a later refresh records a completed bar.
+
+Merging backend PR #39 into `main` starts a deployment. `render.yaml` enables Render auto-deploy, and `.github/workflows/deployment-verification.yml` triggers the Render deploy hook on every push to `main`. The GitHub worker in `.github/workflows/desk-worker.yml` checks out the default branch on its next scheduled run. Consequently, merging that PR cannot be used as an unpublished staging step, and the API and worker do not have separate release controls in these files.
+
+Recommended order, only after release approval:
+
+1. **Frontend first:** publish [frontend #31](https://github.com/epak2011/tradingdeskinvestments/pull/31). The new frontend reads both old and new API responses. With the old API, missing trust is shown as unknown and the original recommendation remains informational.
+2. **Backend API and worker:** merge backend #39, which includes `43f62f2`. Confirm `/v1/health` reports the released revision. The new API can immediately serve existing legacy receipts as unknown; no database migration or backfill is required.
+3. **Worker confirmation:** allow any worker run that started before the release to finish. After a normal scheduled run of the new worker, read the resulting public decision and confirm `analyze_contract.recorded_version` is `analyze-positional-rs-v1`, with ticker and SPY provenance. Compare the direct API response with the frontend proxy response.
+4. **Close and actionable checks:** confirm that an intraday receipt becomes unknown after its session closes and that a post-close refresh can produce a trusted completed-bar receipt. Check an actionable Enter or Accumulate decision when one naturally exists. Do not create market data or force a recommendation for this check.
+
+The audit and proposal PRs #37 and #38 are not dependencies of the implementation PR, which starts from `main`.
+
+### Mixed-version behavior
+
+| API | Worker receipt | Frontend | Result |
+|---|---|---|---|
+| Previous | Previous or new | New | The previous API omits the new metadata. The new frontend shows unknown trust and Unspecified for a missing entry size. |
+| New | Previous | New | The API derives unknown trust without rewriting the legacy receipt. |
+| New | New | Previous | The previous frontend retains its legacy behavior, displays the new size text, and shows trust notices in the existing explanation section. |
+| New | New | New | The frontend displays the versioned trust, provenance notices, and advisory-size status beside the recommendation. |
+
+If the worker updates before the API, saved new receipts remain readable by the previous API because the metadata is additive JSON. That interval does not expose the new assurance through the previous API.
+
+### Rollback
+
+If a release must be reversed, restore the backend revision and confirm both the API and subsequent worker runs use it. Keep the new frontend during this rollback because it supports the previous API. Roll back the frontend last if needed. Saved additive metadata can remain in storage; do not rewrite historical receipts. Rolling back the API removes the new public trust and session-close checks, and rolling back the worker stops recording new provenance.
+
+### Local packaging and compatibility verification
+
+- Copied only the files listed in `Dockerfile.api` into an isolated directory and called `/v1/decisions/DEMO` through the FastAPI application with mocked storage and network access disabled. Six synthetic cases returned HTTP 200: legacy, intraday before close, intraday at close, intraday over the weekend, completed close, and blocked. The API did not import the worker or its decision adapter.
+- The previous API at `087dcae` returned HTTP 200 for the same legacy and new saved receipts.
+- A clean archive of the backend branch imported the worker and ran 72 related tests successfully. The worker workflows check out the full repository. Changed Python modules parse with Python 3.11 syntax; the tests themselves ran on Python 3.12.
+- The frontend normalized all six responses from both the new and previous API. Together with related Analyze tests, 79 frontend tests passed. TypeScript and a local production build passed.
+- These checks did not build a Docker image or install a separate API-only dependency environment. They are local compatibility checks, not hosted CI.
+
+The existing deployment verification script checks the API revision and the presence of the main Analyze response sections. It does not verify the worker revision or the new `analyze_contract`, so the worker confirmation above remains a separate manual check.
+
+### Separate validation boundary
+
+These checks concern implementation and release compatibility only. They do not validate predictive performance or demonstrate improved returns. Strategy validation remains separate, and existing historical results and frozen research references are unchanged.
