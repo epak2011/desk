@@ -10,7 +10,7 @@ def _number(value, default=None):
         return default
 
 
-def portfolio_recommendation(
+def _portfolio_recommendation(
     ticker,
     state,
     holdings,
@@ -101,3 +101,43 @@ def portfolio_recommendation(
         "sector": sector,
         "concentration_flag": concentration_flag,
     }
+
+
+def portfolio_recommendation(
+    ticker,
+    state,
+    holdings,
+    prices,
+    sectors,
+    *,
+    account_size,
+    risk_per_trade,
+    max_position_pct,
+    sector_limit_pct=0.35,
+):
+    """Return unchanged portfolio allocations with an explicit sizing source."""
+    result = _portfolio_recommendation(
+        ticker, state, holdings, prices, sectors,
+        account_size=account_size, risk_per_trade=risk_per_trade,
+        max_position_pct=max_position_pct, sector_limit_pct=sector_limit_pct,
+    )
+    state = state if isinstance(state, dict) else {}
+    action = str(state.get("action") or "").lower()
+    supplied = state.get("entry_size")
+    if action not in {"enter_now", "accumulate"}:
+        source = "portfolio_no_entry"
+        label = "Portfolio policy: no entry for the current action."
+    elif not supplied:
+        source = "portfolio_starter_fallback"
+        label = "Portfolio policy fallback: the advisory size is unspecified, so this portfolio calculation uses a starter allocation."
+    elif str(supplied).lower() not in {"starter", "normal", "full"}:
+        source = "portfolio_unrecognized_size_fallback"
+        label = "Portfolio policy fallback: the advisory size is not recognized, so this portfolio calculation uses a starter allocation."
+    else:
+        source = "advisory_size"
+        label = "Portfolio policy: allocation based on the specified advisory size."
+    result["sizing_source"] = source
+    result["sizing_source_label"] = label
+    if source in {"portfolio_starter_fallback", "portfolio_unrecognized_size_fallback"}:
+        result["reason"] = f"{label} {result['reason']}"
+    return result

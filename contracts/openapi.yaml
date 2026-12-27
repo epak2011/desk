@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Trading Desk Frontend API
-  version: 2.0.0
+  version: 2.1.0
   description: >-
     Presentation-neutral boundary for Trading Desk. The API returns canonical
     engine decisions; clients must never recreate or modify investment rules.
@@ -425,7 +425,60 @@ components:
         decision: {$ref: "#/components/schemas/Decision"}
         portfolio_context: {type: object, additionalProperties: true}
         research: {$ref: "#/components/schemas/Research"}
-        executable: {type: boolean}
+        executable:
+          type: boolean
+          description: Legacy compatibility field. Missing legacy trust retains the previous default of true. Use analyze_contract.trust to determine whether the recommendation is verified executable.
+        analyze_contract: {$ref: "#/components/schemas/AnalyzeContract"}
+    AnalyzeBarProvenance:
+      type: [object, "null"]
+      properties:
+        symbol: {type: string}
+        provider: {type: string}
+        interval: {type: string}
+        calendar: {type: string}
+        bar_timestamp: {type: [string, "null"], description: Provider daily-bar index label; not the timestamp of the last trade.}
+        session: {type: [string, "null"], format: date}
+        session_open: {type: [string, "null"], format: date-time}
+        session_close: {type: [string, "null"], format: date-time}
+        download_started_at: {type: [string, "null"], format: date-time}
+        downloaded_at: {type: [string, "null"], format: date-time}
+        bar_state: {type: string, enum: [completed, unfinished, unknown]}
+        freshness: {type: string, enum: [fresh, stale, unknown]}
+        bar_count: {type: integer}
+    AnalyzeContract:
+      type: object
+      required: [version, trust, advisory_size, provenance, notices]
+      properties:
+        version: {type: string, const: analyze-positional-rs-v1}
+        recorded_version: {type: [string, "null"]}
+        relative_strength: {type: [string, "null"]}
+        clock: {type: [string, "null"], enum: [latest_downloaded_daily_bar, completed_close_v1, null]}
+        evidence: {type: string, enum: [worker_observation, historical_reconstruction, legacy]}
+        trust:
+          type: object
+          required: [status, verified_executable, presentation, original_action, reasons, message]
+          properties:
+            status: {type: string, enum: [trusted, blocked, unknown]}
+            verified_executable: {type: [boolean, "null"]}
+            presentation: {type: string, enum: [verified, informational]}
+            original_action: {type: [string, "null"]}
+            reasons: {type: array, items: {type: string}}
+            message: {type: string}
+        advisory_size:
+          type: object
+          required: [status, value, label]
+          properties:
+            status: {type: string, enum: [specified, unspecified, not_applicable]}
+            value: {}
+            label: {}
+        provenance:
+          type: [object, "null"]
+          properties:
+            ticker: {$ref: "#/components/schemas/AnalyzeBarProvenance"}
+            benchmark: {$ref: "#/components/schemas/AnalyzeBarProvenance"}
+            same_session: {type: [boolean, "null"]}
+            research_cutoff: {type: string, format: date-time}
+        notices: {type: array, items: {type: string}}
     Research:
       type: object
       required: [status, ticker, drivers, risks, quality]

@@ -327,6 +327,8 @@ def decision_payload(
     input_snapshot = receipt.get("input_snapshot") or {}
     executable = bool(trust.get("executable", True)) if isinstance(trust, Mapping) else True
     decision = _public_receipt(receipt)
+    import analyze_contract
+    assurance = analyze_contract.public_view(receipt)
     from trigger_presentation import entry_trigger_display
     display = entry_trigger_display(receipt)
     if display["status"] == "undefined":
@@ -351,6 +353,7 @@ def decision_payload(
         "research": dict(research or {"status": "unavailable"}),
         "analyze_page": dict(analyze_page or {}),
         "executable": executable,
+        "analyze_contract": assurance,
     }
 
 
@@ -395,8 +398,11 @@ def analyze_page_payload(
     }
     wait_action = action in {"watch", "hold_off"}
     entry_size = first(receipt.get("entry_size"), rule.get("entry_size"))
-    if entry_size in (None, "") and wait_action:
-        entry_size = "0% — wait for an actionable call"
+    import analyze_contract
+    size_view = analyze_contract.advisory_size(action, entry_size)
+    if size_view["status"] != "specified":
+        entry_size = size_view["label"]
+    assurance = analyze_contract.public_view(receipt) if receipt else analyze_contract.public_view({"ticker": ticker, "action": action})
     entry_text = first(trigger.get("text"), rule.get("trigger_summary"), rule.get("entry_status"))
     from trigger_presentation import entry_trigger_display
     trigger_display = entry_trigger_display(receipt, rule)
@@ -428,6 +434,13 @@ def analyze_page_payload(
     why = text_items(receipt.get("top_factors"))
     if constraint and str(constraint) not in why:
         why.append(str(constraint))
+    # Existing clients already render this section, including clients that do
+    # not yet understand the additive versioned contract.
+    for notice in assurance["notices"]:
+        if assurance["trust"]["status"] == "trusted" and notice == assurance["trust"]["message"]:
+            continue
+        if notice not in why:
+            why.append(notice)
     changes = []
     if entry_text and trigger_display["status"] != "undefined":
         changes.append({"kind": "upgrade", "text": str(entry_text)})
@@ -527,6 +540,7 @@ def analyze_page_payload(
     return {
         "schema_version": 1,
         "ticker": str(ticker or "").upper(),
+        "analyze_contract": assurance,
         "hero": {
             "action": action, "action_label": action_labels.get(action, action.replace("_", " ").title()),
             "size_now": entry_size, "entry_label": "Entry trigger" if wait_action else "Execution",
