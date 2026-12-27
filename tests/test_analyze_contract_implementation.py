@@ -131,10 +131,29 @@ class AnalyzeContractImplementationTests(unittest.TestCase):
         receipt = self.refresh(compute=self.enter())["decision_receipt"]
         original = copy.deepcopy(receipt)
         weekend = analyze_contract.public_view(receipt, now="2026-12-27T15:00:00+00:00")
-        self.assertEqual(weekend["trust"]["status"], "trusted")
+        self.assertEqual(weekend["trust"]["status"], "unknown")
+        self.assertIsNone(weekend["trust"]["verified_executable"])
+        self.assertIn("post-close refresh", " ".join(weekend["trust"]["reasons"]))
         later = analyze_contract.public_view(receipt, now="2026-12-28T22:00:00+00:00")
         self.assertEqual(later["trust"]["status"], "blocked")
         self.assertEqual(receipt, original)
+
+    def test_intraday_receipt_is_not_certified_as_a_completed_close_later(self):
+        receipt = self.refresh(compute=self.enter())["decision_receipt"]
+        during = analyze_contract.public_view(receipt, now="2026-12-24T17:30:00+00:00")
+        self.assertEqual(during["trust"]["status"], "trusted")
+        closed = analyze_contract.public_view(receipt, now="2026-12-24T18:00:00+00:00")
+        self.assertEqual(closed["trust"]["status"], "unknown")
+        self.assertEqual(closed["trust"]["original_action"], "enter_now")
+        finalized = self.refresh(when="2026-12-24T18:01:00+00:00", compute=self.enter())["decision_receipt"]
+        weekend = analyze_contract.public_view(finalized, now="2026-12-27T15:00:00+00:00")
+        self.assertEqual(weekend["trust"]["status"], "trusted")
+
+    def test_current_session_bar_observed_before_open_is_not_verified(self):
+        receipt = self.refresh(when="2026-12-24T13:00:00+00:00", compute=self.enter())["decision_receipt"]
+        metadata = receipt["analyze_contract"]
+        self.assertEqual(metadata["provenance"]["ticker"]["bar_state"], "unknown")
+        self.assertEqual(metadata["trust"]["status"], "unknown")
 
     def test_download_crossing_close_does_not_claim_completed_bar(self):
         bar = analyze_contract.series_provenance(

@@ -50,6 +50,8 @@ U.S. sessions use the XNYS calendar, including holidays and early closes. Crypto
 
 Daily-session freshness considers a bar current when it belongs to the latest completed session or the current session. It does not measure intraday quote latency. A bar recorded as unfinished remains unfinished in that receipt even after the session later closes.
 
+An unfinished-bar receipt becomes informational/unknown once that session closes, until a post-close refresh supplies a completed bar. It does not become a verified completed-session decision merely because the clock has advanced. A current-session bar observed before its scheduled open is also unknown. These checks change assurance metadata only, not the saved action, portfolio allocations, or decision clock.
+
 ## Advisory and portfolio size
 
 An Enter or Accumulate recommendation without an advisory size now displays **Unspecified** in Analyze. The stored `entry_size` remains null. Existing specified sizes and the existing waiting-action display are preserved.

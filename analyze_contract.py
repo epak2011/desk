@@ -134,7 +134,7 @@ def series_provenance(ticker, history, *, downloaded_at=None, download_started_a
         result["freshness"] = session_freshness(ticker, session, observed)
         if bounds:
             local_day = observed.date() if result["calendar"] == "crypto_utc" else observed.astimezone(NY).date()
-            if date.fromisoformat(session) <= local_day:
+            if date.fromisoformat(session) <= local_day and observed >= bounds[0]:
                 result["bar_state"] = "completed" if observed >= bounds[1] else "unfinished"
     return result
 
@@ -264,16 +264,26 @@ def public_view(receipt, *, now=None):
         elif recognized:
             current = utc(now)
             states = []
+            unfinished_closed = False
             for key in ("ticker", "benchmark"):
                 series = (provenance or {}).get(key) or {}
                 symbol = receipt.get("ticker") if key == "ticker" else "SPY"
                 states.append(session_freshness(symbol, series.get("session"), current))
+                try:
+                    bounds = _bounds(_market(symbol), str(series.get("session"))) if series.get("session") else None
+                except (TypeError, ValueError):
+                    bounds = None
+                if series.get("bar_state") == "unfinished" and bounds and current >= bounds[1]:
+                    unfinished_closed = True
             if "stale" in states:
                 status = "blocked"
                 reasons.append("The saved decision uses market data from an earlier session.")
             elif any(x != "fresh" for x in states):
                 status = "unknown"
                 reasons.append("Current freshness of the saved decision could not be verified.")
+            elif unfinished_closed:
+                status = "unknown"
+                reasons.append("This decision used an unfinished daily bar; a post-close refresh is required to verify the completed session.")
         if recognized and stored.get("evidence") != "worker_observation":
             status = "unknown"
             reasons.append("Historical reconstruction is not a recorded live decision.")
