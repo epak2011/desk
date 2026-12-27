@@ -1,0 +1,39 @@
+{
+  "name": "APP_FIXED",
+  "status": "not_run",
+  "reason": "Complete frozen execution implementation was not retrievable in this environment.",
+  "evidence": "https://app.notion.com/p/4159e2115d05810b805dd4288a47166c",
+  "archived_attachment": "app-replay-summary-code-qa.zip",
+  "documented": {
+    "initial_account_usd": 100000,
+    "risk_per_trade": 0.01,
+    "maximum_position_fraction": 0.25,
+    "holding_control": {
+      "stock_usd": 25000,
+      "cash_usd": 75000
+    },
+    "sizing_fractions_of_position_cap": {
+      "starter": 0.25,
+      "normal": 0.5,
+      "full": 1.0
+    },
+    "missing_entry_size": "portfolio starter fallback",
+    "trim": "Sell one third once per position; raise remaining stop to at least weighted break-even.",
+    "raise_stop": "Raise saved stop to at least weighted break-even, effective next open.",
+    "full_exit": "Saved-stop breach or Avoid below both MA50 and MA200, next open.",
+    "invalid_opening_buy": "Cancel if saved invalidation is invalid or opening price is at or below it."
+  },
+  "unresolved": [
+    "Frequency and conditions for repeated additions while entry labels persist, including additions after a trim.",
+    "Priority when a trim or stop raise coincides with an entry or addition.",
+    "Whether additions update the saved target or stop.",
+    "Exact reentry timing and capital restoration under APP_FIXED.",
+    "Definition of weighted break-even with respect to dividends."
+  ],
+  "current_code_sha256": {
+    "portfolio_context.py": "c6c0fd9601c958f5bcfbaa620b5b90140bcbf561e2de7f440fe6fb0c141aa0fd",
+    "position_management.py": "9c43d32868deb9dc0fc0416a0930d17df11e48d8abb6e31d8cc8fd1bd6f819cb",
+    "position_policy.py": "22c36017a8863ed5a06cbda8bb533fd8452bf7576d143c44b553220272e374d9"
+  },
+  "previous_results": "previous/"
+}
