@@ -196,7 +196,7 @@ def report(out, doc):
         diagnostics.append([h, fmt(r.material_better_pct, 1), fmt(r.material_worse_pct, 1),
                             fmt(s.rules_return_pct.mean()), fmt(s.control_return_pct.mean()),
                             fmt(s.rules_max_drawdown_pct.mean()), fmt(s.control_max_drawdown_pct.mean()),
-                            int(s.fill_at_or_below_signal_stop.fillna(False).astype(bool).sum())])
+                            int(s.fill_at_or_below_signal_stop.eq(True).sum())])
         groups = [
             ("Immediate entry", s.waiting_sessions == 0),
             ("Delayed entry", (s.waiting_sessions > 0) & ~s.never_bought.astype(bool)),
@@ -245,7 +245,7 @@ def report(out, doc):
 
 {" ".join(conclusions)}
 
-This is a reconstruction using the current Analyze source on a new Yahoo download from December 27, 2026. It is **not an exact replication** of the archived November 2026 data and does not represent recorded historical recommendations or personal trades. Research only; no production changes.
+Most stocks lagged the immediate purchase in every origin year with mature windows, at both horizons. This is a reconstruction using the current Analyze source on a new Yahoo download from December 27, 2026. It is **not an exact replication** of the archived November 2026 data and does not represent recorded historical recommendations or personal trades. Research only; no production changes.
 
 ## Scope and method
 
@@ -291,7 +291,7 @@ Supplementary index context, matched to the same scored stock windows:
 
 {markdown(["Ticker", "Reason"], excluded)}
 
-The previous study's HOLX, HUBB, and VYLR exclusions remain. HUBB has inconsistent OHLC data on May 5, 2021. AES and TECH also returned no data on a retry. No replacement securities were substituted.
+The previous study's HOLX, HUBB, and VYLR exclusions remain. HUBB has inconsistent OHLC data on May 5, 2021. AES and TECH also returned no data on a retry. No replacement securities were substituted. Q had valid data but no scored window because its downloaded history began in October 2025.
 
 {markdown(["Blocked paired-window reason", "Windows"], reasons)}
 
@@ -301,7 +301,7 @@ Every blocked window is retained in the per-window export. See [exclusions.csv](
 
 - {qa['checks']} fidelity and boundary checks passed with {qa['mismatches']} mismatches before the return calculation.
 - {run['computed_signals']:,} distinct stock-session signals were computed with the original adapter.
-- Independent provider-unit accounting reconciled every terminal account; maximum difference ${run['max_accounting_error_usd']:.8f}.
+- Independent provider-unit accounting reconciled every terminal account; maximum difference ${run['max_accounting_error_usd']:.2e} USD.
 - Export audit checked {exported['decision_checks']:,} decisions, {exported['ledger_accounts']:,} account ledgers, and {exported['cross_horizon_pairs']:,} pairs of horizons, with {exported['errors']} errors.
 - Comparing two-year inputs with the longer available downloaded prefix changed the action at {qa['window_sensitivity']['action_differences']} of {qa['window_sensitivity']['checkpoints']} checkpoints. {difference_text}. The longer prefix begins in December 2018, so it is not a complete earlier-history dataset. The reported results use only two-year inputs.
 

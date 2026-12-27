@@ -1,0 +1,64 @@
+ticker,horizon,reason,windows
+ABNB,63,fewer_than_50_origin_bars,2
+ABNB,252,fewer_than_50_origin_bars,2
+AES,63,"source_unavailable: $AES: Data doesn't exist for startDate = 1544158800, endDate = 1767243600",58
+AES,252,"source_unavailable: $AES: Data doesn't exist for startDate = 1544158800, endDate = 1767243600",48
+APP,63,fewer_than_50_origin_bars,2
+APP,63,not_listed_or_no_history_at_origin,4
+APP,252,fewer_than_50_origin_bars,2
+APP,252,not_listed_or_no_history_at_origin,4
+CEG,63,fewer_than_50_origin_bars,2
+CEG,63,not_listed_or_no_history_at_origin,13
+CEG,252,fewer_than_50_origin_bars,2
+CEG,252,not_listed_or_no_history_at_origin,13
+COIN,63,fewer_than_50_origin_bars,2
+COIN,63,not_listed_or_no_history_at_origin,4
+COIN,252,fewer_than_50_origin_bars,2
+COIN,252,not_listed_or_no_history_at_origin,4
+DASH,63,fewer_than_50_origin_bars,2
+DASH,252,fewer_than_50_origin_bars,2
+EXE,63,fewer_than_50_origin_bars,2
+EXE,63,not_listed_or_no_history_at_origin,2
+EXE,252,fewer_than_50_origin_bars,2
+EXE,252,not_listed_or_no_history_at_origin,2
+FDXF,63,"source_unavailable: $FDXF: Data doesn't exist for startDate = 1544158800, endDate = 1767243600",58
+FDXF,252,"source_unavailable: $FDXF: Data doesn't exist for startDate = 1544158800, endDate = 1767243600",48
+GEHC,63,fewer_than_50_origin_bars,2
+GEHC,63,not_listed_or_no_history_at_origin,24
+GEHC,252,fewer_than_50_origin_bars,2
+GEHC,252,not_listed_or_no_history_at_origin,24
+GEV,63,fewer_than_50_origin_bars,3
+GEV,63,not_listed_or_no_history_at_origin,39
+GEV,252,fewer_than_50_origin_bars,3
+GEV,252,not_listed_or_no_history_at_origin,39
+HOLX,63,source_unavailable: $HOLX: possibly delisted; no timezone found,58
+HOLX,252,source_unavailable: $HOLX: possibly delisted; no timezone found,48
+HONA,63,"source_unavailable: $HONA: Data doesn't exist for startDate = 1544158800, endDate = 1767243600",58
+HONA,252,"source_unavailable: $HONA: Data doesn't exist for startDate = 1544158800, endDate = 1767243600",48
+HOOD,63,fewer_than_50_origin_bars,3
+HOOD,63,not_listed_or_no_history_at_origin,7
+HOOD,252,fewer_than_50_origin_bars,3
+HOOD,252,not_listed_or_no_history_at_origin,7
+HUBB,63,source_unavailable: Inconsistent OHLC range.,58
+HUBB,252,source_unavailable: Inconsistent OHLC range.,48
+Q,63,not_listed_or_no_history_at_origin,58
+Q,252,not_listed_or_no_history_at_origin,48
+RDDT,63,fewer_than_50_origin_bars,2
+RDDT,63,not_listed_or_no_history_at_origin,39
+RDDT,252,fewer_than_50_origin_bars,2
+RDDT,252,not_listed_or_no_history_at_origin,39
+SNDK,63,fewer_than_50_origin_bars,2
+SNDK,63,not_listed_or_no_history_at_origin,50
+SNDK,252,not_listed_or_no_history_at_origin,48
+SOLV,63,fewer_than_50_origin_bars,3
+SOLV,63,not_listed_or_no_history_at_origin,39
+SOLV,252,fewer_than_50_origin_bars,3
+SOLV,252,not_listed_or_no_history_at_origin,39
+TECH,63,"source_unavailable: $TECH: Data doesn't exist for startDate = 1544158800, endDate = 1767243600",58
+TECH,252,"source_unavailable: $TECH: Data doesn't exist for startDate = 1544158800, endDate = 1767243600",48
+VLTO,63,fewer_than_50_origin_bars,2
+VLTO,63,not_listed_or_no_history_at_origin,34
+VLTO,252,fewer_than_50_origin_bars,2
+VLTO,252,not_listed_or_no_history_at_origin,34
+VYLR,63,"source_unavailable: $VYLR: Data doesn't exist for startDate = 1544158800, endDate = 1767243600",58
+VYLR,252,"source_unavailable: $VYLR: Data doesn't exist for startDate = 1544158800, endDate = 1767243600",48
