@@ -67,3 +67,19 @@ notes, chats, database details, and manual levels must never enter public payloa
 The engine remains the source of truth on `main`; frontend work may evolve
 independently against contract version 2. Contract changes require a version bump,
 OpenAPI update, privacy review, and fixture tests.
+
+## Fund comparison deposits
+
+`POST /v1/strategies/funds/compare-current` accepts an initial `amount`, `start`,
+`end`, `weights`, and `funding: "lump_sum"`. Optional `contribution_amount` and
+`contribution_frequency` (`none`, `monthly`, `annual`) add identical deposits to
+all portfolios and SPY/QQQ controls. Defaults remain zero and `none`. Monthly
+extras start next calendar month; annual extras start next January, at the
+first observed trading close. These cannot combine with legacy `recurring`
+funding (the separate monthly-versus-quarterly purchase comparison).
+
+Deposit responses include an explicit `cash_flows` schedule and
+`contribution_note`. Ending wealth includes deposits; profit subtracts all
+contributions; time-weighted return and drawdown exclude external deposits.
+Default requests and saved no-deposit responses retain their original shape.
+Never substitute a saved no-deposit snapshot for a custom deposit request.
