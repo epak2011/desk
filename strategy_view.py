@@ -8,6 +8,9 @@ def render_strategies(st):
     from fund_simulator import render as render_builder
     with st.expander("Customize index / leveraged investment through latest available session"):
         render_builder(st)
+    from tqqq_timing import render as render_tqqq
+    with st.expander("TQQQ timing: prior-year conditions and pullbacks"):
+        render_tqqq(st)
     st.divider()
     from momentum_research import render as render_momentum
     render_momentum(st)

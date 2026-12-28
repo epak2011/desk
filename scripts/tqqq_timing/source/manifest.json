@@ -1,0 +1,33 @@
+[
+  {
+    "ticker": "SPY",
+    "file": "SPY.csv",
+    "sha256": "100eaf3a7822010a4b7e7c735797498e0b843a8496860804be7742b5c2d9269c",
+    "source": "https://finance.yahoo.com/quote/SPY/history/",
+    "observed_through": "2026-12-18",
+    "retrieved_at": "2026-12-21"
+  },
+  {
+    "ticker": "QQQ",
+    "file": "QQQ.csv",
+    "sha256": "573d035f5a6595b09f763a79f9938de5fbca5d7c0d151b73d5c6e63909a9e574",
+    "source": "https://finance.yahoo.com/quote/QQQ/history/",
+    "observed_through": "2026-12-18",
+    "retrieved_at": "2026-12-21"
+  },
+  {
+    "ticker": "TQQQ",
+    "file": "TQQQ.csv",
+    "sha256": "36a500686ff2529b69f073592081ca860feaa6c2487a68c44b4c1a6066163ba9",
+    "source": "https://finance.yahoo.com/quote/TQQQ/history/",
+    "observed_through": "2026-12-18",
+    "retrieved_at": "2026-12-21"
+  },
+  {
+    "ticker": "QQQ-warmup",
+    "file": "QQQ-warmup.csv",
+    "sha256": "42865f01403c6821e293c873ceea88cbad50dff0201651b744339ab9aecb1dec",
+    "source": "https://finance.yahoo.com/quote/QQQ/history/",
+    "note": "Retained older vintage, used only for 2010 prior-year return with BOTH endpoints from this same file. Never execution."
+  }
+]

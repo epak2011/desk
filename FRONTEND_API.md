@@ -67,3 +67,14 @@ notes, chats, database details, and manual levels must never enter public payloa
 The engine remains the source of truth on `main`; frontend work may evolve
 independently against contract version 2. Contract changes require a version bump,
 OpenAPI update, privacy review, and fixture tests.
+
+## TQQQ entry-timing research
+
+`GET /v1/strategies/tqqq-timing` serves checksum-verified summary and January
+cohort evidence. `GET /v1/strategies/tqqq-timing/cohorts?basis=QQQ&horizon=5&threshold=10&era=all`
+serves the matched monthly-origin records for one bounded scenario. Allowed
+bases QQQ/TQQQ, horizons 1/3/5/10, thresholds 5–50 in steps of 5, eras
+all/early/later. These are origin-period statistics, never stock win rates.
+Never-triggered cash accounts remain in all summary denominators. The data
+cutoff, protocol, source digests, missing warm-up and immature horizons are
+explicit. No strategy activation or paid services are involved.
