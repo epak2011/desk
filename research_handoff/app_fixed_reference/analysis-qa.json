@@ -1,0 +1,15 @@
+{
+  "primary_independent_holding_marks": 1451100,
+  "annual_independent_holding_marks": 1239336,
+  "unchanged200bar_common_account_checks": 3856,
+  "full_original_source_state_checks": 1533,
+  "requested_equity_lines": 504,
+  "valid_app50_histories": 501,
+  "main_common_start_stocks": 485,
+  "historical_source_closes": 726051,
+  "added_early_source_closes": 2369,
+  "stocks_with_early_coverage_added": 19,
+  "entry_quality_independent_wallet_checks": 4496,
+  "prior_research_action_differences": 122,
+  "paper_interpretation_not_actual_user_fills": true
+}

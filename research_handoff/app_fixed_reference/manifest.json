@@ -1,0 +1,91 @@
+{
+  "source": "Existing local app-replay-summary-code-qa.zip, previously attached to Notion",
+  "archive_sha256": "0c0bdbac77f7d8769e5660dcc291fcad452613c68311a96e2f8cd0d2db4a7806",
+  "purpose": "Selected original execution reference; raw data and public receipt dumps excluded",
+  "files": [
+    {
+      "file": "research-code/run.py",
+      "sha256": "c790d683d416a613e52b158a6e111105a1bd514e9bc88cb2df6605a0882b589d"
+    },
+    {
+      "file": "research-code/execution_gaps.py",
+      "sha256": "a9810ce729a7ca9faa6aa009a9172cbd67e89e21085e0aaa690fcbe0a75a6b59"
+    },
+    {
+      "file": "research-code/execution.py",
+      "sha256": "466aba6d353d026f64bda5de9c47f6fbdf89275d89161fe6e5d7a5639b114e4e"
+    },
+    {
+      "file": "research-code/benchmark.py",
+      "sha256": "b91337d5eafb1094d8a0c379aa7b7cef89be7e68bed051c5b98e45341a22b28b"
+    },
+    {
+      "file": "research-code/annual.py",
+      "sha256": "b5d5ad25113b279c4ffd8358a5db9e05f1ff6dd986b0a632d471ff7d978951d0"
+    },
+    {
+      "file": "research-code/entry_quality.py",
+      "sha256": "30f8ee513b5316e85d43f1dc2255d87fec3aeaf408f821b8e8442fb8a583ddc0"
+    },
+    {
+      "file": "research-code/simulate.py",
+      "sha256": "866cdbdec1dcd516d7918577b6b7d6576560ef4d0f7864aaa48e0cbcfd507c27"
+    },
+    {
+      "file": "research-code/verify_wallets.py",
+      "sha256": "1ee947aa7efa485ef59628d9d850ff76c995b4bc1c1102b43b95c9df863f71a8"
+    },
+    {
+      "file": "research-code/simulate_app50.py",
+      "sha256": "949e94fd2450c546eba0bc4cbbeff3686bcf6e52155754253d3a03f4159d6aef"
+    },
+    {
+      "file": "research-code/test_execution.py",
+      "sha256": "ed667a7cad0e900a7e9d17ea887ac7decb5ea9954d1ecac63823d1b7e49d637b"
+    },
+    {
+      "file": "research-code/verify_wallets_app50.py",
+      "sha256": "11d0c5e9943d82ea8a989d1a989fb62171b148b419d25e4fbb16413a505aa52c"
+    },
+    {
+      "file": "research-code/expand_eligibility.py",
+      "sha256": "ca5517bb9db30ef8798924ea9cf005872444978054d4d12b1e76e705637ac272"
+    },
+    {
+      "file": "research-code/fetch_public.py",
+      "sha256": "25c6795572404d20f5641306285d4f881f8cea69b8a7c1831a6763cc356a14e0"
+    },
+    {
+      "file": "research-code/report.py",
+      "sha256": "8158df5ee9de147ac18441544882e30517d1b27634245864d19d16c96819b08e"
+    },
+    {
+      "file": "research-code/analyze.py",
+      "sha256": "ebb9997bbeb45b1655caad680a9fe3d7cd26ff33deb59f1e6097d7b2acca5400"
+    },
+    {
+      "file": "execution-interpretation-v1.md",
+      "sha256": "4fe9e22204464b22b295b1d407ead22800f13da93a8d0a3a64f5ce25c45a6b96"
+    },
+    {
+      "file": "protocol.md",
+      "sha256": "d534d5fa1d1566ce5650a63344a97a498e579b4a6bf48605c5c4172e55336272"
+    },
+    {
+      "file": "app-eligibility-amendment.md",
+      "sha256": "2473824dced2ff79ca60450632e30efb7404c314178c256dcf8a88d4a12ce2d1"
+    },
+    {
+      "file": "implementation-correction.json",
+      "sha256": "5e6678889bd059fc2cf1e99addd5e6bb2585d382966376d6d2ec2aea3e37d82b"
+    },
+    {
+      "file": "analysis-qa.json",
+      "sha256": "f4c5bae40d54cab176016ccdd1d499d6c371d1ce2daf85350fdd0b011118d8c5"
+    },
+    {
+      "file": "wallet-app50-qa.json",
+      "sha256": "27b1ba7a92757ca86db370a425fe5d4182d63c96bfc4bfb19eb79e45ba76a71c"
+    }
+  ]
+}

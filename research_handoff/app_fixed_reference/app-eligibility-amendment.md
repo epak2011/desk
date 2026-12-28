@@ -1,0 +1,9 @@
+# Actual app eligibility — source fidelity correction, not threshold tuning
+
+Source inspection establishes tactical.compute returns None only below50rows. MA100/MA200 fall back to current price until enough history exists. The earlier replay used a research warmup of roughly202observations, which is NOT the actual app eligibility. This correction is required by the user's explicit request; it is not selected to improve returns. No P&L result is used to choose it.
+
+Retain the initial202-observation tapes unchanged. A separate app50 tape set prepends the missing actual-source recommendation dates and retains identical overlapping states. The first valid completed-close signal can fill no sooner than the following open. Main startJanuary4,2021requires a valid source signal onDecember31,2020; otherwise a stock starts after its first valid50-observation signal and is separately labeled later-start. This also tests FDXF/HONA rather than excluding them solely for failing the old200-bar research condition. VYLR with26bars remains genuinely below the app's minimum. HOLXmissing history and HUBBcorrupt OHLC remain explicit price-data exclusions, not silent substitutions.
+
+The current deployed UNPATCHED engine is still called, including its own MA fallback and relative-strength date behavior. No long-history MA is fabricated, no new gates are added, no economic parameters retuned, and no point-in-time vintage claim is made. Source pandas/accelerated full-state checks are retained for additional early-history dates.
+
+Paper execution and winner analyses must use this expanded app50 set;202-bar results are not the final app-fidelity result. Saved defaults/discretionary conventions remain as independently frozen in execution-interpretation-v1.md. Input-normalization correction is recorded separately. Prior published research remains immutable and explicitly labeled with its original scope.

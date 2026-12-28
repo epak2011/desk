@@ -127,7 +127,7 @@ Every blocked window is retained in the per-window export. See [exclusions.csv](
 
 ## Full management
 
-The separate APP_FIXED convention was not rerun. Archived notes document a $100,000 account, 1% risk, a 25% position cap, starter/normal/full fractions, one-third trims, and break-even stops. The available readable evidence does not fully specify repeated additions, priority among simultaneous instructions, target updates after additions, and reentry. The original implementation is attached to the Notion study as `app-replay-summary-code-qa.zip`, which this environment could not retrieve. Exact reconstruction therefore requires that archived code or a newly frozen specification. See [app-fixed-status.json](../research_artifacts/analyze-entry-validation-v1/app-fixed-status.json).
+The separate APP_FIXED convention was not rerun. Archived notes document a $100,000 account, 1% risk, a 25% position cap, starter/normal/full fractions, one-third trims, and break-even stops. At the time of the entry-only run, the original Notion attachment could not be retrieved, so the run recorded an unavailable-code blocker. Codex subsequently supplied selected original execution code and contract/QA documents in [the archived reference supplement](../research_handoff/app_fixed_reference/README.md). That removes the missing-code blocker for examining repeated additions, instruction priority, targets and reentry. A current-adapter management replay still requires dependency/source mapping, transition fixtures and independent accounting verification; it has not been executed. The original completion-time status remains preserved in [app-fixed-status.json](../research_artifacts/analyze-entry-validation-v1/app-fixed-status.json).
 
 Previous results are preserved unchanged in [previous/](../research_artifacts/analyze-entry-validation-v1/previous/). In the earlier continuous APP_FIXED study, 120 of 485 stocks beat holding and 365 lagged, with a mean account gap of −18.34 percentage points under lagged cash yield. With zero cash yield, 80 of 485 beat holding. Those results use different sizing, dates, and management and are not pooled with this entry-only test.
 
@@ -154,3 +154,7 @@ python3 scripts/report_analyze_entry_validation.py --output /tmp/analyze-results
 ```
 
 The downloader exits with an error if any symbol is unavailable, while retaining successful files and recording failures. The freeze step records those failures explicitly.
+
+## Independent Codex export review
+
+The separate `scripts/audit_analyze_entry_exports.py` recomputed stock/year aggregation and primary better/same/worse counts without calling the study accounting helpers. It checked all 52,012 scored windows for arithmetic and first-qualifying-signal/next-open timing against the exported decision tape, and all 104,024 terminal ledger records for cash plus shares times price. These checks passed and reproduced 57/0/439 of 496 and 42/0/453 of 495. See [codex-export-review.json](../research_artifacts/analyze-entry-validation-v1/codex-export-review.json). This verifies export consistency, not independent certification of raw prices, dividends, historic membership or every generated signal.
