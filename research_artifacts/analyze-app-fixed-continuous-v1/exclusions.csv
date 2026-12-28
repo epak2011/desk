@@ -1,0 +1,9 @@
+reason,stocks
+"$AES: Data doesn't exist for startDate = 1544158800, endDate = 1767243600",1
+"$FDXF: Data doesn't exist for startDate = 1544158800, endDate = 1767243600",1
+$HOLX: possibly delisted; no timezone found,1
+"$HONA: Data doesn't exist for startDate = 1544158800, endDate = 1767243600",1
+"$TECH: Data doesn't exist for startDate = 1544158800, endDate = 1767243600",1
+"$VYLR: Data doesn't exist for startDate = 1544158800, endDate = 1767243600",1
+Inconsistent OHLC range.,1
+missing_seed_state,14

@@ -142,6 +142,27 @@ def test_simulate_reconciles_clone_split_and_never_entry():
     assert missed["subsequent_management_dollars"] == pytest.approx(0.0)
 
 
+def test_summary_keeps_never_entry_when_blocked_rows_make_the_column_object():
+    rows = pd.DataFrame([
+        {
+            "ticker": "AAA", "status": "scored", "never_entry": False, "never_reentered": False,
+            "gap_account_pp": -1.0, "gap_stock_budget_pp": -4.0, "gap_dollars": -1000.0,
+            "initial_wait_and_size_account_pp": -0.4, "subsequent_management_account_pp": -0.6,
+            "initial_wait_and_size_dollars": -400.0, "subsequent_management_dollars": -600.0,
+            "initial_wait_and_size_stock_budget_pp": -1.6, "subsequent_management_stock_budget_pp": -2.4,
+            "app_return_account_pct": 1.0, "hold_return_account_pct": 2.0, "matched_return_account_pct": 1.6,
+            "app_drawdown_pct": -1.0, "hold_drawdown_pct": -2.0, "matched_drawdown_pct": -1.5,
+            "first_buy_dollars": 6250.0,
+        },
+        {"ticker": "BBB", "status": "blocked", "reason": "missing_seed_state"},
+    ])
+    scored, summary = cont.summarize(rows)
+    assert summary["stocks"] == 1
+    assert summary["never_entry_stocks"] == 0
+    assert summary["entered_stocks"] == 1
+    assert summary["mean_reconciliation_error_dollars"] == pytest.approx(0.0)
+
+
 def test_helpful_and_harmful_exit_labels_are_interval_comparisons():
     dates = ["2021-01-05", "2021-01-06", "2021-01-07"]
     bars = {

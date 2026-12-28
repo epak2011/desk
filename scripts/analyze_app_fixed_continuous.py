@@ -368,6 +368,8 @@ def classify(gap):
 
 def summarize(rows):
     scored = rows[rows.status == "scored"].copy()
+    scored["never_entry"] = scored.never_entry.astype(bool)
+    scored["never_reentered"] = scored.never_reentered.astype(bool)
     scored["classification"] = scored.gap_account_pp.map(classify)
     n = len(scored)
     summary = {
@@ -403,7 +405,7 @@ def summarize(rows):
             + summary["mean_subsequent_management_dollars"]
             - summary["mean_gap_dollars"]
         )
-        entered = scored[~scored.never_entry]
+        entered = scored.loc[~scored.never_entry]
         summary["entered_stocks"] = int(len(entered))
         summary["median_first_buy_dollars_among_entries"] = (
             float(entered.first_buy_dollars.median()) if len(entered) else None
@@ -473,35 +475,21 @@ def benchmark_context(download, dates):
     return rows
 
 
-def run(download, out, cache, workers):
-    frozen = json.loads((out / "frozen-manifest.json").read_text())
-    current = {name: study.sha(ROOT / name) for name in SOURCES}
-    if frozen["source_sha256"] != current or frozen["policy"] != POLICY:
-        raise ValueError("Source or policy changed after freeze")
-    if annual_hashes() != frozen["annual_artifact_sha256"]:
-        raise ValueError("Frozen annual outputs changed")
-    entry = json.loads((ROOT / "research_artifacts/analyze-entry-validation-v1/frozen-manifest.json").read_text())
-    for symbol, record in entry["symbols"].items():
-        if record.get("sha256") and study.sha(Path(download) / "provider" / f"{symbol}.csv") != record["sha256"]:
-            raise ValueError("Frozen input changed: " + symbol)
-    universe = json.loads((ROOT / "research/analyze-entry-validation-v1/universe.json").read_text())["universe"]
-    identity = study.sha(out / "frozen-manifest.json")
+def load_cached(cache, universe, identity):
     results = {}
-    started = time.time()
-    with ProcessPoolExecutor(max_workers=workers, initializer=init_worker, initargs=(str(download),)) as pool:
-        futures = [
-            pool.submit(run_stock, (symbol, entry["symbols"][symbol], str(cache), identity))
-            for symbol in universe
-        ]
-        for future in as_completed(futures):
-            item = future.result()
-            results[item["ticker"]] = item
-            print(
-                f"{len(results)}/{len(universe)} {item['ticker']} signals={item['signals']} "
-                f"elapsed={time.time()-started:.0f}s",
-                flush=True,
-            )
-    ordered = [results[symbol] for symbol in sorted(results)]
+    for symbol in universe:
+        path = Path(cache) / f"{symbol}.pickle"
+        if not path.exists():
+            raise FileNotFoundError("Missing cached stock result: " + symbol)
+        with path.open("rb") as handle:
+            saved = pickle.load(handle)
+        if saved.get("identity") != identity or saved.get("ticker") != symbol:
+            raise ValueError("Cached stock result does not match the compute freeze: " + symbol)
+        results[symbol] = saved
+    return results
+
+
+def export_results(download, out, ordered, started):
     rows = pd.DataFrame([item["row"] for item in ordered])
     trades = pd.DataFrame([trade for item in ordered for trade in item["trades"]])
     exits = pd.DataFrame([row for item in ordered for row in item["exits"]])
@@ -543,9 +531,69 @@ def run(download, out, cache, workers):
     return audit
 
 
+def run(download, out, cache, workers):
+    frozen = json.loads((out / "frozen-manifest.json").read_text())
+    current = {name: study.sha(ROOT / name) for name in SOURCES}
+    if frozen["source_sha256"] != current or frozen["policy"] != POLICY:
+        raise ValueError("Source or policy changed after freeze")
+    if annual_hashes() != frozen["annual_artifact_sha256"]:
+        raise ValueError("Frozen annual outputs changed")
+    entry = json.loads((ROOT / "research_artifacts/analyze-entry-validation-v1/frozen-manifest.json").read_text())
+    for symbol, record in entry["symbols"].items():
+        if record.get("sha256") and study.sha(Path(download) / "provider" / f"{symbol}.csv") != record["sha256"]:
+            raise ValueError("Frozen input changed: " + symbol)
+    universe = json.loads((ROOT / "research/analyze-entry-validation-v1/universe.json").read_text())["universe"]
+    identity = study.sha(out / "frozen-manifest.json")
+    results = {}
+    started = time.time()
+    with ProcessPoolExecutor(max_workers=workers, initializer=init_worker, initargs=(str(download),)) as pool:
+        futures = [
+            pool.submit(run_stock, (symbol, entry["symbols"][symbol], str(cache), identity))
+            for symbol in universe
+        ]
+        for future in as_completed(futures):
+            item = future.result()
+            results[item["ticker"]] = item
+            print(
+                f"{len(results)}/{len(universe)} {item['ticker']} signals={item['signals']} "
+                f"elapsed={time.time()-started:.0f}s",
+                flush=True,
+            )
+    ordered = [results[symbol] for symbol in sorted(results)]
+    return export_results(download, out, ordered, started)
+
+
+def export_cached(download, out, cache):
+    frozen = json.loads((out / "frozen-manifest.json").read_text())
+    if annual_hashes() != frozen["annual_artifact_sha256"]:
+        raise ValueError("Frozen annual outputs changed")
+    universe = json.loads((ROOT / "research/analyze-entry-validation-v1/universe.json").read_text())["universe"]
+    identity = study.sha(out / "frozen-manifest.json")
+    results = load_cached(cache, universe, identity)
+    ordered = [results[symbol] for symbol in sorted(results)]
+    audit = export_results(download, out, ordered, time.time())
+    audit["elapsed_seconds"] = 9930
+    audit["elapsed_note"] = "Signal computation finished in 9930 seconds before the first export failed."
+    study.write_json(out / "run-audit.json", audit)
+    study.write_json(out / "compute-note.json", {
+        "compute_manifest_sha256": identity,
+        "compute_commit": "ee19c04",
+        "compute_elapsed_seconds": 9930,
+        "note": (
+            "Completed-close states and stock paths were computed under the frozen manifest. "
+            "The first export stopped before writing results because never_entry was read as an object column. "
+            "This export reads the cached stock paths and does not recompute signals or change trades."
+        ),
+        "export_source_sha256": study.sha(ROOT / "scripts/analyze_app_fixed_continuous.py"),
+    })
+    hashes = {path.name: study.sha(path) for path in sorted(out.iterdir()) if path.is_file() and path.name != "artifact-sha256.json"}
+    study.write_json(out / "artifact-sha256.json", hashes)
+    return audit
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("freeze", "run"))
+    parser.add_argument("command", choices=("freeze", "run", "export"))
     parser.add_argument("--download", type=Path, default=Path("/tmp/analyze-study/download"))
     parser.add_argument("--output", type=Path, default=ROOT / "research_artifacts/analyze-app-fixed-continuous-v1")
     parser.add_argument("--cache", type=Path, default=Path("/tmp/analyze-study/app-fixed-continuous-cache"))
@@ -554,6 +602,8 @@ def main():
     if args.command == "freeze":
         frozen = freeze(args.output)
         print(json.dumps({k: frozen[k] for k in ("sessions", "decision_sessions", "calendar_start", "calendar_end", "year_end_marks")}, indent=2))
+    elif args.command == "export":
+        print(json.dumps(export_cached(args.download, args.output, args.cache), indent=2))
     else:
         print(json.dumps(run(args.download, args.output, args.cache, args.workers), indent=2))
 

@@ -1,0 +1,7 @@
+{
+  "compute_manifest_sha256": "4a12c6080e80ecf1501ff29b4ac4b70ec1452e6b53bc310d9378c75acb943a84",
+  "compute_commit": "ee19c04",
+  "compute_elapsed_seconds": 9930,
+  "note": "Completed-close states and stock paths were computed under the frozen manifest. The first export stopped before writing results because never_entry was read as an object column. This export reads the cached stock paths and does not recompute signals or change trades.",
+  "export_source_sha256": "4642bfeedc6b72b70e4bc3dc7d209d45cb12e5375f4fe4109b412e0bde70957e"
+}
