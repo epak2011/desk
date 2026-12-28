@@ -14,6 +14,8 @@ Account gap = (strategy terminal value − control terminal value) / $100,000 ×
 
 ## Annual windows
 
+Each scored window is 252 sessions. The 2022 window ends on 2023-01-03 and the 2023 window ends on 2024-01-03. Those rows keep these exact dates and are not pure calendar-year returns. The frozen annual numbers below are unchanged.
+
 | Year | Seed close | Start | End | Scored |
 | --- | --- | --- | --- | --- |
 | 2021 | 2020-12-31 | 2021-01-04 | 2021-12-31 | yes |
