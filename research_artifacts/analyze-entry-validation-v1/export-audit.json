@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "windows": 53424,
+  "scored_windows": 52012,
+  "decision_checks": 1292533,
+  "ledger_accounts": 104024,
+  "cross_horizon_pairs": 23528,
+  "errors": 0,
+  "error_examples": []
+}

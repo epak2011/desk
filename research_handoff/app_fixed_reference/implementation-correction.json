@@ -1,0 +1,5 @@
+{
+  "correction": "Existing-holder API overrides state price with receipt price (four decimals) and action with normalized receipt action. Apply those exact overrides before position_management_read, rather than raw unrounded engine values. No rule thresholds or execution conventions changed. Partial unpublished paper outputs preserved separately; replay restarts under a new execution-code hash.",
+  "prior_partial_outputs": "replays-pre-api-normalization",
+  "raw_deployed_source_reconstruction_unchanged": true
+}

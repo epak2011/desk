@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "exported_windows": 53424,
+  "scored_windows": 52012,
+  "terminal_cash_share_checks": 104024,
+  "first_signal_next_open_checks": 52012,
+  "primary_stock_counts": [
+    {
+      "horizon": 63,
+      "stocks": 496,
+      "better": 57,
+      "same": 0,
+      "worse": 439
+    },
+    {
+      "horizon": 252,
+      "stocks": 495,
+      "better": 42,
+      "same": 0,
+      "worse": 453
+    }
+  ],
+  "limitations": "Export consistency only; not independent raw-price, dividend or universe certification."
+}

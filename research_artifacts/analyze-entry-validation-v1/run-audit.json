@@ -1,0 +1,24 @@
+{
+  "completed_at": "2026-12-27T22:08:49+00:00",
+  "elapsed_seconds": 7721.120500564575,
+  "frozen_manifest_sha256": "12e3d511b14969cb990654447e8f02153cb98bb37e732c1667ad699cd4ebfbba",
+  "requested_stocks": 504,
+  "scored_stocks": 496,
+  "windows": 53424,
+  "scored_windows": 52012,
+  "blocked_windows": 1412,
+  "computed_signals": 311680,
+  "ledger_events": 379694,
+  "max_accounting_error_usd": 1.4551915228366852e-11,
+  "blocked_reasons": {
+    "not_listed_or_no_history_at_origin": 614,
+    "source_unavailable: $HONA: Data doesn't exist for startDate = 1544158800, endDate = 1767243600": 106,
+    "source_unavailable: $AES: Data doesn't exist for startDate = 1544158800, endDate = 1767243600": 106,
+    "source_unavailable: $FDXF: Data doesn't exist for startDate = 1544158800, endDate = 1767243600": 106,
+    "source_unavailable: $HOLX: possibly delisted; no timezone found": 106,
+    "source_unavailable: $TECH: Data doesn't exist for startDate = 1544158800, endDate = 1767243600": 106,
+    "source_unavailable: Inconsistent OHLC range.": 106,
+    "source_unavailable: $VYLR: Data doesn't exist for startDate = 1544158800, endDate = 1767243600": 106,
+    "fewer_than_50_origin_bars": 56
+  }
+}
