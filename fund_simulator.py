@@ -22,6 +22,8 @@ class FundRequest(BaseModel):
     end: date = date(2025,12,31)
     amount: float = Field(default=10000, ge=1, le=100000000)
     funding: str = 'lump_sum'
+    contribution_amount: float = Field(default=0, ge=0, le=100000000)
+    contribution_frequency: str = 'none'
     weights: dict[str, float] = Field(default_factory=lambda: {'QQQ':100})
 
 @lru_cache(maxsize=1)
@@ -44,20 +46,28 @@ def _load_prices(stem):
     except (OSError,ValueError,KeyError,TypeError,EOFError) as exc:
         raise ResearchUnavailable('Fund price history is unavailable.') from exc
 
-def _account(dates, prices, weights, amount, funding, schedule):
+def _cash_flows(dates, amount, funding, contribution_amount=0, contribution_frequency='none'):
+    flows=[]
+    for i,day in enumerate(dates):
+        new_month=i==0 or day[:7]!=dates[i-1][:7]
+        new_year=i>0 and day[:4]!=dates[i-1][:4]
+        if funding=='recurring':flow=amount if new_month else 0.
+        elif i==0:flow=amount
+        else:flow=contribution_amount if (contribution_frequency=='monthly' and new_month) or (contribution_frequency=='annual' and new_year) else 0.
+        flows.append(flow)
+    return flows
+
+def _account(dates, prices, weights, amount, funding, schedule, contribution_amount=0, contribution_frequency='none'):
     shares=[0.]*4; cash=0.; previous=0.; unit=1.; high=1.; drawdown=0.; contributed=0.; month=None
     points=[]; annual=[]; year=dates[0][:4]; year_unit=1.; purchase_count=0
-    for i,(day,row) in enumerate(zip(dates,prices)):
+    flows=_cash_flows(dates,amount,funding,contribution_amount,contribution_frequency)
+    for i,(day,row,flow) in enumerate(zip(dates,prices,flows)):
         if day[:4]!=year:
             annual.append({'year':int(year),'return_pct':(unit/year_unit-1)*100})
             year=day[:4];year_unit=unit
-        flow=0.
         first_month=day[:7]!=month
-        if funding=='lump_sum':
-            if i==0: flow=amount
-        elif first_month: flow=amount
         cash+=flow;contributed+=flow
-        buy = i==0 if funding=='lump_sum' else first_month and (schedule=='monthly' or int(day[5:7])%3==0)
+        buy = flow>0 if funding=='lump_sum' else first_month and (schedule=='monthly' or int(day[5:7])%3==0)
         if buy:
             for j,weight in enumerate(weights): shares[j]+=cash*weight/row[j]
             if cash>0:purchase_count+=1
@@ -76,6 +86,9 @@ def simulate(request: FundRequest, completed_years_only=False):
     data,digest=_prices_latest() if request.end>date(2025,12,31) else _prices()
     start,end=request.start.isoformat(),request.end.isoformat()
     if request.funding not in ['lump_sum','recurring']:raise ValueError('Choose one-time or recurring funding.')
+    if request.contribution_frequency not in ['none','monthly','annual']:raise ValueError('Choose no additional deposits, monthly, or annual deposits.')
+    if (request.contribution_frequency=='none') != (request.contribution_amount==0):raise ValueError('Additional deposits require a positive amount and a monthly or annual frequency.')
+    if request.funding=='recurring' and request.contribution_frequency!='none':raise ValueError('Use an initial investment with additional deposits, or the separate monthly-versus-quarterly funding comparison.')
     if start<data['start'] or end>data['end'] or start>=end:raise ValueError(f"Choose dates from {data['start']} through {data['end']}, with end after start.")
     if not request.weights or len(request.weights)>4 or any(t not in TICKERS or not math.isfinite(v) or v<0 or v>100 for t,v in request.weights.items()) or not math.isclose(sum(request.weights.values()),100,abs_tol=1e-8):raise ValueError('Portfolio weights must be nonnegative percentages totaling 100 across SPY, QQQ, SPXL and TQQQ.')
     lo=bisect.bisect_left(data['dates'],start);hi=bisect.bisect_right(data['dates'],end)
@@ -87,7 +100,7 @@ def simulate(request: FundRequest, completed_years_only=False):
     rows=[]
     for name,weights in portfolios:
         for schedule in schedules:
-            rows.append({'id':str(len(rows)),'name':name,'frequency':schedule,'weights':dict(zip(TICKERS,weights)),**_account(dates,prices,weights,request.amount,request.funding,schedule)})
+            rows.append({'id':str(len(rows)),'name':name,'frequency':schedule,'weights':dict(zip(TICKERS,weights)),**_account(dates,prices,weights,request.amount,request.funding,schedule,request.contribution_amount,request.contribution_frequency)})
     partial=[]
     for year in sorted(set(day[:4] for day in dates)):
         first=data['dates'][bisect.bisect_left(data['dates'],year+'-01-01')]
@@ -107,7 +120,14 @@ def simulate(request: FundRequest, completed_years_only=False):
             row['gap_'+key]=row['final_value']-control['final_value']
             gaps=[a['return_pct']-b['return_pct'] for a,b in zip(row['annual'],control['annual']) if not completed_years_only or a['year'] in completed]
             row['years_'+key]={'better':sum(g>1e-8 for g in gaps),'same':sum(abs(g)<=1e-8 for g in gaps),'worse':sum(g< -1e-8 for g in gaps),'denominator':len(gaps)}
-    return {'schema_version':1,'study_id':'fund_simulator_v1','research_only':True,'eligible_to_implement':False,'request':request.model_dump(mode='json'),'price_sha256':digest,'start':dates[0],'end':dates[-1],'results':rows,'partial_years':partial,**({'completed_years':completed,'data_through':data['end']} if completed_years_only else {}),'expenses':disclosure(), 'note':'Own scenario comparison, not a reproduction of undisclosed Instagram rules. Actual ETF history only. Weights allocate purchases without rebalancing. Commissions/taxes/cash yield zero; fund expenses and financing embedded. Recurring cash is available monthly; quarterly buys first sessions of March, June, September and December.'}
+    inputs=request.model_dump(mode='json')
+    additional={}
+    if request.contribution_frequency=='none':
+        inputs.pop('contribution_frequency');inputs.pop('contribution_amount')
+    else:
+        flows=_cash_flows(dates,request.amount,request.funding,request.contribution_amount,request.contribution_frequency)
+        additional={'cash_flows':[{'date':day,'amount':flow,'kind':'initial' if i==0 else 'additional'} for i,(day,flow) in enumerate(zip(dates,flows)) if flow>0], 'contribution_note':'Initial capital is invested at the first selected trading close. Additional monthly deposits begin the next calendar month; annual deposits begin the next January. Each is invested at that period\'s first observed trading close. All portfolios and benchmarks receive identical deposits.'}
+    return {'schema_version':1,'study_id':'fund_simulator_v1','research_only':True,'eligible_to_implement':False,'request':inputs,'price_sha256':digest,'start':dates[0],'end':dates[-1],'results':rows,'partial_years':partial,**additional,**({'completed_years':completed,'data_through':data['end']} if completed_years_only else {}),'expenses':disclosure(), 'note':'Own scenario comparison, not a reproduction of undisclosed Instagram rules. Actual ETF history only. Weights allocate purchases without rebalancing. Commissions/taxes/cash yield zero; fund expenses and financing embedded. Recurring cash is available monthly; quarterly buys first sessions of March, June, September and December.'}
 
 def render(st):
     import pandas as pd
@@ -116,12 +136,14 @@ def render(st):
     with st.form('fund_scenario'):
         funding=st.selectbox('How money goes in',['lump_sum','recurring'],format_func=lambda v:'One-time investment' if v=='lump_sum' else 'Money available monthly')
         amount=st.number_input('Amount ($) — upfront or available each month',min_value=1.,max_value=100000000.,value=10000.)
+        contribution_frequency=st.selectbox('Additional deposits',['none','monthly','annual'],format_func=lambda v:{'none':'None','monthly':'Each month','annual':'Each January'}[v]) if funding=='lump_sum' else 'none'
+        contribution_amount=st.number_input('Amount per additional deposit ($)',min_value=1.,max_value=100000000.,value=1000.) if contribution_frequency!='none' else 0.
         start=st.date_input('From',value=date(2011,1,3),min_value=date(2011,1,3),max_value=latest)
         end=st.date_input('To',value=latest,min_value=date(2011,1,4),max_value=latest)
         weights={ticker:st.number_input(ticker+' allocation %',min_value=0.,max_value=100.,value=100. if ticker=='QQQ' else 0.) for ticker in TICKERS}
         run=st.form_submit_button('Run comparison')
     if run or 'fund_scenario_result' not in st.session_state:
-        try:st.session_state['fund_scenario_result']=simulate(FundRequest(start=start,end=end,amount=amount,funding=funding,weights=weights),completed_years_only=True)
+        try:st.session_state['fund_scenario_result']=simulate(FundRequest(start=start,end=end,amount=amount,funding=funding,weights=weights,contribution_amount=contribution_amount,contribution_frequency=contribution_frequency),completed_years_only=True)
         except (ValueError,ResearchUnavailable) as exc:st.error(str(exc));return
     d=st.session_state['fund_scenario_result']
     st.caption(f"Applied scenario: {d['start']}–{d['end']} · {d['request']['funding']} · ${d['request']['amount']:,.0f}")
