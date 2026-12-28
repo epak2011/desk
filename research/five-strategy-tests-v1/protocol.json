@@ -1,0 +1,100 @@
+{
+  "study_id": "five-strategy-tests-v1",
+  "frozen_before_returns": true,
+  "claim": "Research replay of five desk-documented published ETF adaptations. Not a new trading product, not an original-paper replication, and not a production rule.",
+  "why_these_five": "After January prior-year winners, Analyze entry-only waits, and APP_FIXED management, the desk already documents five published mechanisms in scripts/published_suite/protocol.json. Those rules were selected for distinct mechanisms before that suite's results. This study reruns those frozen rules and reports calendar-year better/same/worse counts against a hold control. It does not retune the published parameters.",
+  "not_repeated": [
+    "January prior-year winners Top 1/3/5 versus SPY",
+    "Analyze entry-only 63/252 session waits versus immediate same-stock buy",
+    "APP_FIXED annual and continuous management versus a 25% stock-budget hold"
+  ],
+  "strategies": [
+    {
+      "id": "faber",
+      "name": "Diversified trend following",
+      "source": "scripts/published_suite/protocol.json",
+      "rule": "Five 20% sleeves: SPY, EFA, IEF, VNQ, DBC. Hold a sleeve if its month-end adjusted price is above its trailing 10-month average including the signal close; otherwise that sleeve is cash.",
+      "hold_control": "equal5",
+      "hold_control_rule": "Monthly equal-weight SPY, EFA, IEF, VNQ, DBC."
+    },
+    {
+      "id": "dual",
+      "name": "Dual momentum allocation",
+      "source": "scripts/published_suite/protocol.json",
+      "rule": "At month-end, if SPY's trailing 12-month total return is positive, buy whichever of SPY and EFA has the higher trailing 12-month return. Otherwise hold AGG. Alphabetical ticker breaks an exact return tie.",
+      "hold_control": "equal_equity",
+      "hold_control_rule": "Monthly 50% SPY / 50% EFA."
+    },
+    {
+      "id": "sector",
+      "name": "Sector momentum rotation",
+      "source": "scripts/published_suite/protocol.json",
+      "rule": "Rank the original nine Select Sector ETFs by trailing six-month total return. Equal-weight the top three. Alphabetical ticker breaks a tie. No absolute trend gate.",
+      "hold_control": "equal_sector",
+      "hold_control_rule": "Monthly equal-weight of the same nine sector ETFs."
+    },
+    {
+      "id": "volatility",
+      "name": "Volatility-managed equity",
+      "source": "scripts/published_suite/protocol.json",
+      "rule": "Monthly SPY weight = min(1, (0.10 squared / 252) / sample variance of SPY daily total returns during the preceding calendar month). Remaining capital is cash. At least 15 daily observations required.",
+      "hold_control": "SPY",
+      "hold_control_rule": "Buy and hold SPY."
+    },
+    {
+      "id": "risk_parity",
+      "name": "Equal risk contribution",
+      "source": "scripts/published_suite/protocol.json",
+      "rule": "SPY, EFA, IEF, VNQ, DBC. Covariance from the last 126 daily total returns through the signal close, with fixed 10% diagonal shrinkage. Positive equal risk contributions, normalized to 100% capital.",
+      "hold_control": "equal5",
+      "hold_control_rule": "Monthly equal-weight SPY, EFA, IEF, VNQ, DBC."
+    }
+  ],
+  "capital_usd": 10000,
+  "deposits": 0,
+  "cash_yield": 0,
+  "added_costs_and_taxes": 0,
+  "embedded_etf_expenses": "Left inside actual adjusted ETF prices. Not deducted again.",
+  "execution": "Signal uses only the prior month-end adjusted close. Rebalance at the next month's first session open. Overnight exposure of the old holdings is kept until that open. End value is the final close. No same-close fill.",
+  "primary_window": {
+    "label": "common_completed",
+    "start": "2008-01-01",
+    "end": "2025-12-31",
+    "note": "Completed calendar years only. First session on or after 2008-01-01 through the last session on or before 2025-12-31."
+  },
+  "separate_windows": [
+    {"label": "early_completed", "start": "2008-01-01", "end": "2017-12-31"},
+    {"label": "later_completed", "start": "2018-01-01", "end": "2025-12-31"}
+  ],
+  "partial_period": "Any 2026 session is excluded from the primary counts and, if downloaded, reported only as a partial period.",
+  "price_vintage": "The Analyze frozen stock download does not contain EFA, IEF, VNQ, DBC, AGG, or the sector ETFs, and its SPY history starts in December 2018. This study therefore downloads a new Yahoo vintage. It is not an exact replication of published-suite-v1.",
+  "download": {
+    "source": "Yahoo Finance via yfinance, auto_adjust=False",
+    "start": "1993-01-01",
+    "end_exclusive": "2026-01-01",
+    "tickers": ["SPY", "QQQ", "EFA", "IEF", "VNQ", "DBC", "AGG", "XLB", "XLE", "XLF", "XLI", "XLK", "XLP", "XLU", "XLV", "XLY"],
+    "adjusted_open": "Open * Adj Close / Close",
+    "adjusted_close": "Adj Close"
+  },
+  "classification": {
+    "unit": "calendar-year account return gap in percentage points",
+    "gap": "strategy calendar-year return minus hold-control calendar-year return",
+    "same_tolerance_pp": 0.01,
+    "primary_control": "the strategy's matched hold control",
+    "also_report": "the same years versus SPY buy and hold"
+  },
+  "reporting": [
+    "better/same/worse year counts and percentages summing to the scored-year denominator",
+    "mean and median annual gap",
+    "exclusions and blocked strategies",
+    "terminal wealth and daily drawdown as context, not as the classification",
+    "earlier published-suite CAGR figures remain prior results and are not overwritten"
+  ],
+  "accounting_checks": [
+    "weights are nonnegative and sum to at most 1",
+    "independent cash and share ledger matches the replay terminal value within $0.01",
+    "a future-price change after a signal date does not change that signal's allocation",
+    "no scored year uses a session after 2025-12-31"
+  ],
+  "preserved_prior_results": "research_artifacts/published-suite-v1.json.gz and its manifest are not modified."
+}
