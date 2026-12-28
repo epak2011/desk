@@ -211,7 +211,8 @@ def run(manifest: dict) -> dict:
             vs_hold = year_rows(strategy_stats["annual"], control_stats["annual"], rule, control, window["label"])
             vs_spy = year_rows(strategy_stats["annual"], spy_stats["annual"], rule, "SPY", window["label"])
             annual_rows.extend(vs_hold)
-            annual_rows.extend(vs_spy)
+            if control != "SPY":
+                annual_rows.extend(vs_spy)
             summaries.append({
                 "window": window["label"],
                 "strategy": rule,
