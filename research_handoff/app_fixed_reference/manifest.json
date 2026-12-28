@@ -40,8 +40,9 @@
       "sha256": "949e94fd2450c546eba0bc4cbbeff3686bcf6e52155754253d3a03f4159d6aef"
     },
     {
-      "file": "research-code/test_execution.py",
-      "sha256": "ed667a7cad0e900a7e9d17ea887ac7decb5ea9954d1ecac63823d1b7e49d637b"
+      "file": "research-code/test_execution.py.reference",
+      "sha256": "ed667a7cad0e900a7e9d17ea887ac7decb5ea9954d1ecac63823d1b7e49d637b",
+      "archive_member": "research-code/test_execution.py"
     },
     {
       "file": "research-code/verify_wallets_app50.py",
