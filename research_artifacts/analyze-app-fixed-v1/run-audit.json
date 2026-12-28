@@ -1,0 +1,13 @@
+{
+  "elapsed_seconds": 10007.717430591583,
+  "scored_stock_years": 1954,
+  "blocked_stock_years": 531,
+  "common_stocks": 483,
+  "signals": 493215,
+  "trades": 33961,
+  "max_wallet_error_usd": 0.0,
+  "blocked_reasons": {
+    "annual_window_not_mature_in_frozen_vintage": 497,
+    "missing_seed_state": 34
+  }
+}

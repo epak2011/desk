@@ -1,0 +1,23 @@
+{
+  "elapsed_seconds": 9930,
+  "scored_stocks": 483,
+  "blocked_stocks": 21,
+  "never_entry_stocks": 0,
+  "signals": 617138,
+  "trades": 31495,
+  "exits": 6759,
+  "max_wallet_error_usd": 0.0,
+  "max_matched_error_usd": 0.0,
+  "mean_reconciliation_error_dollars": -3.637978807091713e-12,
+  "blocked_reasons": {
+    "missing_seed_state": 14,
+    "$AES: Data doesn't exist for startDate = 1544158800, endDate = 1767243600": 1,
+    "$FDXF: Data doesn't exist for startDate = 1544158800, endDate = 1767243600": 1,
+    "$HOLX: possibly delisted; no timezone found": 1,
+    "$HONA: Data doesn't exist for startDate = 1544158800, endDate = 1767243600": 1,
+    "Inconsistent OHLC range.": 1,
+    "$TECH: Data doesn't exist for startDate = 1544158800, endDate = 1767243600": 1,
+    "$VYLR: Data doesn't exist for startDate = 1544158800, endDate = 1767243600": 1
+  },
+  "elapsed_note": "Signal computation finished in 9930 seconds before the first export failed."
+}

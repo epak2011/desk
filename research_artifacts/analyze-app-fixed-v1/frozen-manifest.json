@@ -1,0 +1,120 @@
+{
+  "policy": {
+    "name": "analyze-app-fixed-current-v1",
+    "reference": "research_handoff/app_fixed_reference",
+    "reference_commit": "cc707617e4d41c9072cd62b5eeb7f54cade0c014",
+    "claim": "Named reconstruction using the current shared Analyze adapter and the archived APP_FIXED execution interpretation. Not an exact reproduction of the archived dataset, historical receipts, or personal trades.",
+    "entry_only_study": "Preserved unchanged at research_artifacts/analyze-entry-validation-v1.",
+    "account_usd": 100000,
+    "allowed_stock_budget_usd": 25000,
+    "risk_per_trade": 0.01,
+    "max_position_pct": 0.25,
+    "sector_limit_pct": 0.35,
+    "sector": "Unknown; one stock per account, so the position cap is tighter than the sector limit.",
+    "sizing": "portfolio_context.portfolio_recommendation. starter/normal/full are 25/50/100 percent of the 25 percent position cap, then stop-risk and remaining room. Missing entry_size uses the starter fallback.",
+    "buy_actions": [
+      "enter_now",
+      "accumulate"
+    ],
+    "saved_stop": "Receipt invalidation price at the first fill. Adds do not replace the saved stop or target.",
+    "saved_target": "Engine Target 1 at the first fill.",
+    "holding_advice": "position_management.position_management_read after overriding price and action with the receipt. Holding advice outranks a new buy or add.",
+    "exit": "Sell all shares at the next open after Exit.",
+    "trim": "On Take profit or Trim, sell one third once per position and raise the stop to at least weighted average entry. Effective next open.",
+    "raise_stop": "Raise the saved stop to max(previous stop, weighted average entry), effective next open. Never lower it.",
+    "alerts_block_adds": [
+      "Review after earnings",
+      "Respect stop",
+      "Check exit",
+      "Fix holding entry",
+      "Confirm entry",
+      "Unavailable"
+    ],
+    "hold_allows_adds": true,
+    "invalid_buy": "Cancel if the close invalidation is missing or not strictly between zero and the receipt close, or if the split-adjusted planned stop is not strictly below the next open.",
+    "execution": "Completed close queues the order. Fill at the next observed open. No intraday or stop-price fills.",
+    "splits_dividends": "Before the open, multiply shares by the split and divide average entry, stop, and target by the split. Credit the ex-date dividend on post-split shares to cash before fills.",
+    "cash_yield": 0,
+    "external_costs": 0,
+    "end": "No terminal sale. Mark remaining shares at the final close.",
+    "control": "Buy $25,000 of the same stock at the first session open and hold $75,000 in cash. Same splits, dividends, dates, and zero yield.",
+    "gaps": {
+      "account_pp": "(strategy terminal - control terminal) / 100000 * 100",
+      "stock_budget_pp": "(strategy terminal - control terminal) / 25000 * 100"
+    },
+    "same_tolerance_pp": 0.01,
+    "classification_unit": "account percentage points",
+    "years": [
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "horizon_sessions": 252,
+    "seed": "Completed session immediately before the first session of the year.",
+    "immature": "The 2025 annual reset ends 2026-01-05, after the frozen download end 2025-12-31. It is not scored.",
+    "common_cohort": "Stocks with a scored annual window in every mature year 2021-2024.",
+    "input_window": "Same two-calendar-year completed-close window as the entry-only study.",
+    "engine": "analyze_decision_adapter.compute_state, unaccelerated.",
+    "primary_aggregation": "Within each stock, average available mature annual account gaps equally, then classify the stock once. Also report each year's stock counts."
+  },
+  "policy_sha256": "2f8ae41464fb7807b19672218e95c3fff41273845cbe8186219a87cce129d984",
+  "entry_frozen_manifest_sha256": "12e3d511b14969cb990654447e8f02153cb98bb37e732c1667ad699cd4ebfbba",
+  "download_vintage": "2026-12-27T19:55:48.209200+00:00",
+  "source_sha256": {
+    "analyze_decision_adapter.py": "e93cde3725083f1d189529e6ce65d97861d262ecfe83fa53cdcc6e7045d75e24",
+    "analyze_contract.py": "4c26055fd4f07b4b4eb74521e708b523bd08a363067e050ed03145351b90ec1a",
+    "tactical.py": "2e7e9edf9e5183badae71416e46427688b3892a9121bc878d1dab1f0aa18de47",
+    "decision_contract.py": "23d9108b0cb0629251fdf74fcda08e32fda51cb0bf4ffcfb553f488d412ce14c",
+    "position_policy.py": "22c36017a8863ed5a06cbda8bb533fd8452bf7576d143c44b553220272e374d9",
+    "validation_backtest.py": "a251bf0aab30dd8c4a2341b1e654e723db3525ee84945e86700a6621da5e34f3",
+    "backtest_runner.py": "39797589cf84190cb363854045c5dfee2b4a918a18bdc24d4b076ebdbc061264",
+    "scripts/analyze_entry_validation.py": "e1a3d8804de865eb80f1427052f0af2ee0910b952e4d7a4912e22b1f18556461",
+    "scripts/download_validation_inputs.py": "5d49eaeb1c88e4b8ba5939b967b675a6a50f322fabbc5593ea7ebc1147aa9de7",
+    "docs/analyze-historical-validation-v1.md": "c1067a653c9c10f85f4b002e89716caef042e4a3381b8972053d298d93f96957",
+    "scripts/analyze_app_fixed.py": "6b4828830610b31dd2ae9de034e1eee1eea7274d606667a0bfe4dd30f98c2c0f",
+    "portfolio_context.py": "c6c0fd9601c958f5bcfbaa620b5b90140bcbf561e2de7f440fe6fb0c141aa0fd",
+    "position_management.py": "9c43d32868deb9dc0fc0416a0930d17df11e48d8abb6e31d8cc8fd1bd6f819cb",
+    "research/analyze-app-fixed-v1/policy.json": "2f8ae41464fb7807b19672218e95c3fff41273845cbe8186219a87cce129d984",
+    "research_handoff/app_fixed_reference/research-code/execution.py": "466aba6d353d026f64bda5de9c47f6fbdf89275d89161fe6e5d7a5639b114e4e",
+    "research_handoff/app_fixed_reference/execution-interpretation-v1.md": "4fe9e22204464b22b295b1d407ead22800f13da93a8d0a3a64f5ce25c45a6b96"
+  },
+  "annual_windows": [
+    {
+      "year": 2021,
+      "seed": "2020-12-31",
+      "start": "2021-01-04",
+      "end": "2021-12-31",
+      "mature": true
+    },
+    {
+      "year": 2022,
+      "seed": "2021-12-31",
+      "start": "2022-01-03",
+      "end": "2023-01-03",
+      "mature": true
+    },
+    {
+      "year": 2023,
+      "seed": "2022-12-30",
+      "start": "2023-01-03",
+      "end": "2024-01-03",
+      "mature": true
+    },
+    {
+      "year": 2024,
+      "seed": "2023-12-29",
+      "start": "2024-01-02",
+      "end": "2024-12-31",
+      "mature": true
+    },
+    {
+      "year": 2025,
+      "seed": "2024-12-31",
+      "start": "2025-01-02",
+      "end": "2026-01-05",
+      "mature": false
+    }
+  ],
+  "needed_sessions": 1006
+}

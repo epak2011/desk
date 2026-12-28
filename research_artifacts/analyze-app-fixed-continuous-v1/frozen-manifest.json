@@ -1,0 +1,112 @@
+{
+  "policy": {
+    "name": "analyze-app-fixed-continuous-v1",
+    "parent_annual_policy": "analyze-app-fixed-current-v1",
+    "parent_commit": "6cf8bde77236d21db371d346ac5253d8bd5f69bf",
+    "claim": "Separately labeled continuous reconstruction. Not an exact archived reproduction, not personal trades, and not a pure calendar-year return.",
+    "period": {
+      "seed": "2020-12-31",
+      "start": "2021-01-04",
+      "end": "2025-12-31",
+      "label": "Continuous account from the 2021-01-04 open through the 2025-12-31 close. The seed decision uses the 2020-12-31 close."
+    },
+    "account_usd": 100000,
+    "allowed_stock_budget_usd": 25000,
+    "cash_yield": 0,
+    "external_costs": 0,
+    "execution": "Same plan and advance rules as analyze-app-fixed-current-v1. No threshold, sizing, trim, or stop change.",
+    "hold_allowed": "Buy $25,000 of the same stock at the 2021-01-04 open and hold $75,000 cash.",
+    "entry_matched_hold": "Remain in $100,000 cash until the APP_FIXED account's first buy. At that open, clone the post-fill cash and shares, including the first-fill size. Never trade afterward. Splits and dividends still apply.",
+    "never_entry": "If APP_FIXED never buys, the entry-matched account stays at $100,000 cash and remains in the denominator.",
+    "decomposition_dollars": {
+      "initial_wait_and_size": "entry_matched_terminal - hold_allowed_terminal",
+      "subsequent_management": "app_fixed_terminal - entry_matched_terminal",
+      "identity": "app_fixed_terminal - hold_allowed_terminal = initial_wait_and_size + subsequent_management"
+    },
+    "units": "Dollar gaps, account percentage points of $100,000, and stock-budget percentage points of $25,000. Means of the two components reconcile. Medians are not added.",
+    "interpretation": "The split is an accounting identity for this named convention. It is not a causal proof that waiting, sizing, or later management independently caused the gap.",
+    "common_cohort": "Stocks with a computable seed state on 2020-12-31 and complete prices and states through 2025-12-31.",
+    "annual_outputs": "Frozen annual files in research_artifacts/analyze-app-fixed-v1 are not rewritten. Several 252-session windows end in early January and are not pure calendar years."
+  },
+  "policy_sha256": "4b2937d1e8d664bd8c0b20c14f7ca994d1550a36bdb057d830163a283f9676d0",
+  "annual_artifact_sha256": {
+    "annual.csv": "2303574a309b4e5fba535d6c6e092fb66226121388f6597b825b1cb7440527a4",
+    "artifact-sha256.json": "682177c3c4f4cbc5bcbe069c2c2e107585dabf55d4bf338ec8f6ea5c4beccf96",
+    "cancels.csv": "086ac2d90b88ae96a401b960c35a00e322705ea154d62be45dca33f41c119685",
+    "exclusions.csv": "4776b0626b138648ed42a5d67060c9381e252d2a5688abf09ede5ebbffe62c11",
+    "frozen-manifest.json": "e7b3b3f2fd5caf23e78c6cd6fe5849adccc80c45cd003e0b0a7c8384ebc6d253",
+    "raises.csv.gz": "c7e3277a0daa40196ca317fd970500e5a25ecfbb3b42a9955cefab0552307a5f",
+    "run-audit.json": "2fc6e259a4107538ed3c9f8884e29fac7e38411dafa1590791bea3f142044162",
+    "stocks.csv": "1e1d0924038faa06d49b2365a80664c1b230b2656ef07ffd319dffa317d393ea",
+    "summary.csv": "4ca0a5794c3e882dfb7781ed6ec1e0361739f672b11120a6914e3e820e1fec8d",
+    "summary.json": "82f1507adc22f94bb2b3b85385f73dff7c97f46a542776578576ff7b41c6be69",
+    "trades.csv.gz": "98acac6d9f801000c083c4823db3d932c1474eac1411b6a4f5a87ec18ef5a20a"
+  },
+  "entry_frozen_manifest_sha256": "12e3d511b14969cb990654447e8f02153cb98bb37e732c1667ad699cd4ebfbba",
+  "download_vintage": "2026-12-27T19:55:48.209200+00:00",
+  "source_sha256": {
+    "scripts/analyze_app_fixed_continuous.py": "291ec26ed033e32d3dc12a6575db49db10d0d5b263e871ff92abe708f101c4af",
+    "scripts/analyze_app_fixed.py": "6b4828830610b31dd2ae9de034e1eee1eea7274d606667a0bfe4dd30f98c2c0f",
+    "scripts/analyze_entry_validation.py": "e1a3d8804de865eb80f1427052f0af2ee0910b952e4d7a4912e22b1f18556461",
+    "analyze_decision_adapter.py": "e93cde3725083f1d189529e6ce65d97861d262ecfe83fa53cdcc6e7045d75e24",
+    "analyze_contract.py": "4c26055fd4f07b4b4eb74521e708b523bd08a363067e050ed03145351b90ec1a",
+    "tactical.py": "2e7e9edf9e5183badae71416e46427688b3892a9121bc878d1dab1f0aa18de47",
+    "decision_contract.py": "23d9108b0cb0629251fdf74fcda08e32fda51cb0bf4ffcfb553f488d412ce14c",
+    "portfolio_context.py": "c6c0fd9601c958f5bcfbaa620b5b90140bcbf561e2de7f440fe6fb0c141aa0fd",
+    "position_management.py": "9c43d32868deb9dc0fc0416a0930d17df11e48d8abb6e31d8cc8fd1bd6f819cb",
+    "position_policy.py": "22c36017a8863ed5a06cbda8bb533fd8452bf7576d143c44b553220272e374d9",
+    "validation_backtest.py": "a251bf0aab30dd8c4a2341b1e654e723db3525ee84945e86700a6621da5e34f3",
+    "research/analyze-app-fixed-v1/policy.json": "2f8ae41464fb7807b19672218e95c3fff41273845cbe8186219a87cce129d984",
+    "research/analyze-app-fixed-continuous-v1/policy.json": "4b2937d1e8d664bd8c0b20c14f7ca994d1550a36bdb057d830163a283f9676d0"
+  },
+  "sessions": 1255,
+  "decision_sessions": 1256,
+  "calendar_start": "2021-01-04",
+  "calendar_end": "2025-12-31",
+  "year_end_marks": {
+    "2021": "2021-12-31",
+    "2022": "2022-12-30",
+    "2023": "2023-12-29",
+    "2024": "2024-12-31",
+    "2025": "2025-12-31"
+  },
+  "annual_window_dates_preserved": [
+    {
+      "year": 2021,
+      "seed": "2020-12-31",
+      "start": "2021-01-04",
+      "end": "2021-12-31",
+      "mature": true
+    },
+    {
+      "year": 2022,
+      "seed": "2021-12-31",
+      "start": "2022-01-03",
+      "end": "2023-01-03",
+      "mature": true
+    },
+    {
+      "year": 2023,
+      "seed": "2022-12-30",
+      "start": "2023-01-03",
+      "end": "2024-01-03",
+      "mature": true
+    },
+    {
+      "year": 2024,
+      "seed": "2023-12-29",
+      "start": "2024-01-02",
+      "end": "2024-12-31",
+      "mature": true
+    },
+    {
+      "year": 2025,
+      "seed": "2024-12-31",
+      "start": "2025-01-02",
+      "end": "2026-01-05",
+      "mature": false
+    }
+  ],
+  "cache_limit": "The annual cache stores scored account rows, not the completed-close decision tape. Continuous states are recomputed from the frozen price files.",
+  "eligibility": "Stocks with a computable seed state on 2020-12-31 and complete prices and states through 2025-12-31."
+}

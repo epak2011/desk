@@ -1,0 +1,29 @@
+{
+  "name": "analyze-app-fixed-continuous-v1",
+  "parent_annual_policy": "analyze-app-fixed-current-v1",
+  "parent_commit": "6cf8bde77236d21db371d346ac5253d8bd5f69bf",
+  "claim": "Separately labeled continuous reconstruction. Not an exact archived reproduction, not personal trades, and not a pure calendar-year return.",
+  "period": {
+    "seed": "2020-12-31",
+    "start": "2021-01-04",
+    "end": "2025-12-31",
+    "label": "Continuous account from the 2021-01-04 open through the 2025-12-31 close. The seed decision uses the 2020-12-31 close."
+  },
+  "account_usd": 100000,
+  "allowed_stock_budget_usd": 25000,
+  "cash_yield": 0,
+  "external_costs": 0,
+  "execution": "Same plan and advance rules as analyze-app-fixed-current-v1. No threshold, sizing, trim, or stop change.",
+  "hold_allowed": "Buy $25,000 of the same stock at the 2021-01-04 open and hold $75,000 cash.",
+  "entry_matched_hold": "Remain in $100,000 cash until the APP_FIXED account's first buy. At that open, clone the post-fill cash and shares, including the first-fill size. Never trade afterward. Splits and dividends still apply.",
+  "never_entry": "If APP_FIXED never buys, the entry-matched account stays at $100,000 cash and remains in the denominator.",
+  "decomposition_dollars": {
+    "initial_wait_and_size": "entry_matched_terminal - hold_allowed_terminal",
+    "subsequent_management": "app_fixed_terminal - entry_matched_terminal",
+    "identity": "app_fixed_terminal - hold_allowed_terminal = initial_wait_and_size + subsequent_management"
+  },
+  "units": "Dollar gaps, account percentage points of $100,000, and stock-budget percentage points of $25,000. Means of the two components reconcile. Medians are not added.",
+  "interpretation": "The split is an accounting identity for this named convention. It is not a causal proof that waiting, sizing, or later management independently caused the gap.",
+  "common_cohort": "Stocks with a computable seed state on 2020-12-31 and complete prices and states through 2025-12-31.",
+  "annual_outputs": "Frozen annual files in research_artifacts/analyze-app-fixed-v1 are not rewritten. Several 252-session windows end in early January and are not pure calendar years."
+}

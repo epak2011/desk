@@ -1,0 +1,14 @@
+{
+  "annual-marks.csv": "d3e1d2139b2ecd9ec0f77798cd4fc43084160813e4cf55f410ede1c80761caf9",
+  "benchmark-context.csv": "c69eb807962ec5be4e78d8861ac03bec6013e989009927bfdd5eb59343549386",
+  "blocked-stocks.csv": "806773d8bd3d5dc1bbad0c184d6c7ede689f2e8b1644e856e9d5e7068a541eec",
+  "compute-note.json": "070cdd543f80cf8dafc2c01d8a79e9da454d5e85b6a54f7b59849d375d6c581d",
+  "exclusions.csv": "6afca90d692c4a050bfd2cb18df8bd918a75a25ed2e6a061c89cea428e46ac07",
+  "exits.csv": "530e03a9fa9634b79d486c958c7501669715c5549f2eacef0bda5a4cd336d67c",
+  "frozen-manifest.json": "4a12c6080e80ecf1501ff29b4ac4b70ec1452e6b53bc310d9378c75acb943a84",
+  "never-entry.csv": "b0f982b23720a2f92d9d095336fe5bbc781337ff3c548f5a485f796efddd72ce",
+  "run-audit.json": "57491128e95207269f5df237d769543f2c12580118e8f001c5a9ea0cc999e43a",
+  "stocks.csv": "cb0447f478696e2a0a14144d1c8cd6762b56cff1382415856c95ea9ec6edf058",
+  "summary.json": "bf421b5699ed190e98080e15b063bb95dbc4fa94cf33831161e8927274dc1531",
+  "trades.csv.gz": "ae217c9e0cfba19eb378ab68b3a62e608bca8c07f021688e1a09854db017cce3"
+}

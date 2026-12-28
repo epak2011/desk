@@ -1,0 +1,3 @@
+symbol,status,start,end,first_open,terminal_from_100000,account_return_pct,note
+SPY,context,2021-01-04,2025-12-31,375.3099976,190491.8567,90.49185675,"Supplementary matched-date buy-and-hold of the index, fully invested. Not the stock control."
+QQQ,context,2021-01-04,2025-12-31,315.1099854,198762.3454,98.76234543,"Supplementary matched-date buy-and-hold of the index, fully invested. Not the stock control."
