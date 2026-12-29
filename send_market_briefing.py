@@ -40,6 +40,25 @@ def prepared_snapshot(worker):
         return worker.refresh_market_regime_daily({'source':'morning_market_briefing'})
 
 
+def deliver(worker, snapshot, queued):
+    """Drain every queued batch, then confirm provider acceptance for each subscriber."""
+    result = dict(worker.drain_notification_outbox())
+    batch = result
+    while batch.get('claimed', 0) >= 10 and not batch.get('failed'):
+        batch = worker.drain_notification_outbox()
+        for key in ('claimed', 'sent', 'failed'):
+            result[key] = result.get(key, 0) + batch.get(key, 0)
+    users = worker.backend.notification_users(channel='market_briefing')
+    keys = {market_briefing.delivery_key(
+        str(((user.get('state') or {}).get('notification_preferences') or {}).get('email') or ''), snapshot.get('day'))
+        for user in users}
+    accepted = worker.backend.sent_notification_count(keys) if keys else 0
+    result['briefings_accepted'] = accepted
+    result['briefings_expected'] = len(keys)
+    result['complete'] = bool(queued.get('subscribers')) and bool(keys) and accepted >= len(keys) and not result.get('failed')
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--audit-outcomes', action='store_true', help='Validate bounded outcome reads and projection parity; no scoring or model requests.')
@@ -147,10 +166,10 @@ def main():
             raise SystemExit('Delayed recovery is limited to weekdays before 16:30 Eastern.')
         snapshot = worker.refresh_market_regime_daily({'source':'explicit_delayed_briefing','skip_research_generation':True})
         queued = worker.queue_market_briefings(snapshot,catchup=True)
-        result = worker.drain_notification_outbox()
+        result = deliver(worker, snapshot, queued)
         record_verification(snapshot,'explicit_delayed_queue_drained')
         print(json.dumps({'briefing':queued,'delivery':result,'delayed':True}))
-        if not queued.get('subscribers') or result.get('failed'):
+        if not result['complete']:
             raise SystemExit('Delayed briefing incomplete: subscription or delivery failure.')
         return
     if not market_briefing.briefing_due():
@@ -160,10 +179,10 @@ def main():
     # Never depend on a separate queued refresh finishing before an email run.
     snapshot = prepared_snapshot(worker)
     queued = worker.queue_market_briefings(snapshot)
-    result = worker.drain_notification_outbox()
+    result = deliver(worker, snapshot, queued)
     record_verification(snapshot,'scheduled_queue_drained')
     print(json.dumps({'briefing': queued, 'delivery': result}))
-    if not queued.get('subscribers') or result.get('failed'):
+    if not result['complete']:
         raise SystemExit('Market briefing not ready: no subscribers or delivery failure.')
 
 
