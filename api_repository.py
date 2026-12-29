@@ -430,7 +430,7 @@ def _attention_events(
             "price": market.get("price") or market.get("last") or receipt.get("price"),
             "invalidation_price": invalidation.get("price"),
             "receipt": receipt,
-            "market_fresh": str((receipt.get("data_trust") or {}).get("freshness") or "").lower() != "stale",
+            "market_fresh": attention_engine.price_data_usable(receipt.get("data_trust")),
             "trigger_status": monitor.get("status"),
             "trigger_detail": monitor.get("detail") or (receipt.get("trigger") or {}).get("text"),
             "distance_pct": monitor.get("distance_pct"),
