@@ -68,7 +68,7 @@
     {
       "id": "net_repurchasers",
       "file": "Portfolios_Formed_on_NI_CSV.zip",
-      "column": "Negative",
+      "column": "< 0",
       "rule": "All firms with negative fiscal-year split-adjusted net share issuance; June formation. Not a strongest-buyback-decile sort.",
       "source": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/det_port_form_NI.html",
       "research": "https://doi.org/10.1111/j.1540-6261.2008.01335.x",
@@ -91,5 +91,6 @@
     "No costs/taxes; actual ETF expenses embedded. Monthly drawdowns omit intramonth lows.",
     "No original monthly source rows in distributed software; publish summary statistics only under French library terms.",
     "No recommendations or production rule activation. Separate raw source review and independent output/accounting audit required."
-  ]
+  ],
+  "schema_note": "Before outcome calculation: source net-issuance negative bucket is literally named < 0, mapped to frozen economic rule."
 }

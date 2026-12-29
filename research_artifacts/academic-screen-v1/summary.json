@@ -1,0 +1,1190 @@
+{
+  "study_id": "academic-stock-screen-v1",
+  "research_only": true,
+  "eligible_to_implement": false,
+  "protocol": {
+    "study_id": "academic-stock-screen-v1",
+    "capital": 10000,
+    "costs": 0,
+    "frozen_before_run": true,
+    "selection": "Fixed new mechanisms, not winners chosen by outcomes. Operating profitability omitted because already screened in v1.",
+    "weighting": "Value weighted, long only, no leverage",
+    "windows": [
+      [
+        "long",
+        1964,
+        2025
+      ],
+      [
+        "spy",
+        1994,
+        2025
+      ],
+      [
+        "qqq",
+        2000,
+        2025
+      ],
+      [
+        "early",
+        2000,
+        2012
+      ],
+      [
+        "later",
+        2013,
+        2025
+      ],
+      [
+        "recent",
+        2019,
+        2025
+      ]
+    ],
+    "strategies": [
+      {
+        "id": "low_beta",
+        "file": "Portfolios_Formed_on_BETA_CSV.zip",
+        "column": "Lo 10",
+        "rule": "Lowest beta decile; June formation; beta estimated from preceding 60 monthly returns, minimum 24.",
+        "source": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/det_port_form_BETA.html",
+        "research": "https://www.aqr.com/insights/research/white-papers/understanding-defensive-equity",
+        "fidelity": "Unlevered low-beta sort, not the leveraged long/short BAB factor."
+      },
+      {
+        "id": "low_variance",
+        "file": "Portfolios_Formed_on_VAR_CSV.zip",
+        "column": "Lo 10",
+        "rule": "Lowest daily-return variance decile, formed monthly using preceding 60 days, minimum 20.",
+        "source": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/det_port_form_VAR.html",
+        "research": "https://www.aqr.com/insights/research/white-papers/understanding-defensive-equity",
+        "fidelity": "Simple variance sort, not proprietary minimum-variance optimization; related to low beta, not independent evidence."
+      },
+      {
+        "id": "low_accruals",
+        "file": "Portfolios_Formed_on_AC_CSV.zip",
+        "column": "Lo 10",
+        "rule": "Lowest accrual decile at June; change in operating working capital per split-adjusted share t-2 to t-1 divided by book equity/share t-1.",
+        "source": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/det_port_form_AC.html",
+        "research": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2598",
+        "fidelity": "French accrual definition differs from Sloan original; long-only proxy, not exact paper replication."
+      },
+      {
+        "id": "net_repurchasers",
+        "file": "Portfolios_Formed_on_NI_CSV.zip",
+        "column": "< 0",
+        "rule": "All firms with negative fiscal-year split-adjusted net share issuance; June formation. Not a strongest-buyback-decile sort.",
+        "source": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/det_port_form_NI.html",
+        "research": "https://doi.org/10.1111/j.1540-6261.2008.01335.x",
+        "fidelity": "Negative net issuance long-only portfolio, not announced repurchases or total shareholder yield."
+      },
+      {
+        "id": "long_reversal",
+        "file": "10_Portfolios_Prior_60_13_CSV.zip",
+        "column": "Lo PRIOR",
+        "rule": "Lowest prior months 60 through 13 return decile; monthly formation; latest 12 months excluded.",
+        "source": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/det_10_port_form_pr_60_13.html",
+        "research": "https://doi.org/10.1111/j.1540-6261.1985.tb05004.x",
+        "fidelity": "French 60-13 long-only sort, not original overlapping long-short paper strategy."
+      }
+    ],
+    "comparisons": "Same 10000 and exact complete calendar months versus actual SPY and QQQ when available; US market separate before inception. Year wins require >0.01pp gap; ties <=0.01pp. Report better/same/worse, both-benchmark wins, ending balance,CAGR,mean/median year,month-end drawdown. No stock win-rate inferred from portfolio year counts.",
+    "limitations": [
+      "Current-vintage research portfolios, not point-in-time certified executable stock ledgers.",
+      "No parameter tuning; historical public outcomes mean chronological splits are robustness checks, not untouched holdouts.",
+      "No costs/taxes; actual ETF expenses embedded. Monthly drawdowns omit intramonth lows.",
+      "No original monthly source rows in distributed software; publish summary statistics only under French library terms.",
+      "No recommendations or production rule activation. Separate raw source review and independent output/accounting audit required."
+    ],
+    "schema_note": "Before outcome calculation: source net-issuance negative bucket is literally named < 0, mapped to frozen economic rule."
+  },
+  "source_manifest": [
+    {
+      "file": "Portfolios_Formed_on_BETA_CSV.zip",
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Portfolios_Formed_on_BETA_CSV.zip",
+      "sha256": "55bb3fec45e05f862bbc0b94729f743dd5b6863d631071a53d7582dde299f6db"
+    },
+    {
+      "file": "Portfolios_Formed_on_VAR_CSV.zip",
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Portfolios_Formed_on_VAR_CSV.zip",
+      "sha256": "01828f06a469b6bfc0c040c6673ddf2021130809c0415fca4d9e00462a967866"
+    },
+    {
+      "file": "Portfolios_Formed_on_AC_CSV.zip",
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Portfolios_Formed_on_AC_CSV.zip",
+      "sha256": "63a539725fd3d96265edb96dc66785adc251fe165435957b1a602c833d40006d"
+    },
+    {
+      "file": "Portfolios_Formed_on_NI_CSV.zip",
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Portfolios_Formed_on_NI_CSV.zip",
+      "sha256": "0f04d5d790f69db8c1a73c22729bb5e50b8938e5e52be7039d06a8eb8a832582"
+    },
+    {
+      "file": "10_Portfolios_Prior_60_13_CSV.zip",
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/10_Portfolios_Prior_60_13_CSV.zip",
+      "sha256": "61ffbc3d0178dfe5428e4541ca672a9fafc92f80a0cbe977d2e64ce0e79d68d8"
+    },
+    {
+      "file": "F-F_Research_Data_Factors_CSV.zip",
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip",
+      "sha256": "f1a8f8fbe751f733e5d4382744cbf0732160a288f10af8aba400867d8fa029ba",
+      "vintage": "Previously archived local factor file; separate from new October 2026 sorts"
+    },
+    {
+      "file": "SPY.csv",
+      "source": "Archived actual fund adjusted closes; embedded expenses",
+      "sha256": "2c9623e806c83cf5134dbf5e5554fd3365e287b8f6237e8c44861026d8ccbe4f"
+    },
+    {
+      "file": "QQQ.csv",
+      "source": "Archived actual fund adjusted closes; embedded expenses",
+      "sha256": "509ed2fc577e5b7c7397de171ce9a1d1fbc9e3c63654c837cf2870bb659d5614"
+    }
+  ],
+  "windows": [
+    {
+      "id": "long",
+      "start": "1964-01",
+      "end": "2025-12",
+      "results": {
+        "low_beta": {
+          "ending_balance": 5607815.663200584,
+          "cagr_pct": 10.747870124261283,
+          "average_year_pct": 11.580160025253866,
+          "median_year_pct": 13.386192478506132,
+          "month_end_drawdown_pct": -38.53232295082905,
+          "comparisons": {
+            "US_market": {
+              "years": 62,
+              "better": 29,
+              "same": 0,
+              "worse": 33,
+              "mean_gap_pp": -0.6221905414714188,
+              "median_gap_pp": -0.9032334335846159
+            }
+          }
+        },
+        "low_variance": {
+          "ending_balance": 4103666.7231372218,
+          "cagr_pct": 10.191459861934549,
+          "average_year_pct": 11.098675724946583,
+          "median_year_pct": 12.871940613896914,
+          "month_end_drawdown_pct": -38.976530094205245,
+          "comparisons": {
+            "US_market": {
+              "years": 62,
+              "better": 31,
+              "same": 0,
+              "worse": 31,
+              "mean_gap_pp": -1.1036748417787032,
+              "median_gap_pp": -0.07839984658278842
+            }
+          }
+        },
+        "low_accruals": {
+          "ending_balance": 11839597.655201772,
+          "cagr_pct": 12.09079533969064,
+          "average_year_pct": 14.264692444015898,
+          "median_year_pct": 17.25582620733219,
+          "month_end_drawdown_pct": -57.08775028611562,
+          "comparisons": {
+            "US_market": {
+              "years": 62,
+              "better": 38,
+              "same": 0,
+              "worse": 24,
+              "mean_gap_pp": 2.062341877290609,
+              "median_gap_pp": 2.221098363866425
+            }
+          }
+        },
+        "net_repurchasers": {
+          "ending_balance": 21151183.72699208,
+          "cagr_pct": 13.144756021293347,
+          "average_year_pct": 14.396961339817974,
+          "median_year_pct": 15.297292878198633,
+          "month_end_drawdown_pct": -48.325954139321524,
+          "comparisons": {
+            "US_market": {
+              "years": 62,
+              "better": 41,
+              "same": 0,
+              "worse": 21,
+              "mean_gap_pp": 2.1946107730926903,
+              "median_gap_pp": 1.5680349167326746
+            }
+          }
+        },
+        "long_reversal": {
+          "ending_balance": 16170195.82656023,
+          "cagr_pct": 12.655778284290985,
+          "average_year_pct": 15.863020571212576,
+          "median_year_pct": 12.970908715224805,
+          "month_end_drawdown_pct": -56.98488949128973,
+          "comparisons": {
+            "US_market": {
+              "years": 62,
+              "better": 36,
+              "same": 0,
+              "worse": 26,
+              "mean_gap_pp": 3.660670004487292,
+              "median_gap_pp": 2.1112217731210303
+            }
+          }
+        },
+        "US_market": {
+          "ending_balance": 5614976.746493192,
+          "cagr_pct": 10.750149710428003,
+          "average_year_pct": 12.202350566725286,
+          "median_year_pct": 16.118068344997905,
+          "month_end_drawdown_pct": -50.311707171664125
+        }
+      }
+    },
+    {
+      "id": "spy",
+      "start": "1994-01",
+      "end": "2025-12",
+      "results": {
+        "low_beta": {
+          "ending_balance": 178589.80873566322,
+          "cagr_pct": 9.425999208780311,
+          "average_year_pct": 10.12689384695884,
+          "median_year_pct": 10.566196774188652,
+          "month_end_drawdown_pct": -38.532322950829034,
+          "comparisons": {
+            "US_market": {
+              "years": 32,
+              "better": 12,
+              "same": 0,
+              "worse": 20,
+              "mean_gap_pp": -2.308655340786115,
+              "median_gap_pp": -3.8687482746288304
+            },
+            "SPY": {
+              "years": 32,
+              "better": 11,
+              "same": 0,
+              "worse": 21,
+              "mean_gap_pp": -2.1432239906740884,
+              "median_gap_pp": -4.057356701059622
+            }
+          }
+        },
+        "low_variance": {
+          "ending_balance": 200165.5715182821,
+          "cagr_pct": 9.816707374834754,
+          "average_year_pct": 10.686354513345417,
+          "median_year_pct": 10.685347538669742,
+          "month_end_drawdown_pct": -34.41563209048654,
+          "comparisons": {
+            "US_market": {
+              "years": 32,
+              "better": 13,
+              "same": 0,
+              "worse": 19,
+              "mean_gap_pp": -1.7491946743995377,
+              "median_gap_pp": -0.8106357071482218
+            },
+            "SPY": {
+              "years": 32,
+              "better": 14,
+              "same": 0,
+              "worse": 18,
+              "mean_gap_pp": -1.5837633242875118,
+              "median_gap_pp": -0.7934762940002671
+            }
+          }
+        },
+        "low_accruals": {
+          "ending_balance": 338829.9091894286,
+          "cagr_pct": 11.637969635411348,
+          "average_year_pct": 13.992916755370693,
+          "median_year_pct": 16.502338146162842,
+          "month_end_drawdown_pct": -57.08775028611562,
+          "comparisons": {
+            "US_market": {
+              "years": 32,
+              "better": 19,
+              "same": 0,
+              "worse": 13,
+              "mean_gap_pp": 1.5573675676257395,
+              "median_gap_pp": 1.500128537175549
+            },
+            "SPY": {
+              "years": 32,
+              "better": 18,
+              "same": 0,
+              "worse": 14,
+              "mean_gap_pp": 1.7227989177377656,
+              "median_gap_pp": 1.6581155156913718
+            }
+          }
+        },
+        "net_repurchasers": {
+          "ending_balance": 446646.55908302014,
+          "cagr_pct": 12.60595930976951,
+          "average_year_pct": 13.8996018740488,
+          "median_year_pct": 15.151728574154133,
+          "month_end_drawdown_pct": -48.32595413932152,
+          "comparisons": {
+            "US_market": {
+              "years": 32,
+              "better": 20,
+              "same": 0,
+              "worse": 12,
+              "mean_gap_pp": 1.4640526863038463,
+              "median_gap_pp": 0.850354869847092
+            },
+            "SPY": {
+              "years": 32,
+              "better": 18,
+              "same": 0,
+              "worse": 14,
+              "mean_gap_pp": 1.6294840364158723,
+              "median_gap_pp": 0.9502556325640565
+            }
+          }
+        },
+        "long_reversal": {
+          "ending_balance": 282677.4316577741,
+          "cagr_pct": 11.007634449605263,
+          "average_year_pct": 14.17187821203805,
+          "median_year_pct": 12.190893719912065,
+          "month_end_drawdown_pct": -56.984889491289714,
+          "comparisons": {
+            "US_market": {
+              "years": 32,
+              "better": 17,
+              "same": 0,
+              "worse": 15,
+              "mean_gap_pp": 1.7363290242930949,
+              "median_gap_pp": 0.8180636501633753
+            },
+            "SPY": {
+              "years": 32,
+              "better": 17,
+              "same": 0,
+              "worse": 15,
+              "mean_gap_pp": 1.9017603744051215,
+              "median_gap_pp": 0.41289016703356385
+            }
+          }
+        },
+        "US_market": {
+          "ending_balance": 267811.14348119736,
+          "cagr_pct": 10.820382579589172,
+          "average_year_pct": 12.435549187744954,
+          "median_year_pct": 16.87972209072447,
+          "month_end_drawdown_pct": -50.31170717166413
+        },
+        "SPY": {
+          "ending_balance": 258767.2580927402,
+          "cagr_pct": 10.701477260038939,
+          "average_year_pct": 12.27011783763293,
+          "median_year_pct": 15.917749107075874,
+          "month_end_drawdown_pct": -50.78483642173728
+        }
+      }
+    },
+    {
+      "id": "qqq",
+      "start": "2000-01",
+      "end": "2025-12",
+      "results": {
+        "low_beta": {
+          "ending_balance": 81267.75114840371,
+          "cagr_pct": 8.39190658101565,
+          "average_year_pct": 9.002193747938538,
+          "median_year_pct": 10.305635920183832,
+          "month_end_drawdown_pct": -38.53232295082905,
+          "comparisons": {
+            "US_market": {
+              "years": 26,
+              "better": 11,
+              "same": 0,
+              "worse": 15,
+              "mean_gap_pp": -0.970001476390911,
+              "median_gap_pp": -3.115630537509839
+            },
+            "SPY": {
+              "years": 26,
+              "better": 11,
+              "same": 0,
+              "worse": 15,
+              "mean_gap_pp": -0.5802366040739662,
+              "median_gap_pp": -2.6447131287259285
+            },
+            "QQQ": {
+              "years": 26,
+              "better": 10,
+              "same": 0,
+              "worse": 16,
+              "mean_gap_pp": -3.4635486346198094,
+              "median_gap_pp": -5.957327039057125
+            }
+          },
+          "years_ahead_of_both": 8
+        },
+        "low_variance": {
+          "ending_balance": 101268.05443310169,
+          "cagr_pct": 9.313051507868565,
+          "average_year_pct": 10.001656123017186,
+          "median_year_pct": 10.685347538669742,
+          "month_end_drawdown_pct": -34.415632090486525,
+          "comparisons": {
+            "US_market": {
+              "years": 26,
+              "better": 12,
+              "same": 0,
+              "worse": 14,
+              "mean_gap_pp": 0.029460898687738643,
+              "median_gap_pp": -0.5220348353483728
+            },
+            "SPY": {
+              "years": 26,
+              "better": 13,
+              "same": 0,
+              "worse": 13,
+              "mean_gap_pp": 0.41922577100468317,
+              "median_gap_pp": -0.051462158011439385
+            },
+            "QQQ": {
+              "years": 26,
+              "better": 10,
+              "same": 0,
+              "worse": 16,
+              "mean_gap_pp": -2.464086259541161,
+              "median_gap_pp": -7.496102606886435
+            }
+          },
+          "years_ahead_of_both": 10
+        },
+        "low_accruals": {
+          "ending_balance": 100279.76294402932,
+          "cagr_pct": 9.271826836914787,
+          "average_year_pct": 11.904611962027396,
+          "median_year_pct": 12.240780996115785,
+          "month_end_drawdown_pct": -57.087750286115636,
+          "comparisons": {
+            "US_market": {
+              "years": 26,
+              "better": 15,
+              "same": 0,
+              "worse": 11,
+              "mean_gap_pp": 1.932416737697948,
+              "median_gap_pp": 1.5435028293553033
+            },
+            "SPY": {
+              "years": 26,
+              "better": 16,
+              "same": 0,
+              "worse": 10,
+              "mean_gap_pp": 2.3221816100148924,
+              "median_gap_pp": 2.7673855846668927
+            },
+            "QQQ": {
+              "years": 26,
+              "better": 16,
+              "same": 0,
+              "worse": 10,
+              "mean_gap_pp": -0.5611304205309499,
+              "median_gap_pp": 2.338697383660626
+            }
+          },
+          "years_ahead_of_both": 11
+        },
+        "net_repurchasers": {
+          "ending_balance": 116781.5229648154,
+          "cagr_pct": 9.913959074655532,
+          "average_year_pct": 11.178086414400509,
+          "median_year_pct": 13.942817034026078,
+          "month_end_drawdown_pct": -48.325954139321524,
+          "comparisons": {
+            "US_market": {
+              "years": 26,
+              "better": 15,
+              "same": 0,
+              "worse": 11,
+              "mean_gap_pp": 1.2058911900710607,
+              "median_gap_pp": 0.38962992048179323
+            },
+            "SPY": {
+              "years": 26,
+              "better": 14,
+              "same": 0,
+              "worse": 12,
+              "mean_gap_pp": 1.595656062388005,
+              "median_gap_pp": 0.6120904745599676
+            },
+            "QQQ": {
+              "years": 26,
+              "better": 10,
+              "same": 0,
+              "worse": 16,
+              "mean_gap_pp": -1.2876559681578383,
+              "median_gap_pp": -2.2161907626349286
+            }
+          },
+          "years_ahead_of_both": 9
+        },
+        "long_reversal": {
+          "ending_balance": 77517.95947133652,
+          "cagr_pct": 8.19514717486991,
+          "average_year_pct": 11.682949765236748,
+          "median_year_pct": 10.577558277496479,
+          "month_end_drawdown_pct": -56.98488949128973,
+          "comparisons": {
+            "US_market": {
+              "years": 26,
+              "better": 13,
+              "same": 0,
+              "worse": 13,
+              "mean_gap_pp": 1.7107545409073013,
+              "median_gap_pp": 0.12964867308568606
+            },
+            "SPY": {
+              "years": 26,
+              "better": 14,
+              "same": 0,
+              "worse": 12,
+              "mean_gap_pp": 2.1005194132242457,
+              "median_gap_pp": 0.41289016703356385
+            },
+            "QQQ": {
+              "years": 26,
+              "better": 14,
+              "same": 0,
+              "worse": 12,
+              "mean_gap_pp": -0.7827926173215984,
+              "median_gap_pp": 3.1436361302304205
+            }
+          },
+          "years_ahead_of_both": 13
+        },
+        "US_market": {
+          "ending_balance": 79162.71844580774,
+          "cagr_pct": 8.28255344157851,
+          "average_year_pct": 9.972195224329447,
+          "median_year_pct": 14.48560983720263,
+          "month_end_drawdown_pct": -50.31170717166413
+        },
+        "SPY": {
+          "ending_balance": 73703.10467850002,
+          "cagr_pct": 7.985349388425411,
+          "average_year_pct": 9.582430352012503,
+          "median_year_pct": 14.25994345715873,
+          "month_end_drawdown_pct": -50.7848364217373
+        },
+        "QQQ": {
+          "ending_balance": 79596.9087902681,
+          "cagr_pct": 8.30533597380738,
+          "average_year_pct": 12.465742382558346,
+          "median_year_pct": 18.57029114470511,
+          "month_end_drawdown_pct": -81.07761535227661
+        }
+      }
+    },
+    {
+      "id": "early",
+      "start": "2000-01",
+      "end": "2012-12",
+      "results": {
+        "low_beta": {
+          "ending_balance": 20632.073486292276,
+          "cagr_pct": 5.729360607965361,
+          "average_year_pct": 6.549381009967409,
+          "median_year_pct": 10.537775244666104,
+          "month_end_drawdown_pct": -38.53232295082905,
+          "comparisons": {
+            "US_market": {
+              "years": 13,
+              "better": 7,
+              "same": 0,
+              "worse": 6,
+              "mean_gap_pp": 2.46003622249488,
+              "median_gap_pp": 0.27715782011574763
+            },
+            "SPY": {
+              "years": 13,
+              "better": 7,
+              "same": 0,
+              "worse": 6,
+              "mean_gap_pp": 3.1560898153486385,
+              "median_gap_pp": 0.8687831066968243
+            },
+            "QQQ": {
+              "years": 13,
+              "better": 7,
+              "same": 0,
+              "worse": 6,
+              "mean_gap_pp": 3.7950902971034064,
+              "median_gap_pp": 3.153279359946737
+            }
+          },
+          "years_ahead_of_both": 6
+        },
+        "low_variance": {
+          "ending_balance": 21501.182861849946,
+          "cagr_pct": 6.065471556945545,
+          "average_year_pct": 6.878473498721818,
+          "median_year_pct": 9.038826358050777,
+          "month_end_drawdown_pct": -34.415632090486525,
+          "comparisons": {
+            "US_market": {
+              "years": 13,
+              "better": 7,
+              "same": 0,
+              "worse": 6,
+              "mean_gap_pp": 2.7891287112492895,
+              "median_gap_pp": 1.9373269711635555
+            },
+            "SPY": {
+              "years": 13,
+              "better": 8,
+              "same": 0,
+              "worse": 5,
+              "mean_gap_pp": 3.485182304103049,
+              "median_gap_pp": 2.528952257744632
+            },
+            "QQQ": {
+              "years": 13,
+              "better": 7,
+              "same": 0,
+              "worse": 6,
+              "mean_gap_pp": 4.124182785857817,
+              "median_gap_pp": 0.6906950937965783
+            }
+          },
+          "years_ahead_of_both": 7
+        },
+        "low_accruals": {
+          "ending_balance": 13873.592705681507,
+          "cagr_pct": 2.5504595353339488,
+          "average_year_pct": 6.144756694343083,
+          "median_year_pct": 10.226335434312151,
+          "month_end_drawdown_pct": -57.087750286115636,
+          "comparisons": {
+            "US_market": {
+              "years": 13,
+              "better": 9,
+              "same": 0,
+              "worse": 4,
+              "mean_gap_pp": 2.055411906870553,
+              "median_gap_pp": 2.9245705245027454
+            },
+            "SPY": {
+              "years": 13,
+              "better": 9,
+              "same": 0,
+              "worse": 4,
+              "mean_gap_pp": 2.7514654997243135,
+              "median_gap_pp": 3.4817157241002317
+            },
+            "QQQ": {
+              "years": 13,
+              "better": 9,
+              "same": 0,
+              "worse": 4,
+              "mean_gap_pp": 3.3904659814790823,
+              "median_gap_pp": 4.828213011627724
+            }
+          },
+          "years_ahead_of_both": 6
+        },
+        "net_repurchasers": {
+          "ending_balance": 18300.253489758168,
+          "cagr_pct": 4.758436518535247,
+          "average_year_pct": 6.0264662305753385,
+          "median_year_pct": 8.206969920479601,
+          "month_end_drawdown_pct": -48.325954139321524,
+          "comparisons": {
+            "US_market": {
+              "years": 13,
+              "better": 6,
+              "same": 0,
+              "worse": 7,
+              "mean_gap_pp": 1.9371214431028088,
+              "median_gap_pp": -0.8641233507054258
+            },
+            "SPY": {
+              "years": 13,
+              "better": 6,
+              "same": 0,
+              "worse": 7,
+              "mean_gap_pp": 2.633175035956569,
+              "median_gap_pp": -0.3378429314588871
+            },
+            "QQQ": {
+              "years": 13,
+              "better": 7,
+              "same": 0,
+              "worse": 6,
+              "mean_gap_pp": 3.2721755177113367,
+              "median_gap_pp": 1.8114280967135077
+            }
+          },
+          "years_ahead_of_both": 6
+        },
+        "long_reversal": {
+          "ending_balance": 28457.8941813048,
+          "cagr_pct": 8.377386495813344,
+          "average_year_pct": 13.49256587117231,
+          "median_year_pct": 9.818893860873645,
+          "month_end_drawdown_pct": -55.39207532606467,
+          "comparisons": {
+            "US_market": {
+              "years": 13,
+              "better": 8,
+              "same": 0,
+              "worse": 5,
+              "mean_gap_pp": 9.40322108369978,
+              "median_gap_pp": 4.336080772108241
+            },
+            "SPY": {
+              "years": 13,
+              "better": 9,
+              "same": 0,
+              "worse": 4,
+              "mean_gap_pp": 10.099274676553538,
+              "median_gap_pp": 4.781926336875042
+            },
+            "QQQ": {
+              "years": 13,
+              "better": 10,
+              "same": 0,
+              "worse": 3,
+              "mean_gap_pp": 10.73827515830831,
+              "median_gap_pp": 9.817808147044982
+            }
+          },
+          "years_ahead_of_both": 9
+        },
+        "US_market": {
+          "ending_balance": 13216.130842997207,
+          "cagr_pct": 2.168194264047618,
+          "average_year_pct": 4.0893447874725295,
+          "median_year_pct": 6.10078353075616,
+          "month_end_drawdown_pct": -50.31170717166413
+        },
+        "SPY": {
+          "ending_balance": 12288.380496180107,
+          "cagr_pct": 1.5977766158562945,
+          "average_year_pct": 3.39329119461877,
+          "median_year_pct": 5.146265033073916,
+          "month_end_drawdown_pct": -50.7848364217373
+        },
+        "QQQ": {
+          "ending_balance": 7564.560893280653,
+          "cagr_pct": -2.124121983121896,
+          "average_year_pct": 2.7542907128640013,
+          "median_year_pct": 7.1440634373682865,
+          "month_end_drawdown_pct": -81.07761535227661
+        }
+      }
+    },
+    {
+      "id": "later",
+      "start": "2013-01",
+      "end": "2025-12",
+      "results": {
+        "low_beta": {
+          "ending_balance": 39389.03726879275,
+          "cagr_pct": 11.121502529757121,
+          "average_year_pct": 11.455006485909664,
+          "median_year_pct": 10.07349659570156,
+          "month_end_drawdown_pct": -16.017946000000006,
+          "comparisons": {
+            "US_market": {
+              "years": 13,
+              "better": 4,
+              "same": 0,
+              "worse": 9,
+              "mean_gap_pp": -4.400039175276701,
+              "median_gap_pp": -6.185449885789174
+            },
+            "SPY": {
+              "years": 13,
+              "better": 4,
+              "same": 0,
+              "worse": 9,
+              "mean_gap_pp": -4.316563023496572,
+              "median_gap_pp": -4.8976731904078585
+            },
+            "QQQ": {
+              "years": 13,
+              "better": 3,
+              "same": 0,
+              "worse": 10,
+              "mean_gap_pp": -10.722187566343026,
+              "median_gap_pp": -9.36946357282682
+            }
+          },
+          "years_ahead_of_both": 2
+        },
+        "low_variance": {
+          "ending_balance": 47098.82943825572,
+          "cagr_pct": 12.660067923673335,
+          "average_year_pct": 13.124838747312554,
+          "median_year_pct": 13.090157047458462,
+          "month_end_drawdown_pct": -15.416487,
+          "comparisons": {
+            "US_market": {
+              "years": 13,
+              "better": 5,
+              "same": 0,
+              "worse": 8,
+              "mean_gap_pp": -2.7302069138738125,
+              "median_gap_pp": -0.9190558140641958
+            },
+            "SPY": {
+              "years": 13,
+              "better": 5,
+              "same": 0,
+              "worse": 8,
+              "mean_gap_pp": -2.646730762093684,
+              "median_gap_pp": -0.6993413127424963
+            },
+            "QQQ": {
+              "years": 13,
+              "better": 3,
+              "same": 0,
+              "worse": 10,
+              "mean_gap_pp": -9.052355304940138,
+              "median_gap_pp": -9.205533492250995
+            }
+          },
+          "years_ahead_of_both": 3
+        },
+        "low_accruals": {
+          "ending_balance": 72281.03424354008,
+          "cagr_pct": 16.43372632730746,
+          "average_year_pct": 17.664467229711708,
+          "median_year_pct": 18.229908685953113,
+          "month_end_drawdown_pct": -31.511376666554547,
+          "comparisons": {
+            "US_market": {
+              "years": 13,
+              "better": 6,
+              "same": 0,
+              "worse": 7,
+              "mean_gap_pp": 1.8094215685253432,
+              "median_gap_pp": -1.6837973503611714
+            },
+            "SPY": {
+              "years": 13,
+              "better": 7,
+              "same": 0,
+              "worse": 6,
+              "mean_gap_pp": 1.8928977203054722,
+              "median_gap_pp": 1.3775638347116592
+            },
+            "QQQ": {
+              "years": 13,
+              "better": 7,
+              "same": 0,
+              "worse": 6,
+              "mean_gap_pp": -4.512726822540982,
+              "median_gap_pp": 0.458287868092655
+            }
+          },
+          "years_ahead_of_both": 5
+        },
+        "net_repurchasers": {
+          "ending_balance": 63814.155924218576,
+          "cagr_pct": 15.323202607433961,
+          "average_year_pct": 16.329706598225673,
+          "median_year_pct": 20.198828435215653,
+          "month_end_drawdown_pct": -23.110052668879867,
+          "comparisons": {
+            "US_market": {
+              "years": 13,
+              "better": 9,
+              "same": 0,
+              "worse": 4,
+              "mean_gap_pp": 0.4746609370393121,
+              "median_gap_pp": 0.6641033016848708
+            },
+            "SPY": {
+              "years": 13,
+              "better": 8,
+              "same": 0,
+              "worse": 5,
+              "mean_gap_pp": 0.558137088819441,
+              "median_gap_pp": 0.6336529322166884
+            },
+            "QQQ": {
+              "years": 13,
+              "better": 3,
+              "same": 0,
+              "worse": 10,
+              "mean_gap_pp": -5.847487454027013,
+              "median_gap_pp": -5.37943021729772
+            }
+          },
+          "years_ahead_of_both": 3
+        },
+        "long_reversal": {
+          "ending_balance": 27239.527625435236,
+          "cagr_pct": 8.013214293961358,
+          "average_year_pct": 9.873333659301187,
+          "median_year_pct": 11.336222694119314,
+          "month_end_drawdown_pct": -56.98488949128973,
+          "comparisons": {
+            "US_market": {
+              "years": 13,
+              "better": 5,
+              "same": 0,
+              "worse": 8,
+              "mean_gap_pp": -5.98171200188518,
+              "median_gap_pp": -14.238211593276183
+            },
+            "SPY": {
+              "years": 13,
+              "better": 5,
+              "same": 0,
+              "worse": 8,
+              "mean_gap_pp": -5.898235850105049,
+              "median_gap_pp": -13.68413170906637
+            },
+            "QQQ": {
+              "years": 13,
+              "better": 4,
+              "same": 0,
+              "worse": 9,
+              "mean_gap_pp": -12.303860392951504,
+              "median_gap_pp": -21.662023123910025
+            }
+          },
+          "years_ahead_of_both": 4
+        },
+        "US_market": {
+          "ending_balance": 59898.5583498164,
+          "cagr_pct": 14.762832643644973,
+          "average_year_pct": 15.855045661186365,
+          "median_year_pct": 22.31796248557638,
+          "month_end_drawdown_pct": -24.829210243126
+        },
+        "SPY": {
+          "ending_balance": 59977.882928845596,
+          "cagr_pct": 14.774516440750629,
+          "average_year_pct": 15.771569509406236,
+          "median_year_pct": 18.331604571855454,
+          "month_end_drawdown_pct": -23.92718475878941
+        },
+        "QQQ": {
+          "ending_balance": 105223.43585200225,
+          "cagr_pct": 19.846136127397184,
+          "average_year_pct": 22.17719405225269,
+          "median_year_pct": 25.578258652513377,
+          "month_end_drawdown_pct": -32.57702187325927
+        }
+      }
+    },
+    {
+      "id": "recent",
+      "start": "2019-01",
+      "end": "2025-12",
+      "results": {
+        "low_beta": {
+          "ending_balance": 20535.371748526006,
+          "cagr_pct": 10.826399489774662,
+          "average_year_pct": 11.203993519950004,
+          "median_year_pct": 11.403080547795819,
+          "month_end_drawdown_pct": -16.017945999999984,
+          "comparisons": {
+            "US_market": {
+              "years": 7,
+              "better": 1,
+              "same": 0,
+              "worse": 6,
+              "mean_gap_pp": -7.099115770703533,
+              "median_gap_pp": -6.219251346016996
+            },
+            "SPY": {
+              "years": 7,
+              "better": 1,
+              "same": 0,
+              "worse": 6,
+              "mean_gap_pp": -7.208891843362785,
+              "median_gap_pp": -10.062526205131217
+            },
+            "QQQ": {
+              "years": 7,
+              "better": 1,
+              "same": 0,
+              "worse": 6,
+              "mean_gap_pp": -14.998410869940127,
+              "median_gap_pp": -10.75429538914625
+            }
+          },
+          "years_ahead_of_both": 1
+        },
+        "low_variance": {
+          "ending_balance": 22322.819770467035,
+          "cagr_pct": 12.155685275850846,
+          "average_year_pct": 12.708199977680131,
+          "median_year_pct": 15.75802898429355,
+          "month_end_drawdown_pct": -15.416487000000012,
+          "comparisons": {
+            "US_market": {
+              "years": 7,
+              "better": 2,
+              "same": 0,
+              "worse": 5,
+              "mean_gap_pp": -5.594909312973404,
+              "median_gap_pp": -7.394458753173083
+            },
+            "SPY": {
+              "years": 7,
+              "better": 2,
+              "same": 0,
+              "worse": 5,
+              "mean_gap_pp": -5.704685385632656,
+              "median_gap_pp": -8.027514279984537
+            },
+            "QQQ": {
+              "years": 7,
+              "better": 1,
+              "same": 0,
+              "worse": 6,
+              "mean_gap_pp": -13.494204412209996,
+              "median_gap_pp": -15.765222657989298
+            }
+          },
+          "years_ahead_of_both": 1
+        },
+        "low_accruals": {
+          "ending_balance": 27129.376504611806,
+          "cagr_pct": 15.324073243017455,
+          "average_year_pct": 16.8876493706557,
+          "median_year_pct": 20.90519067656644,
+          "month_end_drawdown_pct": -31.511376666554558,
+          "comparisons": {
+            "US_market": {
+              "years": 7,
+              "better": 2,
+              "same": 0,
+              "worse": 5,
+              "mean_gap_pp": -1.4154599199978328,
+              "median_gap_pp": -2.340441074796007
+            },
+            "SPY": {
+              "years": 7,
+              "better": 3,
+              "same": 0,
+              "worse": 4,
+              "mean_gap_pp": -1.5252359926570855,
+              "median_gap_pp": -3.378139392532853
+            },
+            "QQQ": {
+              "years": 7,
+              "better": 2,
+              "same": 0,
+              "worse": 5,
+              "mean_gap_pp": -9.314755019234429,
+              "median_gap_pp": -7.348349966560264
+            }
+          },
+          "years_ahead_of_both": 1
+        },
+        "net_repurchasers": {
+          "ending_balance": 31250.13433250334,
+          "cagr_pct": 17.67741694703,
+          "average_year_pct": 18.837157091038055,
+          "median_year_pct": 20.375746922423698,
+          "month_end_drawdown_pct": -23.110052668879867,
+          "comparisons": {
+            "US_market": {
+              "years": 7,
+              "better": 4,
+              "same": 0,
+              "worse": 3,
+              "mean_gap_pp": 0.5340478003845185,
+              "median_gap_pp": 2.4432170989299173
+            },
+            "SPY": {
+              "years": 7,
+              "better": 4,
+              "same": 0,
+              "worse": 3,
+              "mean_gap_pp": 0.4242717277252656,
+              "median_gap_pp": 1.8101615721184627
+            },
+            "QQQ": {
+              "years": 7,
+              "better": 2,
+              "same": 0,
+              "worse": 5,
+              "mean_gap_pp": -7.3652472988520765,
+              "median_gap_pp": -5.37943021729772
+            }
+          },
+          "years_ahead_of_both": 2
+        },
+        "long_reversal": {
+          "ending_balance": 21469.99757675879,
+          "cagr_pct": 11.533304792826925,
+          "average_year_pct": 12.483667508634094,
+          "median_year_pct": 12.49167973709775,
+          "month_end_drawdown_pct": -44.76804172574912,
+          "comparisons": {
+            "US_market": {
+              "years": 7,
+              "better": 3,
+              "same": 0,
+              "worse": 4,
+              "mean_gap_pp": -5.819441782019443,
+              "median_gap_pp": -14.238211593276183
+            },
+            "SPY": {
+              "years": 7,
+              "better": 3,
+              "same": 0,
+              "worse": 4,
+              "mean_gap_pp": -5.929217854678695,
+              "median_gap_pp": -13.68413170906637
+            },
+            "QQQ": {
+              "years": 7,
+              "better": 2,
+              "same": 0,
+              "worse": 5,
+              "mean_gap_pp": -13.718736881256039,
+              "median_gap_pp": -21.662023123910025
+            }
+          },
+          "years_ahead_of_both": 2
+        },
+        "US_market": {
+          "ending_balance": 29991.06809554014,
+          "cagr_pct": 16.988104588316876,
+          "average_year_pct": 18.303109290653534,
+          "median_year_pct": 24.055160923791252,
+          "month_end_drawdown_pct": -24.829210243125978
+        },
+        "SPY": {
+          "ending_balance": 30339.71153980362,
+          "cagr_pct": 17.181425861511546,
+          "average_year_pct": 18.41288536331279,
+          "median_year_pct": 24.88648946849834,
+          "month_end_drawdown_pct": -23.927184758789387
+        },
+        "QQQ": {
+          "ending_balance": 41610.2985633409,
+          "cagr_pct": 22.590625708346245,
+          "average_year_pct": 26.202404389890134,
+          "median_year_pct": 27.419775472603103,
+          "month_end_drawdown_pct": -32.57702187325929
+        }
+      }
+    }
+  ],
+  "audit": {
+    "complete_months": true,
+    "scalar_and_annual_compounding": true,
+    "counts_reconcile": true,
+    "raw_source_redistributed": false,
+    "independent_review": "pending"
+  }
+}
