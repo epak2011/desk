@@ -61,5 +61,30 @@
     "stale_reasons": [],
     "source": "claude"
   },
-  "executable": true
+  "executable": true,
+  "analyze_contract": {
+    "version": "analyze-positional-rs-v1",
+    "recorded_version": null,
+    "relative_strength": null,
+    "clock": null,
+    "evidence": "legacy",
+    "trust": {
+      "status": "trusted",
+      "verified_executable": true,
+      "presentation": "verified",
+      "original_action": "watch",
+      "reasons": [],
+      "message": "Data trust: trusted. Saved recommendation: Watch."
+    },
+    "advisory_size": {
+      "status": "specified",
+      "value": "0% until trigger",
+      "label": "0% until trigger"
+    },
+    "provenance": null,
+    "notices": [
+      "Data trust: trusted. Saved recommendation: Watch.",
+      "Source bar completion was not recorded for this saved decision."
+    ]
+  }
 }

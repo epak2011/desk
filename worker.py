@@ -14,6 +14,7 @@ Supabase and writes durable results back to tables the UI can read quickly.
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import json
 import os
@@ -36,6 +37,7 @@ import certifi
 import backend_layer as backend
 import attention_engine
 import decision_contract
+import analyze_decision_adapter
 import engine_candidates
 import data_trust
 import engine_evaluation
@@ -752,10 +754,15 @@ def repair_missing_data(payload: dict | None = None) -> dict:
             if price is None or not rule.get("action"):
                 tickers.append(ticker)
     repaired, errors = [], {}
+    benchmark_started = datetime.now(timezone.utc)
     bench = _flatten_yfinance(_download_benchmark(), "SPY") if tickers else None
+    benchmark_downloaded = datetime.now(timezone.utc)
     for ticker in tickers:
         try:
-            repaired.append(refresh_market_snapshot(ticker, bench=bench))
+            repaired.append(refresh_market_snapshot(
+                ticker, bench=bench, benchmark_downloaded_at=benchmark_downloaded,
+                benchmark_download_started_at=benchmark_started,
+            ))
         except Exception as exc:
             errors[ticker] = str(exc)[:180]
     regime = None
@@ -1023,18 +1030,7 @@ def _rule_log_level_snapshot(t_state: dict) -> dict:
 
 
 def _trigger_summary(t_state: dict) -> str:
-    trigger = t_state.get("trigger") if isinstance(t_state.get("trigger"), dict) else {}
-    summary = trigger.get("detail") or trigger.get("summary") or t_state.get("trigger_summary")
-    if summary:
-        return str(summary)
-    action = _normalize_action_key(t_state.get("action"))
-    price = _num_or_none(t_state.get("price") or t_state.get("last"))
-    entry = _num_or_none(t_state.get("entry"))
-    if action == "enter_now" and price is not None:
-        return f"Enter long at market — ${price:,.2f}."
-    if entry is not None:
-        return f"Watch trigger near ${entry:,.2f}."
-    return "Rules action recorded from scheduled market scan."
+    return analyze_decision_adapter.trigger_summary(t_state)
 
 
 def _shadow_evaluations(t_state: dict) -> list[dict]:
@@ -1077,6 +1073,10 @@ def auto_log_rule_decision(ticker: str, t_state: dict, *, source: str = "worker"
         },
         engine_version=RULE_ENGINE_VERSION,
     )
+    saved_receipt = t_state.get("decision_receipt")
+    if isinstance(saved_receipt, dict) and isinstance(saved_receipt.get("analyze_contract"), dict):
+        receipt["analyze_contract"] = copy.deepcopy(saved_receipt["analyze_contract"])
+        analyze_decision_adapter.seal(receipt)
     entry = {
         "id": f"rules-auto-{tkr}-{today_key}-{action}-{signature_hash}",
         "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -1262,18 +1262,32 @@ def _capture_entry_event(ticker, hist, bench):
             "reason": journal.get("reason", "No observed crossing yet.")}), status
 
 
-def refresh_market_snapshot(ticker: str, bench=None) -> dict:
+def refresh_market_snapshot(ticker: str, bench=None, *, benchmark_downloaded_at=None,
+                            benchmark_download_started_at=None) -> dict:
     ticker = str(ticker or "").upper().strip()
     if not ticker:
         raise ValueError("ticker is required")
+    history_started = datetime.now(timezone.utc)
     hist = _flatten_yfinance(_download_history(ticker), ticker)
-    bench = _flatten_yfinance(bench if bench is not None else _download_benchmark(), "SPY")
+    history_downloaded = datetime.now(timezone.utc)
+    if bench is None:
+        benchmark_started = datetime.now(timezone.utc)
+        bench = _flatten_yfinance(_download_benchmark(), "SPY")
+        benchmark_download = {
+            "download_started_at": benchmark_started,
+            "downloaded_at": datetime.now(timezone.utc),
+        }
+    else:
+        bench = _flatten_yfinance(bench, "SPY")
+        benchmark_download = {
+            "download_started_at": benchmark_download_started_at,
+            "downloaded_at": benchmark_downloaded_at,
+        }
     if hist is None or hist.empty or bench is None or bench.empty:
         raise RuntimeError(f"No market history returned for {ticker}")
-    t_state = tactical.compute(hist, bench)
+    t_state = analyze_decision_adapter.compute_state(hist, bench)
     if not t_state:
         raise RuntimeError(f"Rule engine could not compute {ticker}")
-    t_state = tactical.apply_extension_execution_overlay(t_state) or t_state
     market_payload = _market_payload(ticker, hist, t_state)
     market_payload, _ = _enrich_market_identity(ticker, market_payload)
     t_state["price"] = market_payload.get("price", t_state.get("price"))
@@ -1282,10 +1296,17 @@ def refresh_market_snapshot(ticker: str, bench=None) -> dict:
     trigger = rule_payload.get("trigger") or {}
     if isinstance(trigger, dict):
         rule_payload["trigger_summary"] = trigger.get("summary")
-    receipt = decision_contract.build_decision_receipt(
+    receipt = analyze_decision_adapter.build_receipt(
         ticker,
-        {**rule_payload, "trigger_summary": _trigger_summary(rule_payload)},
+        rule_payload,
+        hist,
+        bench,
         engine_version=RULE_ENGINE_VERSION,
+        ticker_download={
+            "download_started_at": history_started,
+            "downloaded_at": history_downloaded,
+        },
+        benchmark_download=benchmark_download,
     )
     consistency = decision_contract.receipt_consistency(ticker, {
         "receipt": receipt,
@@ -1310,14 +1331,20 @@ def refresh_market_snapshot(ticker: str, bench=None) -> dict:
 def _fresh_tactical_state(ticker: str) -> tuple[dict, dict]:
     """Recompute the rule state so PM work is tied to current market data."""
     ticker = str(ticker or "").upper().strip()
+    history_started = datetime.now(timezone.utc)
     hist = _flatten_yfinance(_download_history(ticker), ticker)
+    history_downloaded = datetime.now(timezone.utc)
+    benchmark_started = datetime.now(timezone.utc)
     bench = _flatten_yfinance(_download_benchmark(), "SPY")
+    benchmark_download = {
+        "download_started_at": benchmark_started,
+        "downloaded_at": datetime.now(timezone.utc),
+    }
     if hist is None or hist.empty or bench is None or bench.empty:
         raise RuntimeError(f"No market history returned for {ticker}")
-    t_state = tactical.compute(hist, bench) or {}
+    t_state = analyze_decision_adapter.compute_state(hist, bench) or {}
     if not t_state:
         raise RuntimeError(f"Rule engine could not compute {ticker}")
-    t_state = tactical.apply_extension_execution_overlay(t_state) or t_state
     market_payload = _market_payload(ticker, hist, t_state)
     market_payload, meta = _enrich_market_identity(ticker, market_payload)
     t_state["price"] = market_payload.get("price", t_state.get("price"))
@@ -1326,10 +1353,17 @@ def _fresh_tactical_state(ticker: str) -> tuple[dict, dict]:
     trigger = rule_payload.get("trigger") or {}
     if isinstance(trigger, dict):
         rule_payload["trigger_summary"] = trigger.get("summary")
-    receipt = decision_contract.build_decision_receipt(
+    receipt = analyze_decision_adapter.build_receipt(
         ticker,
-        {**rule_payload, "trigger_summary": _trigger_summary(rule_payload)},
+        rule_payload,
+        hist,
+        bench,
         engine_version=RULE_ENGINE_VERSION,
+        ticker_download={
+            "download_started_at": history_started,
+            "downloaded_at": history_downloaded,
+        },
+        benchmark_download=benchmark_download,
     )
     consistency = decision_contract.receipt_consistency(ticker, {
         "receipt": receipt,
@@ -1408,12 +1442,18 @@ def refresh_watchlist_market_scan(payload: dict | None = None) -> dict:
     backend.sync_watchlist_assets(clean)
     updated = []
     errors = {}
+    benchmark_started = datetime.now(timezone.utc)
     bench = _flatten_yfinance(_download_benchmark(), "SPY")
+    benchmark_downloaded = datetime.now(timezone.utc)
     if bench is None or bench.empty:
         raise RuntimeError("No benchmark history returned for SPY")
     max_workers = min(8, max(1, len(clean)))
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
-        futures = {executor.submit(refresh_market_snapshot, ticker, bench): ticker for ticker in clean}
+        futures = {executor.submit(
+            refresh_market_snapshot, ticker, bench,
+            benchmark_downloaded_at=benchmark_downloaded,
+            benchmark_download_started_at=benchmark_started,
+        ): ticker for ticker in clean}
         for future in as_completed(futures):
             ticker = futures[future]
             try:
@@ -1909,14 +1949,20 @@ def _enrich_idea_candidates(candidates: list[dict], *, refresh: bool = False) ->
     tickers = list(dict.fromkeys(ticker for ticker, _ in clean))
     refresh_errors: dict[str, str] = {}
     if refresh and tickers:
+        benchmark_started = datetime.now(timezone.utc)
         bench = _flatten_yfinance(_download_benchmark(), "SPY")
+        benchmark_downloaded = datetime.now(timezone.utc)
         if bench is None or bench.empty:
             refresh_errors = {ticker: "Benchmark data was unavailable." for ticker in tickers}
         else:
             max_workers = min(6, len(tickers))
             with ThreadPoolExecutor(max_workers=max_workers) as executor:
                 futures = {
-                    executor.submit(refresh_market_snapshot, ticker, bench): ticker
+                    executor.submit(
+                        refresh_market_snapshot, ticker, bench,
+                        benchmark_downloaded_at=benchmark_downloaded,
+                        benchmark_download_started_at=benchmark_started,
+                    ): ticker
                     for ticker in tickers
                 }
                 for future in as_completed(futures):

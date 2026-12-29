@@ -62,6 +62,16 @@ The future service layer should be thin: load canonical engine state, call these
 serializers, apply authentication/rate limits, and return JSON. Private holdings,
 notes, chats, database details, and manual levels must never enter public payloads.
 
+## Versioned Analyze trust and provenance
+
+Decision responses include the additive `analyze_contract` object, version
+`analyze-positional-rs-v1`. Clients should use its `trust` status
+(`trusted`, `blocked`, or `unknown`) and `verified_executable` value.
+Unknown recommendations remain visible as informational. The existing
+top-level `executable` field is retained for compatibility and does not prove
+that missing legacy trust was verified. See
+`docs/analyze-contract-implementation.md`.
+
 ## Branch point
 
 The engine remains the source of truth on `main`; frontend work may evolve

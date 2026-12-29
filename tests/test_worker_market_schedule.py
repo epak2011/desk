@@ -347,7 +347,7 @@ class WorkerMarketScheduleTests(unittest.TestCase):
         self.assertTrue(any(call.args[0] == "market_regime_daily" for call in enqueue.call_args_list))
 
     @patch("worker.refresh_market_regime_daily", return_value={"day": "2026-09-04"})
-    @patch("worker.refresh_market_snapshot", side_effect=lambda ticker, bench=None: {"ticker": ticker})
+    @patch("worker.refresh_market_snapshot", side_effect=lambda ticker, bench=None, **download_times: {"ticker": ticker})
     @patch("worker._download_benchmark", return_value=pd.DataFrame({"Close": [1, 2]}))
     @patch("worker.backend.read_json_table_many", return_value={})
     @patch("worker.backend.enabled_watchlist_tickers", return_value=["NVDA", "AAPL"])
@@ -357,6 +357,11 @@ class WorkerMarketScheduleTests(unittest.TestCase):
         self.assertEqual(result["missing"], 2)
         self.assertEqual(result["repaired"], 2)
         self.assertTrue(result["regime_updated"])
+        for call in _refresh.call_args_list:
+            self.assertLessEqual(
+                call.kwargs["benchmark_download_started_at"],
+                call.kwargs["benchmark_downloaded_at"],
+            )
 
 
 if __name__ == "__main__":
