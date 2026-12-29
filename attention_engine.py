@@ -41,6 +41,23 @@ def _fired_sessions_ago(row):
     return int(match.group(1)) if match else None
 
 
+def price_data_usable(trust, *, market_fresh=True):
+    """Explicit trust failures veto price events, even when a caller says fresh.
+
+    Legacy callers without trust metadata retain their existing freshness gate.
+    Elapsed source-age evaluation remains the caller's responsibility.
+    """
+    trust = trust if isinstance(trust, dict) else {}
+    invalid = {"stale", "expired", "blocked", "unavailable"}
+    return (
+        market_fresh is not False
+        and trust.get("executable") is not False
+        and str(trust.get("status") or "").strip().lower() != "blocked"
+        and str(trust.get("freshness") or "").strip().lower() not in invalid
+        and str(trust.get("price_age_kind") or "").strip().lower() not in invalid
+    )
+
+
 def build_attention_events(rows, *, holdings=None, logic_alerts=None, contract_mismatches=None):
     """Return de-duplicated, prioritized events from canonical ticker rows."""
     holdings = {str(t).upper() for t in (holdings or [])}
@@ -74,7 +91,7 @@ def build_attention_events(rows, *, holdings=None, logic_alerts=None, contract_m
         invalidation = _number(row.get("invalidation_price"))
         receipt = row.get("receipt") if isinstance(row.get("receipt"), dict) else {}
         trust = receipt.get("data_trust") if isinstance(receipt.get("data_trust"), dict) else {}
-        if trust.get("status") == "blocked":
+        if str(trust.get("status") or "").strip().lower() == "blocked":
             events.append(_event(
                 "data_blocked", ticker, "critical", "Decision data is not executable",
                 " ".join(trust.get("blocked_reasons") or []) or "Refresh required market inputs.", action,
@@ -85,7 +102,7 @@ def build_attention_events(rows, *, holdings=None, logic_alerts=None, contract_m
             receipt_age_days is not None and receipt_age_days <= ACTION_CHANGE_MAX_AGE_DAYS
         ):
             events.append(_event("action_change", ticker, "high", "Action changed", changes, action))
-        market_fresh = row.get("market_fresh") is not False and trust.get("status") != "blocked" and trust.get("executable") is not False
+        market_fresh = price_data_usable(trust, market_fresh=row.get("market_fresh"))
         if market_fresh and invalidation is not None and price is not None and price <= invalidation:
             events.append(_event(
                 "invalidation",

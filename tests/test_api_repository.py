@@ -6,6 +6,21 @@ import api_repository
 
 
 class ApiRepositoryTests(unittest.TestCase):
+    def test_attention_rejects_expired_or_blocked_price_events(self):
+        for trust in [{"freshness": "expired"}, {"executable": False},
+                      {"status": "blocked"}, {"price_age_kind": "stale"}]:
+            with self.subTest(trust=trust):
+                rows = api_repository._attention_events(
+                    ["AAPL"], holdings={}, markets={"AAPL": {"price": 90}},
+                    rules={"AAPL": {"decision_receipt": {
+                        "action": "enter_now", "data_trust": trust,
+                        "invalidation": {"price": 95},
+                    }, "trigger_monitor": {"status": "now"}}},
+                )
+                self.assertFalse({r["kind"] for r in rows} & {
+                    "trigger_fired", "near_trigger", "invalidation",
+                })
+
     def test_decision_returns_only_saved_canonical_receipt(self):
         rows = {"DEMO": {"decision_receipt": {
             "receipt_id": "r1", "ticker": "DEMO", "engine_version": "v1",

@@ -491,9 +491,8 @@ def _attention_events(
             "price": market.get("price") or market.get("last") or receipt.get("price"),
             "invalidation_price": invalidation.get("price"),
             "receipt": receipt,
-            "market_fresh": (
-                str(trust.get("freshness") or "").lower() not in {"stale", "expired"}
-                and age_days is not None and 0 <= age_days <= 4
+            "market_fresh": attention_engine.price_data_usable(
+                trust, market_fresh=age_days is not None and 0 <= age_days <= 4,
             ),
             "trigger_status": monitor.get("status"),
             "trigger_detail": monitor.get("detail") or (receipt.get("trigger") or {}).get("text"),
