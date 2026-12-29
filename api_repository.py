@@ -711,7 +711,11 @@ def system_health(user_id: str) -> dict[str, Any]:
         "coverage": coverage,
         "issues": issues,
         "issue_count": len(issues),
-        "worker_jobs": {"counts": job_counts, "recent": jobs},
+        "worker_jobs": {"counts": job_counts, "recent": [
+            {**{key: job.get(key) for key in ("id", "job_type", "status", "created_at", "started_at", "completed_at", "updated_at")},
+             "ticker": job.get("ticker") if job.get("ticker") in tickers else None}
+            for job in jobs
+        ]},
         "prospective_trial": trial,
         "research_provider": retry_health,
         "checks": {"external_market_calls": False, "external_ai_calls": False},
