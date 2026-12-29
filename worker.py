@@ -51,6 +51,7 @@ import notification_engine
 import unsubscribe
 from pm_view import _messages_create, _dossier_contract_issues, get_decision_dossier, get_pm_view
 import tactical
+import date_aligned_rs
 import idea_discovery
 import user_state_store
 import research_event_store
@@ -70,7 +71,7 @@ SCHEDULED_SAFE_RUNTIME_SECONDS = 240
 LEGACY_IGNORED_JOB_TYPES = {"pm_memo"}
 OUTCOME_SCORE_VERSION = engine_evaluation.EVALUATION_VERSION
 OUTCOME_MIN_AGE_DAYS = 7
-RULE_ENGINE_VERSION = "rules-2026.08-d"
+RULE_ENGINE_VERSION = "rules-2026.12-a"
 CRYPTO_REGIME_MODEL_VERSION = "crypto-cycle-2026.09.08-a"
 MARKET_REGIME_SCHEMA_VERSION = 5
 
@@ -1286,7 +1287,7 @@ def refresh_market_snapshot(ticker: str, bench=None) -> dict:
     bench = _flatten_yfinance(bench if bench is not None else _download_benchmark(), "SPY")
     if hist is None or hist.empty or bench is None or bench.empty:
         raise RuntimeError(f"No market history returned for {ticker}")
-    t_state = tactical.compute(hist, bench)
+    t_state = date_aligned_rs.compute(hist, bench)
     if not t_state:
         raise RuntimeError(f"Rule engine could not compute {ticker}")
     t_state = tactical.apply_extension_execution_overlay(t_state) or t_state
@@ -1326,7 +1327,7 @@ def _fresh_tactical_state(ticker: str) -> tuple[dict, dict]:
     bench = _flatten_yfinance(_download_benchmark(), "SPY")
     if hist is None or hist.empty or bench is None or bench.empty:
         raise RuntimeError(f"No market history returned for {ticker}")
-    t_state = tactical.compute(hist, bench) or {}
+    t_state = date_aligned_rs.compute(hist, bench) or {}
     if not t_state:
         raise RuntimeError(f"Rule engine could not compute {ticker}")
     t_state = tactical.apply_extension_execution_overlay(t_state) or t_state

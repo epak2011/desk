@@ -1092,7 +1092,7 @@ def _generate_independent_assessment(client, ticker, state, meta):
         text = "\n".join(str(getattr(block, "text", "") or "") for block in message.content)
         parsed = _parse_json_response(text.strip())
         frozen = "".join(hashlib.sha256((Path(__file__).parent / name).read_bytes()).hexdigest()
-                         for name in ("tactical.py", "position_policy.py", "decision_contract.py", "engine_candidates.py", "worker.py", "app.py"))
+                         for name in ("tactical.py", "date_aligned_rs.py", "position_policy.py", "decision_contract.py", "engine_candidates.py", "worker.py", "app.py"))
         return claude_assessment.freeze(parsed, inputs,
             model=str(getattr(message, "model", "") or CLAUDE_MODEL),
             rule_action=state.get("action"), rule_fingerprint=hashlib.sha256(frozen.encode()).hexdigest())

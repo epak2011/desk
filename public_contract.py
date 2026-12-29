@@ -208,7 +208,7 @@ def methodology_payload() -> dict[str, Any]:
     """Canonical public explanation of the decision system and its limits."""
     return {
         "contract_version": PUBLIC_CONTRACT_VERSION,
-        "meta": response_meta(engine_version="rules-2026.08-d", freshness="live"),
+        "meta": response_meta(engine_version="rules-2026.12-a", freshness="live"),
         "title": "How Trading Desk works",
         "disclaimer": "Trading Desk is research and decision support for educational and informational purposes. It does not provide personalized investment advice, execute trades, or guarantee outcomes.",
         "actions": [
