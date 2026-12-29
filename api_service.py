@@ -24,6 +24,7 @@ import valuation_research
 import january_comparison
 import momentum_research
 import academic_stock_research
+import five_strategy_replication
 import published_strategy_research
 from api_auth import AuthenticationUnavailable, TokenVerificationError, VerifiedIdentity, verify_access_token
 from operator_access import owner_access_allowed
@@ -383,6 +384,12 @@ def academic_stock_study(request: Request):
         return academic_stock_research.snapshot()
     except strategy_research.ResearchUnavailable as exc:
         _http_error(request, 503, "research_unavailable", str(exc))
+
+
+@app.get("/v1/strategies/published-research/replication")
+def reviewed_five_strategy_replication(request: Request):
+    try:return five_strategy_replication.snapshot()
+    except strategy_research.ResearchUnavailable as exc:_http_error(request,503,"research_unavailable",str(exc))
 
 
 @app.get("/v1/strategies/published-research")

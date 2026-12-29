@@ -1,0 +1,106 @@
+{
+  "downloaded_at": "2026-12-28T23:15:17.366010+00:00",
+  "source": "Yahoo Finance via yfinance, auto_adjust=False",
+  "start": "1993-01-01",
+  "end_exclusive": "2026-01-01",
+  "yfinance_version": "1.9.0",
+  "files": {
+    "SPY": {
+      "sha256": "b019ca7f22fba8fada97e2ffa0cc1ac415b6c68ad32c6bfc0ca629b7dccb4aed",
+      "rows": 8288,
+      "start": "1993-01-29",
+      "end": "2025-12-31"
+    },
+    "QQQ": {
+      "sha256": "7982e3480604b5d7e5680234a4fae5bc973c8e3c771e2387ece26bd2462fe074",
+      "rows": 6746,
+      "start": "1999-03-10",
+      "end": "2025-12-31"
+    },
+    "EFA": {
+      "sha256": "e1a83184a25e9f9ef4dd3efcf5ca5d1658457e2884342bdc6e49144947904ba5",
+      "rows": 6123,
+      "start": "2001-08-27",
+      "end": "2025-12-31"
+    },
+    "IEF": {
+      "sha256": "71b06ff504bf187e6e720f3bccb6fe2d3a9234d84f021d2d96a93e2eb85769d7",
+      "rows": 5895,
+      "start": "2002-07-30",
+      "end": "2025-12-31"
+    },
+    "VNQ": {
+      "sha256": "72da72dbebcc48322f6f23493bcd01caf2ddbbfe4a07d29b8b0155c5e13cf00a",
+      "rows": 5349,
+      "start": "2004-09-29",
+      "end": "2025-12-31"
+    },
+    "DBC": {
+      "sha256": "a90cd9fdee5b18fc9a18c52a4687fa7fb64013b887ba431785d51f44c1cc9ec6",
+      "rows": 5008,
+      "start": "2006-02-06",
+      "end": "2025-12-31"
+    },
+    "AGG": {
+      "sha256": "280040b14e69f9ead5218e62ba975f5eb08dc8671508980a694132b981762701",
+      "rows": 5601,
+      "start": "2003-09-29",
+      "end": "2025-12-31"
+    },
+    "XLB": {
+      "sha256": "5b935d6f7b890a8b69b6184f30a9bacd4e9b334e425f88c2af7b1f9fc973ffde",
+      "rows": 6798,
+      "start": "1998-12-22",
+      "end": "2025-12-31"
+    },
+    "XLE": {
+      "sha256": "ffeca95ac0795c4425fe76c4ab542a9b0bbc7045c5d78079cc5b54453247b3b7",
+      "rows": 6798,
+      "start": "1998-12-22",
+      "end": "2025-12-31"
+    },
+    "XLF": {
+      "sha256": "3c336ac6cb1bf8ac9e06b57d713dfcea3a60b88009d202a94006bfdbc4cdcca5",
+      "rows": 6798,
+      "start": "1998-12-22",
+      "end": "2025-12-31"
+    },
+    "XLI": {
+      "sha256": "0632f57993f508579fdee272cf67466f658fc19b981c2cf579ce623ab7c54097",
+      "rows": 6798,
+      "start": "1998-12-22",
+      "end": "2025-12-31"
+    },
+    "XLK": {
+      "sha256": "1fbe78e75071482374a4a7e9cdc5d352a1582b2af841763b611e4f7071000312",
+      "rows": 6798,
+      "start": "1998-12-22",
+      "end": "2025-12-31"
+    },
+    "XLP": {
+      "sha256": "b4514b8a360699e72669661d540f97646584c318c4f36ec00c5468e382aa4073",
+      "rows": 6798,
+      "start": "1998-12-22",
+      "end": "2025-12-31"
+    },
+    "XLU": {
+      "sha256": "cf066c4af48b383a571dda9536721b39b26f18c9790007e9588249345e6ada82",
+      "rows": 6798,
+      "start": "1998-12-22",
+      "end": "2025-12-31"
+    },
+    "XLV": {
+      "sha256": "92a698aeee605039249cb5bba02b7efd95366b9b575e47109ad073dad9fdc3f2",
+      "rows": 6798,
+      "start": "1998-12-22",
+      "end": "2025-12-31"
+    },
+    "XLY": {
+      "sha256": "4e014c8590051cdfb209a65f1b318c2cbf094cf8d56ad0fcecd22ebe036687c4",
+      "rows": 6798,
+      "start": "1998-12-22",
+      "end": "2025-12-31"
+    }
+  },
+  "failed": {}
+}

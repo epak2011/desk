@@ -38,6 +38,8 @@ def detail(strategy,window):
  return copy.deepcopy({'study_id':d['study_id'],'artifact_sha256':d['artifact_sha256'],'strategy':strategy,'window':window,'result':r})
 def render(st):
  st.header('Published strategy research')
+ from five_strategy_replication import render as render_replication
+ render_replication(st)
  try:d=snapshot()
  except ResearchUnavailable as exc:st.error(str(exc));return
  names={s['id']:s['name'] for s in d['protocol']['strategies']};w=st.selectbox('Research period',['common','early','later'],format_func=lambda s:{'common':'2008–2025','early':'2008–2017','later':'2018–2025'}[s])
