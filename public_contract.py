@@ -810,7 +810,7 @@ def research_payload(
             stale_reasons.append("The earnings calendar changed after this research was generated.")
         fingerprint_values = {
             key: profile.get(key) for key in
-            ("forward_pe", "peg", "debt_to_equity", "earnings_growth", "revenue_growth", "market_cap")
+            ("debt_to_equity", "earnings_growth", "revenue_growth")
         }
         current_fingerprint = (
             hashlib.sha256(json.dumps(fingerprint_values, sort_keys=True, default=str).encode()).hexdigest()[:16]
