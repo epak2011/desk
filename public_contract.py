@@ -319,6 +319,9 @@ def _decision_freshness(captured_at: Any, stored: Any) -> str:
     stored = str(stored or "").lower()
     if stored in {"stale", "blocked", "expired"}:
         return stored
+    stamp = _parsed_utc(captured_at)
+    if stamp is not None and (stamp - datetime.now(timezone.utc)).total_seconds() > 300:
+        return "unknown"
     return _freshness(captured_at, max_age_days=1)["status"]
 
 

@@ -30,3 +30,7 @@ def test_regime_without_a_valid_timestamp_is_not_fresh():
         assert meta["freshness"] == "unknown"
     assert public_contract.regime_payload({"generated_at": _ago(hours=1), "freshness": "fresh"})["meta"]["freshness"] == "fresh"
     assert public_contract.regime_payload({"generated_at": None, "freshness": "blocked"})["meta"]["freshness"] == "blocked"
+
+
+def test_future_decision_capture_cannot_report_fresh():
+    assert _decision(_ago(hours=-2))["freshness"] == "unknown"
