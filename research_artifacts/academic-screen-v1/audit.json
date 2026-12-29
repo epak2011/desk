@@ -1,0 +1,33 @@
+{
+  "method": "Separate Python csv + math route; publisher annual value-weight table versus monthly pandas route. Source-definition review is separate. Annual rounding explains bounded terminal differences.",
+  "checks": [
+    {
+      "strategy": "low_beta",
+      "annual_table_windows_checked": 6,
+      "max_compounded_relative_rounding_gap": 0.000510033183941605
+    },
+    {
+      "strategy": "low_variance",
+      "annual_table_windows_checked": 6,
+      "max_compounded_relative_rounding_gap": 0.000681790860455278
+    },
+    {
+      "strategy": "low_accruals",
+      "annual_table_windows_checked": 6,
+      "max_compounded_relative_rounding_gap": 0.0007668716852395896
+    },
+    {
+      "strategy": "net_repurchasers",
+      "annual_table_windows_checked": 6,
+      "max_compounded_relative_rounding_gap": 0.000580482326778875
+    },
+    {
+      "strategy": "long_reversal",
+      "annual_table_windows_checked": 6,
+      "max_compounded_relative_rounding_gap": 0.0006075970577005263
+    }
+  ],
+  "summary_sha256": "e83780014a363c8d57063b35290c56f62c6703e4d38f7204f01c75fb24c1263f",
+  "grok_review": "requested; not yet received",
+  "raw_data_redistributed": false
+}
