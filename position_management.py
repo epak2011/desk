@@ -15,7 +15,7 @@ def position_management_read(entry, t):
             return None
 
     price = _num(t.get("price"))
-    entry_px = _num(entry.get("entry_hit_price")) or _num(entry.get("entry_price")) or _num(entry.get("price"))
+    entry_px = _num(entry.get("entry_hit_price")) or _num(entry.get("entry_price")) or _num(entry.get("average_cost")) or _num(entry.get("price"))
     stop_px = _num(entry.get("stop_price"))
     target_px = _num(entry.get("target1_price"))
     ma20 = _num(t.get("ma20"))

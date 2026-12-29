@@ -516,7 +516,7 @@ def portfolio(user_id: str) -> dict[str, Any]:
     for ticker in tickers:
         holding = holdings.get(ticker) if isinstance(holdings.get(ticker), dict) else {}
         shares = _pf_number(holding.get("shares"), 0) or 0
-        price = _pf_number(prices.get(ticker), _pf_number(holding.get("entry_price"), 0)) or 0
+        price = _pf_number(prices.get(ticker), _pf_number(holding.get("entry_price")) or _pf_number(holding.get("average_cost"), 0)) or 0
         position_values[ticker] = max(0.0, shares * price)
     gross_value = sum(position_values.values())
     largest_positions = sorted(
