@@ -1262,6 +1262,22 @@ def _capture_entry_event(ticker, hist, bench):
             "reason": journal.get("reason", "No observed crossing yet.")}), status
 
 
+def _served_decision_receipt(ticker: str, rule_payload: dict) -> dict:
+    """Build the receipt the API serves, with data trust and changes since the last one."""
+    try:
+        prior = (backend.read_json_table("rule_outputs", ticker) or {}).get(ticker) or {}
+    except Exception:
+        prior = {}
+    previous = prior.get("decision_receipt") if isinstance(prior, dict) else None
+    return decision_contract.build_decision_receipt(
+        ticker,
+        {**rule_payload, "trigger_summary": _trigger_summary(rule_payload),
+         "data_trust": data_trust.assess_decision_data(rule_payload)},
+        engine_version=RULE_ENGINE_VERSION,
+        previous=previous if isinstance(previous, dict) else None,
+    )
+
+
 def refresh_market_snapshot(ticker: str, bench=None) -> dict:
     ticker = str(ticker or "").upper().strip()
     if not ticker:
@@ -1282,11 +1298,7 @@ def refresh_market_snapshot(ticker: str, bench=None) -> dict:
     trigger = rule_payload.get("trigger") or {}
     if isinstance(trigger, dict):
         rule_payload["trigger_summary"] = trigger.get("summary")
-    receipt = decision_contract.build_decision_receipt(
-        ticker,
-        {**rule_payload, "trigger_summary": _trigger_summary(rule_payload)},
-        engine_version=RULE_ENGINE_VERSION,
-    )
+    receipt = _served_decision_receipt(ticker, rule_payload)
     consistency = decision_contract.receipt_consistency(ticker, {
         "receipt": receipt,
         "rule_output": {**rule_payload, "rule_engine_version": RULE_ENGINE_VERSION},
@@ -1326,11 +1338,7 @@ def _fresh_tactical_state(ticker: str) -> tuple[dict, dict]:
     trigger = rule_payload.get("trigger") or {}
     if isinstance(trigger, dict):
         rule_payload["trigger_summary"] = trigger.get("summary")
-    receipt = decision_contract.build_decision_receipt(
-        ticker,
-        {**rule_payload, "trigger_summary": _trigger_summary(rule_payload)},
-        engine_version=RULE_ENGINE_VERSION,
-    )
+    receipt = _served_decision_receipt(ticker, rule_payload)
     consistency = decision_contract.receipt_consistency(ticker, {
         "receipt": receipt,
         "rule_output": {**rule_payload, "rule_engine_version": RULE_ENGINE_VERSION},
