@@ -410,6 +410,14 @@ def set_watchlist_ticker(user_id: str, ticker: str, *, present: bool) -> dict[st
     return patch_workspace(user_id, {"watchlist": tickers, "revision": state["_revision"]}) and watchlist(user_id)
 
 
+def _utc_stamp(value):
+    try:
+        stamp = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    return stamp if stamp.tzinfo else stamp.replace(tzinfo=timezone.utc)
+
+
 def _attention_events(
     tickers: Iterable[str],
     *,
@@ -424,18 +432,35 @@ def _attention_events(
         receipt = rule.get("decision_receipt") if isinstance(rule.get("decision_receipt"), dict) else {}
         invalidation = receipt.get("invalidation") if isinstance(receipt.get("invalidation"), dict) else {}
         monitor = rule.get("trigger_monitor") if isinstance(rule.get("trigger_monitor"), dict) else {}
+        trigger = rule.get("trigger") if isinstance(rule.get("trigger"), dict) else {}
+        if not monitor and (rule.get("trigger_fired") or trigger.get("fired")):
+            monitor = {"status": "fired", "detail": rule.get("trigger_fired_reason") or trigger.get("fired_reason"),
+                       "sessions_ago": trigger.get("sessions_ago")}
+        now = datetime.now(timezone.utc)
+        issued = _utc_stamp(receipt.get("captured_at"))
+        age_days = (now - issued).total_seconds() / 86400 if issued else None
+        trust = receipt.get("data_trust") or {}
+        profile = market.get("security_profile") if isinstance(market.get("security_profile"), dict) else {}
+        earnings = _utc_stamp(profile.get("earnings_date"))
+        earnings_days = rule.get("earnings_days")
+        if earnings_days is None and earnings is not None:
+            earnings_days = (earnings.date() - now.date()).days
         rows.append({
             "ticker": ticker,
+            "receipt_age_days": age_days,
             "action": receipt.get("action") or rule.get("action"),
             "price": market.get("price") or market.get("last") or receipt.get("price"),
             "invalidation_price": invalidation.get("price"),
             "receipt": receipt,
-            "market_fresh": str((receipt.get("data_trust") or {}).get("freshness") or "").lower() != "stale",
+            "market_fresh": (
+                str(trust.get("freshness") or "").lower() not in {"stale", "expired"}
+                and age_days is not None and 0 <= age_days <= 4
+            ),
             "trigger_status": monitor.get("status"),
             "trigger_detail": monitor.get("detail") or (receipt.get("trigger") or {}).get("text"),
             "distance_pct": monitor.get("distance_pct"),
-            "trigger_sessions_ago": rule.get("trigger_sessions_ago"),
-            "earnings_days": rule.get("earnings_days"),
+            "trigger_sessions_ago": rule.get("trigger_sessions_ago", monitor.get("sessions_ago")),
+            "earnings_days": earnings_days,
         })
     events = attention_engine.build_attention_events(rows, holdings=holdings.keys())
     return [{**event, "event_id": event.get("event_id") or event.get("id")} for event in events]

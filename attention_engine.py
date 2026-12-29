@@ -85,7 +85,7 @@ def build_attention_events(rows, *, holdings=None, logic_alerts=None, contract_m
             receipt_age_days is not None and receipt_age_days <= ACTION_CHANGE_MAX_AGE_DAYS
         ):
             events.append(_event("action_change", ticker, "high", "Action changed", changes, action))
-        market_fresh = row.get("market_fresh") is not False
+        market_fresh = row.get("market_fresh") is not False and trust.get("status") != "blocked" and trust.get("executable") is not False
         if market_fresh and invalidation is not None and price is not None and price <= invalidation:
             events.append(_event(
                 "invalidation",
@@ -131,7 +131,7 @@ def build_attention_events(rows, *, holdings=None, logic_alerts=None, contract_m
                 "Earnings risk approaching",
                 f"Earnings are due in {earnings_days} day{'s' if earnings_days != 1 else ''}.", action,
             ))
-        if ticker in holdings and action in {"avoid", "hold_off"}:
+        if market_fresh and ticker in holdings and action in {"avoid", "hold_off"}:
             events.append(_event(
                 "position_review", ticker, "high", "Owned position needs review",
                 f"The current rules action is {action.replace('_', ' ')} while this ticker is held.", action,
