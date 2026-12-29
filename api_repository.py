@@ -299,7 +299,8 @@ def request_regime(user_id: str) -> dict[str, Any]:
 
 def regime_request(job_id: str, user_id: str) -> dict[str, Any]:
     job = backend_layer.get_job(job_id)
-    if not job or job.get("requested_by") != f"api:{user_id}" or job.get("job_type") != "market_regime_daily":
+    # Regime refreshes are deduplicated across requesters and carry only public market data.
+    if not job or job.get("job_type") != "market_regime_daily":
         raise NotFoundError("Market refresh request was not found.")
     status = str(job.get("status") or "queued").lower()
     result = {"status": status, "request_id": str(job["id"]), "poll_url": f"/v1/regime-requests/{job_id}"}
