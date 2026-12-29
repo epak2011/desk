@@ -196,6 +196,15 @@ def request_research(ticker: str, user_id: str) -> dict[str, Any]:
             "poll_url": f"/v1/analysis-requests/{job_id}"}
 
 
+def _decision_is_current(ticker: str, receipt: dict[str, Any]) -> bool:
+    """Reuse a saved decision only while it is current for the market session."""
+    import market_freshness
+    issued = market_freshness.parse_timestamp(receipt.get("captured_at"))
+    if issued is None or issued.tzinfo is None or issued > datetime.now(timezone.utc):
+        return False
+    return bool(market_freshness.snapshot_freshness(ticker, issued)["fresh"])
+
+
 def request_decision(ticker: str, user_id: str) -> dict[str, Any]:
     """Return a saved decision immediately or queue canonical analysis work."""
     ticker = normalize_ticker(ticker)
@@ -203,7 +212,7 @@ def request_decision(ticker: str, user_id: str) -> dict[str, Any]:
         payload = decision(ticker)
     except NotFoundError:
         payload = None
-    if payload:
+    if payload and _decision_is_current(ticker, payload.get("decision") or {}):
         return {
             "status": "ready",
             "ticker": ticker,
