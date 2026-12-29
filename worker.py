@@ -1969,6 +1969,15 @@ def _enrich_idea_candidates(candidates: list[dict], *, refresh: bool = False) ->
     return enriched
 
 
+def _locked_idea_state(cur, user_id: str) -> tuple[dict, list]:
+    """Re-read the workspace under a row lock so concurrent edits survive."""
+    cur.execute("SELECT 1 FROM user_app_state WHERE user_id = %s::uuid FOR UPDATE", (user_id,))
+    state = dict(user_state_store.load(cur, user_id) or {})
+    state.pop("_revision", None)
+    runs = state.get("idea_discovery_runs") if isinstance(state.get("idea_discovery_runs"), list) else []
+    return state, list(runs)
+
+
 def process_job(job: dict) -> dict:
     job_type = job.get("job_type")
     ticker = job.get("ticker")
@@ -1992,37 +2001,46 @@ def process_job(job: dict) -> dict:
         query = str(payload.get("query") or "").strip()
         user_id = str(payload.get("user_id") or "").strip()
         mode = str(payload.get("mode") or "generate")
-        with backend.db_connection() as conn:
-            with conn.cursor() as cur:
-                state = user_state_store.load(cur, user_id) or {}
-                runs = state.get("idea_discovery_runs") if isinstance(state.get("idea_discovery_runs"), list) else []
-                if mode == "metrics_refresh":
-                    run_id = str(payload.get("run_id") or "")
+        if mode == "metrics_refresh":
+            run_id = str(payload.get("run_id") or "")
+            with backend.db_connection() as conn:
+                with conn.cursor() as cur:
+                    state = user_state_store.load(cur, user_id) or {}
+            runs = state.get("idea_discovery_runs") if isinstance(state.get("idea_discovery_runs"), list) else []
+            target = next((row for row in runs if str(row.get("run_id") or "") == run_id), None)
+            if target is None:
+                raise ValueError("Saved idea screen was not found.")
+            result = target.get("result") if isinstance(target.get("result"), dict) else {}
+            candidates = _enrich_idea_candidates(result.get("candidates") or [], refresh=True)
+            with backend.db_connection() as conn:
+                with conn.cursor() as cur:
+                    state, runs = _locked_idea_state(cur, user_id)
                     target = next((row for row in runs if str(row.get("run_id") or "") == run_id), None)
                     if target is None:
                         raise ValueError("Saved idea screen was not found.")
-                    result = target.get("result") if isinstance(target.get("result"), dict) else {}
-                    result["candidates"] = _enrich_idea_candidates(
-                        result.get("candidates") or [], refresh=True,
-                    )
+                    result = dict(target.get("result") if isinstance(target.get("result"), dict) else {})
+                    result["candidates"] = candidates
                     target["result"] = result
                     target["metrics_refreshed_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
                     state["idea_discovery_runs"] = runs
                     user_state_store.save(cur, user_id, state)
-                    return {"run_id": run_id, "candidate_count": len(result["candidates"]), "metrics_refreshed": True}
+            return {"run_id": run_id, "candidate_count": len(candidates), "metrics_refreshed": True}
 
-                result = idea_discovery.generate(query, payload.get("universe"), _api_key())
-                result["candidates"] = _enrich_idea_candidates(
-                    result.get("candidates") or [], refresh=True,
-                )
-                run = {
-                    "run_id": uuid.uuid4().hex,
-                    "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                    "query": query,
-                    "universe": payload.get("universe") or "",
-                    "result": result,
-                    "metrics_refreshed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                }
+        result = idea_discovery.generate(query, payload.get("universe"), _api_key())
+        result["candidates"] = _enrich_idea_candidates(
+            result.get("candidates") or [], refresh=True,
+        )
+        run = {
+            "run_id": uuid.uuid4().hex,
+            "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "query": query,
+            "universe": payload.get("universe") or "",
+            "result": result,
+            "metrics_refreshed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        }
+        with backend.db_connection() as conn:
+            with conn.cursor() as cur:
+                state, runs = _locked_idea_state(cur, user_id)
                 state["idea_discovery_runs"] = [run, *runs][:8]
                 user_state_store.save(cur, user_id, state)
         return {"query": query, "run_id": run["run_id"], "candidate_count": len(result.get("candidates") or [])}
