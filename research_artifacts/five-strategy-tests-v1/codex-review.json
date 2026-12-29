@@ -1,0 +1,18 @@
+{
+  "reviewed_head": "8139349c1407bace5d02cdddd2d91b011151c272",
+  "independent_export_review": {
+    "passed": true,
+    "annual_records": 504,
+    "strategy_control_windows": 45,
+    "checks": [
+      "all retained file SHA256 hashes",
+      "unique aligned year arrays",
+      "annual gap arithmetic and classification",
+      "better/same/worse counts and summary gaps",
+      "annual compounding to every strategy and control ending"
+    ]
+  },
+  "rule_code_review": "Prior completed month history, following-session open execution, existing holdings overnight exposure and daily-closing drawdown inspected. No rule tuning.",
+  "source_price_coverage": "Exact raw CSVs used by Grok were not present locally; source prices not independently certified. Independent cash/share audit is reported by Grok and retained as evidence.",
+  "summary_sha256": "506294e0f313b755ab760b82f6e0a78c0a8a9bf1a942524f8f014aa482289a15"
+}
