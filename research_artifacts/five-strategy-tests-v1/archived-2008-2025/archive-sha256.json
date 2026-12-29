@@ -1,0 +1,9 @@
+{
+  "note": "Copy of the 2008-2025 run before the QQQ comparison was added. Hold and SPY counts in the live summary must still match this archive.",
+  "files": {
+    "annual-gaps.csv": "c2379687902cec761217e7fd34c5547c2158dd39b2c3f6f5ec157f95fecd65a6",
+    "artifact-sha256.json": "52dbb3b0d2f62015e069db598d876e03da2a4c481633e71037fcc2917baa2414",
+    "summary.csv": "0fe44bedb1bdb7ffd504a9facc4333f5615120db5d2ea9badb3ee8c0bdde3333",
+    "summary.json": "b90b8575673816243a1ceff727ea8e13d7422048e7d53142f8684eb21e18f7b8"
+  }
+}

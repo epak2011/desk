@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -31,3 +32,28 @@ def test_faber_uses_only_trailing_month_end_prices():
     future = history.copy()
     future.loc[pd.Timestamp("2020-11-30")] = 1.0
     assert run_suite.allocation("faber", history) == run_suite.allocation("faber", future.loc[:index[-1]])
+
+
+def test_coverage_stops_at_2025_and_names_qqq_separately():
+    assert study.COVERAGE["last_session"] == "2025-12-31"
+    assert "2026" in study.COVERAGE["partial_2026"]
+    assert "QQQ" in study.run_suite.REQUIRED
+    summary = json.loads((ROOT / "research_artifacts/five-strategy-tests-v1/summary.json").read_text())
+    assert summary["coverage"]["last_session"] == "2025-12-31"
+    primary = [row for row in summary["summaries"] if row["window"] == "common_completed"]
+    assert len(primary) == 5
+    for row in primary:
+        assert row["vs_qqq"]["better"] + row["vs_qqq"]["same"] + row["vs_qqq"]["worse"] == 18
+        assert row["end"] == "2025-12-31"
+        assert "Daily closing mark" in row["drawdown_basis"]
+
+
+def test_archived_hold_and_spy_counts_are_unchanged():
+    live = json.loads((ROOT / "research_artifacts/five-strategy-tests-v1/summary.json").read_text())
+    archived = json.loads((ROOT / "research_artifacts/five-strategy-tests-v1/archived-2008-2025/summary.json").read_text())
+    prior = {(row["window"], row["strategy"]): row for row in archived["summaries"]}
+    for row in live["summaries"]:
+        old = prior[(row["window"], row["strategy"])]
+        assert row["vs_hold"] == old["vs_hold"]
+        assert row["vs_spy"] == old["vs_spy"]
+        assert row["strategy_final_value"] == old["strategy_final_value"]

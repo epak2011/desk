@@ -23,6 +23,19 @@ DOWNLOAD = Path("/tmp/five-strategy-tests/provider")
 RULE_SOURCE = ROOT / "scripts/published_suite/run_suite.py"
 PRIOR_ARTIFACT = ROOT / "research_artifacts/published-suite-v1.json.gz"
 PRIOR_MANIFEST = ROOT / "research_artifacts/published-suite-v1.manifest.json"
+DRAWDOWN_BASIS = (
+    "Daily closing mark. The running peak starts at the $10,000 initial capital. "
+    "Intraday lows are omitted. This is not a month-end drawdown."
+)
+COVERAGE = {
+    "first_session": "2008-01-02",
+    "last_session": "2025-12-31",
+    "completed_years": "2008 through 2025",
+    "partial_2026": (
+        "Not included. The retained daily source ends on 2025-12-31, "
+        "so this run is not current through 2026."
+    ),
+}
 
 
 def sha(path: Path) -> str:
@@ -184,35 +197,48 @@ def run(manifest: dict) -> dict:
         for strategy in PROTOCOL["strategies"]:
             rule = strategy["id"]
             control = strategy["hold_control"]
-            missing = [ticker for ticker in needed(rule) + needed(control) + ["SPY"] if ticker not in manifest["files"]]
+            missing = [ticker for ticker in needed(rule) + needed(control) + ["SPY", "QQQ"] if ticker not in manifest["files"]]
             if missing:
                 blocked.append({"window": window["label"], "strategy": rule, "missing": missing})
                 continue
             strategy_run = run_suite.replay(rule, opens, closes, start, end, cache)
             control_run = run_suite.replay(control, opens, closes, start, end, cache)
             spy_run = run_suite.replay("SPY", opens, closes, start, end, cache)
+            qqq_run = run_suite.replay("QQQ", opens, closes, start, end, cache)
             strategy_stats = run_suite.stats(strategy_run)
             control_stats = run_suite.stats(control_run)
             spy_stats = run_suite.stats(spy_run)
+            qqq_stats = run_suite.stats(qqq_run)
             rebuilt = independent_terminal(rule, opens, closes, start, end, cache)
             control_rebuilt = independent_terminal(control, opens, closes, start, end, cache)
+            spy_rebuilt = independent_terminal("SPY", opens, closes, start, end, cache)
+            qqq_rebuilt = independent_terminal("QQQ", opens, closes, start, end, cache)
             strategy_error = abs(rebuilt - strategy_stats["final_value"])
             control_error = abs(control_rebuilt - control_stats["final_value"])
-            if strategy_error > 0.01 or control_error > 0.01:
-                raise AssertionError(f"Ledger mismatch {rule} {window['label']}: {strategy_error} {control_error}")
+            spy_error = abs(spy_rebuilt - spy_stats["final_value"])
+            qqq_error = abs(qqq_rebuilt - qqq_stats["final_value"])
+            if max(strategy_error, control_error, spy_error, qqq_error) > 0.01:
+                raise AssertionError(
+                    f"Ledger mismatch {rule} {window['label']}: "
+                    f"{strategy_error} {control_error} {spy_error} {qqq_error}"
+                )
             if pd.Timestamp(strategy_stats["end"]) > pd.Timestamp("2025-12-31"):
                 raise AssertionError("Scored window includes a partial 2026 session")
             checks.append({
                 "window": window["label"],
                 "strategy": rule,
                 "strategy_terminal_error_usd": strategy_error,
-                "control_terminal_error_usd": control_error,
+                "matched_hold_terminal_error_usd": control_error,
+                "spy_terminal_error_usd": spy_error,
+                "qqq_terminal_error_usd": qqq_error,
             })
             vs_hold = year_rows(strategy_stats["annual"], control_stats["annual"], rule, control, window["label"])
             vs_spy = year_rows(strategy_stats["annual"], spy_stats["annual"], rule, "SPY", window["label"])
+            vs_qqq = year_rows(strategy_stats["annual"], qqq_stats["annual"], rule, "QQQ", window["label"])
             annual_rows.extend(vs_hold)
             if control != "SPY":
                 annual_rows.extend(vs_spy)
+            annual_rows.extend(vs_qqq)
             summaries.append({
                 "window": window["label"],
                 "strategy": rule,
@@ -223,13 +249,19 @@ def run(manifest: dict) -> dict:
                 "strategy_final_value": strategy_stats["final_value"],
                 "hold_final_value": control_stats["final_value"],
                 "spy_final_value": spy_stats["final_value"],
+                "qqq_final_value": qqq_stats["final_value"],
                 "strategy_cagr_pct": strategy_stats["cagr_pct"],
                 "hold_cagr_pct": control_stats["cagr_pct"],
                 "spy_cagr_pct": spy_stats["cagr_pct"],
+                "qqq_cagr_pct": qqq_stats["cagr_pct"],
                 "strategy_max_drawdown_pct": strategy_stats["max_drawdown_pct"],
                 "hold_max_drawdown_pct": control_stats["max_drawdown_pct"],
+                "spy_max_drawdown_pct": spy_stats["max_drawdown_pct"],
+                "qqq_max_drawdown_pct": qqq_stats["max_drawdown_pct"],
+                "drawdown_basis": DRAWDOWN_BASIS,
                 "vs_hold": pack(vs_hold),
                 "vs_spy": pack(vs_spy),
+                "vs_qqq": pack(vs_qqq),
             })
     # Causality spot check on the downloaded closes, without using later prices.
     cut = pd.Timestamp("2019-12-31")
@@ -252,7 +284,25 @@ def run(manifest: dict) -> dict:
         "summaries": summaries,
         "blocked": blocked,
         "accounting_checks": checks,
-        "max_terminal_error_usd": max((row["strategy_terminal_error_usd"] for row in checks), default=None),
+        "max_terminal_error_usd": max(
+            (
+                max(
+                    row["strategy_terminal_error_usd"],
+                    row["matched_hold_terminal_error_usd"],
+                    row["spy_terminal_error_usd"],
+                    row["qqq_terminal_error_usd"],
+                )
+                for row in checks
+            ),
+            default=None,
+        ),
+        "coverage": COVERAGE,
+        "drawdown_basis": DRAWDOWN_BASIS,
+        "comparison_names": {
+            "matched_hold": "Each strategy versus its protocol hold control",
+            "spy": "Each strategy versus SPY buy and hold",
+            "qqq": "Each strategy versus QQQ buy and hold",
+        },
     }
     pd.DataFrame(annual_rows).to_csv(OUT / "annual-gaps.csv", index=False)
     pd.DataFrame([
@@ -265,6 +315,7 @@ def run(manifest: dict) -> dict:
             "strategy_final_value": row["strategy_final_value"],
             "hold_final_value": row["hold_final_value"],
             "spy_final_value": row["spy_final_value"],
+            "qqq_final_value": row["qqq_final_value"],
             "strategy_cagr_pct": row["strategy_cagr_pct"],
             "hold_cagr_pct": row["hold_cagr_pct"],
             "hold_better": row["vs_hold"]["better"],
@@ -278,12 +329,38 @@ def run(manifest: dict) -> dict:
             "spy_worse": row["vs_spy"]["worse"],
             "spy_mean_gap_pp": row["vs_spy"]["mean_gap_pp"],
             "spy_median_gap_pp": row["vs_spy"]["median_gap_pp"],
+            "qqq_better": row["vs_qqq"]["better"],
+            "qqq_same": row["vs_qqq"]["same"],
+            "qqq_worse": row["vs_qqq"]["worse"],
+            "qqq_mean_gap_pp": row["vs_qqq"]["mean_gap_pp"],
+            "qqq_median_gap_pp": row["vs_qqq"]["median_gap_pp"],
             "strategy_max_drawdown_pct": row["strategy_max_drawdown_pct"],
             "hold_max_drawdown_pct": row["hold_max_drawdown_pct"],
+            "spy_max_drawdown_pct": row["spy_max_drawdown_pct"],
+            "qqq_max_drawdown_pct": row["qqq_max_drawdown_pct"],
+            "drawdown_basis": row["drawdown_basis"],
         }
         for row in summaries
     ]).to_csv(OUT / "summary.csv", index=False)
     write_json(OUT / "summary.json", result)
+    write_json(OUT / "ledger-audit.json", {
+        "method": "Independent cash-and-share ledger rebuilt from target weights, adjusted opens, and adjusted closes.",
+        "tolerance_usd": 0.01,
+        "drawdown_basis": DRAWDOWN_BASIS,
+        "coverage": COVERAGE,
+        "checks": checks,
+        "max_terminal_error_usd": result["max_terminal_error_usd"],
+        "passed": result["max_terminal_error_usd"] is not None and result["max_terminal_error_usd"] <= 0.01,
+    })
+    archived = json.loads((OUT / "archived-2008-2025" / "summary.json").read_text())
+    archived_rows = {(row["window"], row["strategy"]): row for row in archived["summaries"]}
+    for row in summaries:
+        prior = archived_rows[(row["window"], row["strategy"])]
+        for key in ("strategy_final_value", "hold_final_value", "spy_final_value"):
+            if abs(row[key] - prior[key]) > 1e-6:
+                raise AssertionError(f"Archived {key} changed for {row['strategy']} {row['window']}")
+        if row["vs_hold"] != prior["vs_hold"] or row["vs_spy"] != prior["vs_spy"]:
+            raise AssertionError(f"Archived comparison counts changed for {row['strategy']} {row['window']}")
     return result
 
 

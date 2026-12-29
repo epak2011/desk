@@ -15,11 +15,16 @@
       "strategy_final_value": 20326.635786569725,
       "hold_final_value": 25898.81576999127,
       "spy_final_value": 64991.79674824396,
+      "qqq_final_value": 139135.03397961144,
       "strategy_cagr_pct": 4.020432699510135,
       "hold_cagr_pct": 5.430249533030507,
       "spy_cagr_pct": 10.960681006608542,
+      "qqq_cagr_pct": 15.754730063717947,
       "strategy_max_drawdown_pct": -14.779611517395619,
       "hold_max_drawdown_pct": -47.01860065018033,
+      "spy_max_drawdown_pct": -52.39928928983723,
+      "qqq_max_drawdown_pct": -50.03889360700049,
+      "drawdown_basis": "Daily closing mark. The running peak starts at the $10,000 initial capital. Intraday lows are omitted. This is not a month-end drawdown.",
       "vs_hold": {
         "years": 18,
         "better": 5,
@@ -41,6 +46,17 @@
         "worse_pct": 83.33333333333333,
         "mean_gap_pp": -8.407471923179722,
         "median_gap_pp": -10.408249201333952
+      },
+      "vs_qqq": {
+        "years": 18,
+        "better": 2,
+        "same": 0,
+        "worse": 16,
+        "better_pct": 11.11111111111111,
+        "same_pct": 0.0,
+        "worse_pct": 88.88888888888889,
+        "mean_gap_pp": -14.826648399813264,
+        "median_gap_pp": -14.886278658626575
       }
     },
     {
@@ -53,11 +69,16 @@
       "strategy_final_value": 36926.65612755647,
       "hold_final_value": 37496.28008036766,
       "spy_final_value": 64991.79674824396,
+      "qqq_final_value": 139135.03397961144,
       "strategy_cagr_pct": 7.52911729614556,
       "hold_cagr_pct": 7.6206249287742445,
       "spy_cagr_pct": 10.960681006608542,
+      "qqq_cagr_pct": 15.754730063717947,
       "strategy_max_drawdown_pct": -33.71727139050405,
       "hold_max_drawdown_pct": -55.518390474585,
+      "spy_max_drawdown_pct": -52.39928928983723,
+      "qqq_max_drawdown_pct": -50.03889360700049,
+      "drawdown_basis": "Daily closing mark. The running peak starts at the $10,000 initial capital. Intraday lows are omitted. This is not a month-end drawdown.",
       "vs_hold": {
         "years": 18,
         "better": 7,
@@ -79,6 +100,17 @@
         "worse_pct": 72.22222222222223,
         "mean_gap_pp": -4.478876383967608,
         "median_gap_pp": -4.024772757468654
+      },
+      "vs_qqq": {
+        "years": 18,
+        "better": 3,
+        "same": 0,
+        "worse": 15,
+        "better_pct": 16.666666666666668,
+        "same_pct": 0.0,
+        "worse_pct": 83.33333333333333,
+        "mean_gap_pp": -10.89805286060115,
+        "median_gap_pp": -8.03949811152574
       }
     },
     {
@@ -91,11 +123,16 @@
       "strategy_final_value": 41200.75292679914,
       "hold_final_value": 54974.541174284604,
       "spy_final_value": 64991.79674824396,
+      "qqq_final_value": 139135.03397961144,
       "strategy_cagr_pct": 8.18553403357145,
       "hold_cagr_pct": 9.933352800566864,
       "spy_cagr_pct": 10.960681006608542,
+      "qqq_cagr_pct": 15.754730063717947,
       "strategy_max_drawdown_pct": -49.9044551818353,
       "hold_max_drawdown_pct": -51.781355614795956,
+      "spy_max_drawdown_pct": -52.39928928983723,
+      "qqq_max_drawdown_pct": -50.03889360700049,
+      "drawdown_basis": "Daily closing mark. The running peak starts at the $10,000 initial capital. Intraday lows are omitted. This is not a month-end drawdown.",
       "vs_hold": {
         "years": 18,
         "better": 8,
@@ -117,6 +154,17 @@
         "worse_pct": 61.111111111111114,
         "mean_gap_pp": -3.337215486685975,
         "median_gap_pp": -6.103306005328324
+      },
+      "vs_qqq": {
+        "years": 18,
+        "better": 5,
+        "same": 0,
+        "worse": 13,
+        "better_pct": 27.77777777777778,
+        "same_pct": 0.0,
+        "worse_pct": 72.22222222222223,
+        "mean_gap_pp": -9.756391963319517,
+        "median_gap_pp": -11.080392821835105
       }
     },
     {
@@ -129,11 +177,16 @@
       "strategy_final_value": 31243.984002401932,
       "hold_final_value": 64991.79674824396,
       "spy_final_value": 64991.79674824396,
+      "qqq_final_value": 139135.03397961144,
       "strategy_cagr_pct": 6.535241650238688,
       "hold_cagr_pct": 10.960681006608542,
       "spy_cagr_pct": 10.960681006608542,
+      "qqq_cagr_pct": 15.754730063717947,
       "strategy_max_drawdown_pct": -12.459924734273676,
       "hold_max_drawdown_pct": -52.39928928983723,
+      "spy_max_drawdown_pct": -52.39928928983723,
+      "qqq_max_drawdown_pct": -50.03889360700049,
+      "drawdown_basis": "Daily closing mark. The running peak starts at the $10,000 initial capital. Intraday lows are omitted. This is not a month-end drawdown.",
       "vs_hold": {
         "years": 18,
         "better": 3,
@@ -155,6 +208,17 @@
         "worse_pct": 83.33333333333333,
         "mean_gap_pp": -5.770710980132807,
         "median_gap_pp": -7.008285077386834
+      },
+      "vs_qqq": {
+        "years": 18,
+        "better": 4,
+        "same": 0,
+        "worse": 14,
+        "better_pct": 22.22222222222222,
+        "same_pct": 0.0,
+        "worse_pct": 77.77777777777777,
+        "mean_gap_pp": -12.18988745676635,
+        "median_gap_pp": -11.309212997867313
       }
     },
     {
@@ -167,11 +231,16 @@
       "strategy_final_value": 20164.407005584253,
       "hold_final_value": 25898.81576999127,
       "spy_final_value": 64991.79674824396,
+      "qqq_final_value": 139135.03397961144,
       "strategy_cagr_pct": 3.9741253606097926,
       "hold_cagr_pct": 5.430249533030507,
       "spy_cagr_pct": 10.960681006608542,
+      "qqq_cagr_pct": 15.754730063717947,
       "strategy_max_drawdown_pct": -17.64851993228178,
       "hold_max_drawdown_pct": -47.01860065018033,
+      "spy_max_drawdown_pct": -52.39928928983723,
+      "qqq_max_drawdown_pct": -50.03889360700049,
+      "drawdown_basis": "Daily closing mark. The running peak starts at the $10,000 initial capital. Intraday lows are omitted. This is not a month-end drawdown.",
       "vs_hold": {
         "years": 18,
         "better": 5,
@@ -193,6 +262,17 @@
         "worse_pct": 77.77777777777777,
         "mean_gap_pp": -8.459398951279773,
         "median_gap_pp": -9.970371964700686
+      },
+      "vs_qqq": {
+        "years": 18,
+        "better": 3,
+        "same": 0,
+        "worse": 15,
+        "better_pct": 16.666666666666668,
+        "same_pct": 0.0,
+        "worse_pct": 83.33333333333333,
+        "mean_gap_pp": -14.878575427913315,
+        "median_gap_pp": -14.838631856175043
       }
     },
     {
@@ -205,11 +285,16 @@
       "strategy_final_value": 14036.168579218001,
       "hold_final_value": 14845.35296872543,
       "spy_final_value": 22446.96306931899,
+      "qqq_final_value": 33479.90138513117,
       "strategy_cagr_pct": 3.4520214422949946,
       "hold_cagr_pct": 4.034051313913478,
       "spy_cagr_pct": 8.429995831716198,
+      "qqq_cagr_pct": 12.857065234797593,
       "strategy_max_drawdown_pct": -14.779611517395619,
       "hold_max_drawdown_pct": -47.01860065018033,
+      "spy_max_drawdown_pct": -52.39928928983723,
+      "qqq_max_drawdown_pct": -50.03889360700049,
+      "drawdown_basis": "Daily closing mark. The running peak starts at the $10,000 initial capital. Intraday lows are omitted. This is not a month-end drawdown.",
       "vs_hold": {
         "years": 10,
         "better": 3,
@@ -231,6 +316,17 @@
         "worse_pct": 90.0,
         "mean_gap_pp": -6.72482117290352,
         "median_gap_pp": -10.031062957246316
+      },
+      "vs_qqq": {
+        "years": 10,
+        "better": 1,
+        "same": 0,
+        "worse": 9,
+        "better_pct": 10.0,
+        "same_pct": 0.0,
+        "worse_pct": 90.0,
+        "mean_gap_pp": -12.382400064100526,
+        "median_gap_pp": -14.886278658626575
       }
     },
     {
@@ -243,11 +339,16 @@
       "strategy_final_value": 19049.00818724105,
       "hold_final_value": 16572.9493493589,
       "spy_final_value": 22446.96306931899,
+      "qqq_final_value": 33479.90138513117,
       "strategy_cagr_pct": 6.663070439864005,
       "hold_cagr_pct": 5.186747014533588,
       "spy_cagr_pct": 8.429995831716198,
+      "qqq_cagr_pct": 12.857065234797593,
       "strategy_max_drawdown_pct": -19.971442471373678,
       "hold_max_drawdown_pct": -55.518390474585,
+      "spy_max_drawdown_pct": -52.39928928983723,
+      "qqq_max_drawdown_pct": -50.03889360700049,
+      "drawdown_basis": "Daily closing mark. The running peak starts at the $10,000 initial capital. Intraday lows are omitted. This is not a month-end drawdown.",
       "vs_hold": {
         "years": 10,
         "better": 4,
@@ -269,6 +370,17 @@
         "worse_pct": 80.0,
         "mean_gap_pp": -3.3497565676226984,
         "median_gap_pp": -5.948055978130107
+      },
+      "vs_qqq": {
+        "years": 10,
+        "better": 1,
+        "same": 0,
+        "worse": 9,
+        "better_pct": 10.0,
+        "same_pct": 0.0,
+        "worse_pct": 90.0,
+        "mean_gap_pp": -9.007335458819702,
+        "median_gap_pp": -10.904447489687117
       }
     },
     {
@@ -281,11 +393,16 @@
       "strategy_final_value": 17472.11903064474,
       "hold_final_value": 22664.37934286426,
       "spy_final_value": 22446.96306931899,
+      "qqq_final_value": 33479.90138513117,
       "strategy_cagr_pct": 5.74450363208876,
       "hold_cagr_pct": 8.534664087494725,
       "spy_cagr_pct": 8.429995831716198,
+      "qqq_cagr_pct": 12.857065234797593,
       "strategy_max_drawdown_pct": -49.9044551818353,
       "hold_max_drawdown_pct": -51.781355614795956,
+      "spy_max_drawdown_pct": -52.39928928983723,
+      "qqq_max_drawdown_pct": -50.03889360700049,
+      "drawdown_basis": "Daily closing mark. The running peak starts at the $10,000 initial capital. Intraday lows are omitted. This is not a month-end drawdown.",
       "vs_hold": {
         "years": 10,
         "better": 4,
@@ -307,6 +424,17 @@
         "worse_pct": 60.0,
         "mean_gap_pp": -2.9750173047726918,
         "median_gap_pp": -4.933414381742297
+      },
+      "vs_qqq": {
+        "years": 10,
+        "better": 4,
+        "same": 0,
+        "worse": 6,
+        "better_pct": 40.0,
+        "same_pct": 0.0,
+        "worse_pct": 60.0,
+        "mean_gap_pp": -8.632596195969695,
+        "median_gap_pp": -11.065448776374998
       }
     },
     {
@@ -319,11 +447,16 @@
       "strategy_final_value": 18707.023099877133,
       "hold_final_value": 22446.96306931899,
       "spy_final_value": 22446.96306931899,
+      "qqq_final_value": 33479.90138513117,
       "strategy_cagr_pct": 6.469829364904256,
       "hold_cagr_pct": 8.429995831716198,
       "spy_cagr_pct": 8.429995831716198,
+      "qqq_cagr_pct": 12.857065234797593,
       "strategy_max_drawdown_pct": -9.7679234184326,
       "hold_max_drawdown_pct": -52.39928928983723,
+      "spy_max_drawdown_pct": -52.39928928983723,
+      "qqq_max_drawdown_pct": -50.03889360700049,
+      "drawdown_basis": "Daily closing mark. The running peak starts at the $10,000 initial capital. Intraday lows are omitted. This is not a month-end drawdown.",
       "vs_hold": {
         "years": 10,
         "better": 1,
@@ -345,6 +478,17 @@
         "worse_pct": 90.0,
         "mean_gap_pp": -3.4643848563392807,
         "median_gap_pp": -4.997905585722828
+      },
+      "vs_qqq": {
+        "years": 10,
+        "better": 2,
+        "same": 0,
+        "worse": 8,
+        "better_pct": 20.0,
+        "same_pct": 0.0,
+        "worse_pct": 80.0,
+        "mean_gap_pp": -9.121963747536284,
+        "median_gap_pp": -11.062628209128219
       }
     },
     {
@@ -357,11 +501,16 @@
       "strategy_final_value": 15388.357105813146,
       "hold_final_value": 14845.35296872543,
       "spy_final_value": 22446.96306931899,
+      "qqq_final_value": 33479.90138513117,
       "strategy_cagr_pct": 4.408818307090079,
       "hold_cagr_pct": 4.034051313913478,
       "spy_cagr_pct": 8.429995831716198,
+      "qqq_cagr_pct": 12.857065234797593,
       "strategy_max_drawdown_pct": -15.986841986906885,
       "hold_max_drawdown_pct": -47.01860065018033,
+      "spy_max_drawdown_pct": -52.39928928983723,
+      "qqq_max_drawdown_pct": -50.03889360700049,
+      "drawdown_basis": "Daily closing mark. The running peak starts at the $10,000 initial capital. Intraday lows are omitted. This is not a month-end drawdown.",
       "vs_hold": {
         "years": 10,
         "better": 4,
@@ -383,6 +532,17 @@
         "worse_pct": 80.0,
         "mean_gap_pp": -5.798031465080752,
         "median_gap_pp": -7.950586559289974
+      },
+      "vs_qqq": {
+        "years": 10,
+        "better": 2,
+        "same": 0,
+        "worse": 8,
+        "better_pct": 20.0,
+        "same_pct": 0.0,
+        "worse_pct": 80.0,
+        "mean_gap_pp": -11.455610356277754,
+        "median_gap_pp": -12.08104973236821
       }
     },
     {
@@ -395,11 +555,16 @@
       "strategy_final_value": 14447.474750507126,
       "hold_final_value": 17408.85121060042,
       "spy_final_value": 28847.564864197862,
+      "qqq_final_value": 41345.41260817806,
       "strategy_cagr_pct": 4.709882882148153,
       "hold_cagr_pct": 7.18077131316206,
       "spy_cagr_pct": 14.170272526691473,
+      "qqq_cagr_pct": 19.428009116036414,
       "strategy_max_drawdown_pct": -9.128377667761944,
       "hold_max_drawdown_pct": -26.183319138851846,
+      "spy_max_drawdown_pct": -33.71727139050407,
+      "qqq_max_drawdown_pct": -35.11873918499141,
+      "drawdown_basis": "Daily closing mark. The running peak starts at the $10,000 initial capital. Intraday lows are omitted. This is not a month-end drawdown.",
       "vs_hold": {
         "years": 8,
         "better": 2,
@@ -421,6 +586,17 @@
         "worse_pct": 75.0,
         "mean_gap_pp": -10.495919410402696,
         "median_gap_pp": -12.084301237043405
+      },
+      "vs_qqq": {
+        "years": 8,
+        "better": 1,
+        "same": 0,
+        "worse": 7,
+        "better_pct": 12.5,
+        "same_pct": 0.0,
+        "worse_pct": 87.5,
+        "mean_gap_pp": -17.846938796888196,
+        "median_gap_pp": -16.06837893278772
       }
     },
     {
@@ -433,11 +609,16 @@
       "strategy_final_value": 19324.615403598556,
       "hold_final_value": 22548.331416637775,
       "spy_final_value": 28847.564864197862,
+      "qqq_final_value": 41345.41260817806,
       "strategy_cagr_pct": 8.589629967148182,
       "hold_cagr_pct": 10.705585605310187,
       "spy_cagr_pct": 14.170272526691473,
+      "qqq_cagr_pct": 19.428009116036414,
       "strategy_max_drawdown_pct": -33.71727139050405,
       "hold_max_drawdown_pct": -33.46430355503416,
+      "spy_max_drawdown_pct": -33.71727139050407,
+      "qqq_max_drawdown_pct": -35.11873918499141,
+      "drawdown_basis": "Daily closing mark. The running peak starts at the $10,000 initial capital. Intraday lows are omitted. This is not a month-end drawdown.",
       "vs_hold": {
         "years": 8,
         "better": 3,
@@ -459,6 +640,17 @@
         "worse_pct": 62.5,
         "mean_gap_pp": -5.8827373167054535,
         "median_gap_pp": -1.5435811795381738
+      },
+      "vs_qqq": {
+        "years": 8,
+        "better": 2,
+        "same": 0,
+        "worse": 6,
+        "better_pct": 25.0,
+        "same_pct": 0.0,
+        "worse_pct": 75.0,
+        "mean_gap_pp": -13.233756703190952,
+        "median_gap_pp": -5.211128832943513
       }
     },
     {
@@ -471,11 +663,16 @@
       "strategy_final_value": 23457.246691687906,
       "hold_final_value": 24166.54342097707,
       "spy_final_value": 28847.564864197862,
+      "qqq_final_value": 41345.41260817806,
       "strategy_cagr_pct": 11.254178486786582,
       "hold_cagr_pct": 11.669514142541138,
       "spy_cagr_pct": 14.170272526691473,
+      "qqq_cagr_pct": 19.428009116036414,
       "strategy_max_drawdown_pct": -31.488563521662606,
       "hold_max_drawdown_pct": -36.66174638273457,
+      "spy_max_drawdown_pct": -33.71727139050407,
+      "qqq_max_drawdown_pct": -35.11873918499141,
+      "drawdown_basis": "Daily closing mark. The running peak starts at the $10,000 initial capital. Intraday lows are omitted. This is not a month-end drawdown.",
       "vs_hold": {
         "years": 8,
         "better": 4,
@@ -497,6 +694,17 @@
         "worse_pct": 62.5,
         "mean_gap_pp": -3.8103259347968406,
         "median_gap_pp": -9.264335187012785
+      },
+      "vs_qqq": {
+        "years": 8,
+        "better": 1,
+        "same": 0,
+        "worse": 7,
+        "better_pct": 12.5,
+        "same_pct": 0.0,
+        "worse_pct": 87.5,
+        "mean_gap_pp": -11.16134532128234,
+        "median_gap_pp": -12.820816969012737
       }
     },
     {
@@ -509,11 +717,16 @@
       "strategy_final_value": 16640.636399280826,
       "hold_final_value": 28847.564864197862,
       "spy_final_value": 28847.564864197862,
+      "qqq_final_value": 41345.41260817806,
       "strategy_cagr_pct": 6.5774137313024506,
       "hold_cagr_pct": 14.170272526691473,
       "spy_cagr_pct": 14.170272526691473,
+      "qqq_cagr_pct": 19.428009116036414,
       "strategy_max_drawdown_pct": -12.45992473427372,
       "hold_max_drawdown_pct": -33.71727139050407,
+      "spy_max_drawdown_pct": -33.71727139050407,
+      "qqq_max_drawdown_pct": -35.11873918499141,
+      "drawdown_basis": "Daily closing mark. The running peak starts at the $10,000 initial capital. Intraday lows are omitted. This is not a month-end drawdown.",
       "vs_hold": {
         "years": 8,
         "better": 2,
@@ -535,6 +748,17 @@
         "worse_pct": 75.0,
         "mean_gap_pp": -8.656110334321376,
         "median_gap_pp": -10.961087662660164
+      },
+      "vs_qqq": {
+        "years": 8,
+        "better": 2,
+        "same": 0,
+        "worse": 6,
+        "better_pct": 25.0,
+        "same_pct": 0.0,
+        "worse_pct": 75.0,
+        "mean_gap_pp": -16.007129720806873,
+        "median_gap_pp": -12.718486439328313
       }
     },
     {
@@ -547,11 +771,16 @@
       "strategy_final_value": 13088.86354891406,
       "hold_final_value": 17408.85121060042,
       "spy_final_value": 28847.564864197862,
+      "qqq_final_value": 41345.41260817806,
       "strategy_cagr_pct": 3.424338361333934,
       "hold_cagr_pct": 7.18077131316206,
       "spy_cagr_pct": 14.170272526691473,
+      "qqq_cagr_pct": 19.428009116036414,
       "strategy_max_drawdown_pct": -17.648519932281836,
       "hold_max_drawdown_pct": -26.183319138851846,
+      "spy_max_drawdown_pct": -33.71727139050407,
+      "qqq_max_drawdown_pct": -35.11873918499141,
+      "drawdown_basis": "Daily closing mark. The running peak starts at the $10,000 initial capital. Intraday lows are omitted. This is not a month-end drawdown.",
       "vs_hold": {
         "years": 8,
         "better": 1,
@@ -573,6 +802,17 @@
         "worse_pct": 75.0,
         "mean_gap_pp": -11.756248703306385,
         "median_gap_pp": -17.65671076435814
+      },
+      "vs_qqq": {
+        "years": 8,
+        "better": 1,
+        "same": 0,
+        "worse": 7,
+        "better_pct": 12.5,
+        "same_pct": 0.0,
+        "worse_pct": 87.5,
+        "mean_gap_pp": -19.107268089791887,
+        "median_gap_pp": -19.46995934826835
       }
     }
   ],
@@ -582,92 +822,134 @@
       "window": "common_completed",
       "strategy": "faber",
       "strategy_terminal_error_usd": 4.729372449219227e-11,
-      "control_terminal_error_usd": 2.9467628337442875e-10
+      "matched_hold_terminal_error_usd": 2.9467628337442875e-10,
+      "spy_terminal_error_usd": 0.0,
+      "qqq_terminal_error_usd": 0.0
     },
     {
       "window": "common_completed",
       "strategy": "dual",
       "strategy_terminal_error_usd": 0.0,
-      "control_terminal_error_usd": 0.0
+      "matched_hold_terminal_error_usd": 0.0,
+      "spy_terminal_error_usd": 0.0,
+      "qqq_terminal_error_usd": 0.0
     },
     {
       "window": "common_completed",
       "strategy": "sector",
       "strategy_terminal_error_usd": 6.184563972055912e-10,
-      "control_terminal_error_usd": 6.621121428906918e-10
+      "matched_hold_terminal_error_usd": 6.621121428906918e-10,
+      "spy_terminal_error_usd": 0.0,
+      "qqq_terminal_error_usd": 0.0
     },
     {
       "window": "common_completed",
       "strategy": "volatility",
       "strategy_terminal_error_usd": 1.8189894035458565e-11,
-      "control_terminal_error_usd": 0.0
+      "matched_hold_terminal_error_usd": 0.0,
+      "spy_terminal_error_usd": 0.0,
+      "qqq_terminal_error_usd": 0.0
     },
     {
       "window": "common_completed",
       "strategy": "risk_parity",
       "strategy_terminal_error_usd": 9.094947017729282e-11,
-      "control_terminal_error_usd": 2.9467628337442875e-10
+      "matched_hold_terminal_error_usd": 2.9467628337442875e-10,
+      "spy_terminal_error_usd": 0.0,
+      "qqq_terminal_error_usd": 0.0
     },
     {
       "window": "early_completed",
       "strategy": "faber",
       "strategy_terminal_error_usd": 3.637978807091713e-12,
-      "control_terminal_error_usd": 1.0550138540565968e-10
+      "matched_hold_terminal_error_usd": 1.0550138540565968e-10,
+      "spy_terminal_error_usd": 0.0,
+      "qqq_terminal_error_usd": 0.0
     },
     {
       "window": "early_completed",
       "strategy": "dual",
       "strategy_terminal_error_usd": 0.0,
-      "control_terminal_error_usd": 0.0
+      "matched_hold_terminal_error_usd": 0.0,
+      "spy_terminal_error_usd": 0.0,
+      "qqq_terminal_error_usd": 0.0
     },
     {
       "window": "early_completed",
       "strategy": "sector",
       "strategy_terminal_error_usd": 1.4551915228366852e-10,
-      "control_terminal_error_usd": 1.2369127944111824e-10
+      "matched_hold_terminal_error_usd": 1.2369127944111824e-10,
+      "spy_terminal_error_usd": 0.0,
+      "qqq_terminal_error_usd": 0.0
     },
     {
       "window": "early_completed",
       "strategy": "volatility",
       "strategy_terminal_error_usd": 2.9103830456733704e-11,
-      "control_terminal_error_usd": 0.0
+      "matched_hold_terminal_error_usd": 0.0,
+      "spy_terminal_error_usd": 0.0,
+      "qqq_terminal_error_usd": 0.0
     },
     {
       "window": "early_completed",
       "strategy": "risk_parity",
       "strategy_terminal_error_usd": 3.092281986027956e-11,
-      "control_terminal_error_usd": 1.0550138540565968e-10
+      "matched_hold_terminal_error_usd": 1.0550138540565968e-10,
+      "spy_terminal_error_usd": 0.0,
+      "qqq_terminal_error_usd": 0.0
     },
     {
       "window": "later_completed",
       "strategy": "faber",
       "strategy_terminal_error_usd": 5.4569682106375694e-12,
-      "control_terminal_error_usd": 1.0913936421275139e-10
+      "matched_hold_terminal_error_usd": 1.0913936421275139e-10,
+      "spy_terminal_error_usd": 0.0,
+      "qqq_terminal_error_usd": 0.0
     },
     {
       "window": "later_completed",
       "strategy": "dual",
       "strategy_terminal_error_usd": 0.0,
-      "control_terminal_error_usd": 0.0
+      "matched_hold_terminal_error_usd": 0.0,
+      "spy_terminal_error_usd": 0.0,
+      "qqq_terminal_error_usd": 0.0
     },
     {
       "window": "later_completed",
       "strategy": "sector",
       "strategy_terminal_error_usd": 9.458744898438454e-11,
-      "control_terminal_error_usd": 2.255546860396862e-10
+      "matched_hold_terminal_error_usd": 2.255546860396862e-10,
+      "spy_terminal_error_usd": 0.0,
+      "qqq_terminal_error_usd": 0.0
     },
     {
       "window": "later_completed",
       "strategy": "volatility",
       "strategy_terminal_error_usd": 7.275957614183426e-12,
-      "control_terminal_error_usd": 0.0
+      "matched_hold_terminal_error_usd": 0.0,
+      "spy_terminal_error_usd": 0.0,
+      "qqq_terminal_error_usd": 0.0
     },
     {
       "window": "later_completed",
       "strategy": "risk_parity",
       "strategy_terminal_error_usd": 4.18367562815547e-11,
-      "control_terminal_error_usd": 1.0913936421275139e-10
+      "matched_hold_terminal_error_usd": 1.0913936421275139e-10,
+      "spy_terminal_error_usd": 0.0,
+      "qqq_terminal_error_usd": 0.0
     }
   ],
-  "max_terminal_error_usd": 6.184563972055912e-10
+  "max_terminal_error_usd": 6.621121428906918e-10,
+  "coverage": {
+    "first_session": "2008-01-02",
+    "last_session": "2025-12-31",
+    "completed_years": "2008 through 2025",
+    "partial_2026": "Not included. The retained daily source ends on 2025-12-31, so this run is not current through 2026."
+  },
+  "drawdown_basis": "Daily closing mark. The running peak starts at the $10,000 initial capital. Intraday lows are omitted. This is not a month-end drawdown.",
+  "comparison_names": {
+    "matched_hold": "Each strategy versus its protocol hold control",
+    "spy": "Each strategy versus SPY buy and hold",
+    "qqq": "Each strategy versus QQQ buy and hold"
+  }
 }
