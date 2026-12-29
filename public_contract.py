@@ -314,6 +314,14 @@ def _public_receipt(receipt: Mapping[str, Any]) -> dict[str, Any]:
     return {key: receipt.get(key) for key in allowed if key in receipt}
 
 
+def _decision_freshness(captured_at: Any, stored: Any) -> str:
+    """Age a saved decision at read time with the same one-day limit as the Analyze section."""
+    stored = str(stored or "").lower()
+    if stored in {"stale", "blocked", "expired"}:
+        return stored
+    return _freshness(captured_at, max_age_days=1)["status"]
+
+
 def decision_payload(
     receipt: Mapping[str, Any],
     *,
@@ -342,7 +350,7 @@ def decision_payload(
             generated_at=str(receipt.get("captured_at") or "") or None,
             engine_version=str(receipt.get("engine_version") or "unknown"),
             data_as_of=str(data_as_of or "") or None,
-            freshness=str((trust.get("freshness") if isinstance(trust, Mapping) else None) or "unknown"),
+            freshness=_decision_freshness(receipt.get("captured_at") or data_as_of, trust.get("freshness") if isinstance(trust, Mapping) else None),
             refresh_url=f"/v1/decisions/{str(receipt.get('ticker') or '').upper()}/requests",
         ),
         "decision": decision,
@@ -931,7 +939,9 @@ def _computed_freshness(generated_at: Any, stored_freshness: Any, stale_after_mi
             stamp = stamp.replace(tzinfo=timezone.utc)
         age_minutes = (datetime.now(timezone.utc) - stamp).total_seconds() / 60.0
     except (TypeError, ValueError):
-        return stored or "unknown"
+        return "stale" if stored == "stale" else "unknown"
+    if age_minutes < -5:
+        return "stale" if stored == "stale" else "unknown"
     return "stale" if age_minutes >= stale_after_minutes else "fresh"
 
 
