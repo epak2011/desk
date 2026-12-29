@@ -9,7 +9,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any, Iterable
 
-import attention_engine
+import canonical_alerts
 import backend_layer
 import portfolio_context
 import public_contract
@@ -449,58 +449,15 @@ def set_watchlist_ticker(user_id: str, ticker: str, *, present: bool) -> dict[st
     return watchlist(user_id)
 
 
-def _utc_stamp(value):
-    try:
-        stamp = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-    except (TypeError, ValueError):
-        return None
-    return stamp if stamp.tzinfo else stamp.replace(tzinfo=timezone.utc)
-
-
 def _attention_events(
     tickers: Iterable[str],
     *,
     rules: dict[str, Any],
     markets: dict[str, Any],
     holdings: dict[str, Any],
+    now: datetime | None = None,
 ) -> list[dict[str, Any]]:
-    rows = []
-    for ticker in tickers:
-        rule = rules.get(ticker) or {}
-        market = markets.get(ticker) or {}
-        receipt = rule.get("decision_receipt") if isinstance(rule.get("decision_receipt"), dict) else {}
-        invalidation = receipt.get("invalidation") if isinstance(receipt.get("invalidation"), dict) else {}
-        monitor = rule.get("trigger_monitor") if isinstance(rule.get("trigger_monitor"), dict) else {}
-        trigger = rule.get("trigger") if isinstance(rule.get("trigger"), dict) else {}
-        if not monitor and (rule.get("trigger_fired") or trigger.get("fired")):
-            monitor = {"status": "fired", "detail": rule.get("trigger_fired_reason") or trigger.get("fired_reason"),
-                       "sessions_ago": trigger.get("sessions_ago")}
-        now = datetime.now(timezone.utc)
-        issued = _utc_stamp(receipt.get("captured_at"))
-        age_days = (now - issued).total_seconds() / 86400 if issued else None
-        trust = receipt.get("data_trust") or {}
-        profile = market.get("security_profile") if isinstance(market.get("security_profile"), dict) else {}
-        earnings = _utc_stamp(profile.get("earnings_date"))
-        earnings_days = rule.get("earnings_days")
-        if earnings_days is None and earnings is not None:
-            earnings_days = (earnings.date() - now.date()).days
-        rows.append({
-            "ticker": ticker,
-            "receipt_age_days": age_days,
-            "action": receipt.get("action") or rule.get("action"),
-            "price": market.get("price") or market.get("last") or receipt.get("price"),
-            "invalidation_price": invalidation.get("price"),
-            "receipt": receipt,
-            "market_fresh": attention_engine.price_data_usable(
-                trust, market_fresh=age_days is not None and 0 <= age_days <= 4,
-            ),
-            "trigger_status": monitor.get("status"),
-            "trigger_detail": monitor.get("detail") or (receipt.get("trigger") or {}).get("text"),
-            "distance_pct": monitor.get("distance_pct"),
-            "trigger_sessions_ago": rule.get("trigger_sessions_ago", monitor.get("sessions_ago")),
-            "earnings_days": earnings_days,
-        })
-    events = attention_engine.build_attention_events(rows, holdings=holdings.keys())
+    events = canonical_alerts.events(tickers, rules=rules, markets=markets, holdings=holdings.keys(), now=now)
     return [{**event, "event_id": event.get("event_id") or event.get("id")} for event in events]
 
 

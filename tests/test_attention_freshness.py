@@ -7,7 +7,7 @@ import attention_engine
 def events(age, action="enter_now", profile=None, changes=(), trust=None, holdings=None):
     receipt = {"action": action, "price": 100, "captured_at": (datetime.now(timezone.utc) - age).isoformat(),
                "invalidation": {"price": 90}, "change_summary": list(changes), "data_trust": trust or {}}
-    markets = {"DEMO": {"price": 100, "security_profile": profile or {}}}
+    markets = {"DEMO": {"price": 100, "updated_at": receipt["captured_at"], "security_profile": profile or {}}}
     return {e["kind"] for e in api_repository._attention_events(
         ["DEMO"], rules={"DEMO": {"decision_receipt": receipt}}, markets=markets, holdings=holdings or {})}
 

@@ -34,7 +34,7 @@ import yfinance as yf
 import certifi
 
 import backend_layer as backend
-import attention_engine
+import canonical_alerts
 import decision_contract
 import engine_candidates
 import data_trust
@@ -821,29 +821,12 @@ def queue_daily_user_digests(*, now: datetime | None = None) -> dict:
         recipient = str(preferences.get("email") or "").strip().lower()
         tickers = [str(t).upper().strip() for t in state.get("watchlist", []) if str(t or "").strip()]
         holdings = (state.get("holdings") or {}).keys() if isinstance(state.get("holdings"), dict) else []
-        snapshots = state.get("ticker_snapshots") if isinstance(state.get("ticker_snapshots"), dict) else {}
-        rows = []
-        for ticker in tickers:
-            snapshot = snapshots.get(ticker) if isinstance(snapshots.get(ticker), dict) else {}
-            market = snapshot.get("market") if isinstance(snapshot.get("market"), dict) else {}
-            meta = snapshot.get("meta") if isinstance(snapshot.get("meta"), dict) else {}
-            receipt = snapshot.get("decision_receipt") if isinstance(snapshot.get("decision_receipt"), dict) else {}
-            trigger = market.get("trigger_monitor") if isinstance(market.get("trigger_monitor"), dict) else {}
-            invalidation = receipt.get("invalidation") if isinstance(receipt.get("invalidation"), dict) else {}
-            rows.append({
-                "ticker": ticker,
-                "action": _normalize_action_key(market.get("action") or receipt.get("action")),
-                "price": market.get("last") or market.get("price"),
-                "receipt": receipt,
-                "invalidation_price": invalidation.get("price") or market.get("stop"),
-                "trigger_status": trigger.get("status"),
-                "trigger_detail": trigger.get("detail") or trigger.get("label"),
-                "distance_pct": trigger.get("distance_pct"),
-                "earnings_days": meta.get("earnings_days"),
-            })
-        events = attention_engine.build_attention_events(
-            rows,
+        events = canonical_alerts.events(
+            tickers,
+            rules=backend.read_json_table_many("rule_outputs", tickers),
+            markets=backend.read_json_table_many("market_snapshots", tickers),
             holdings=holdings,
+            now=current,
             logic_alerts=logic_alerts,
         )
         digest = notification_engine.build_digest(user_id, events, day=eastern.date())
