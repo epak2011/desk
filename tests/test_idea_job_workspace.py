@@ -18,7 +18,8 @@ def test_idea_job_keeps_edits_made_while_it_ran(mode):
     def save(cur, user_id, value):
         store["state"] = copy.deepcopy(value)
 
-    with mock.patch.object(worker.backend, "db_connection", return_value=mock.MagicMock()), \
+    connection = mock.MagicMock()
+    with mock.patch.object(worker.backend, "db_connection", return_value=connection), \
             mock.patch.object(worker.user_state_store, "load", side_effect=lambda cur, uid: copy.deepcopy(store["state"])), \
             mock.patch.object(worker.user_state_store, "save", side_effect=save), \
             mock.patch.object(worker, "_api_key", return_value="fixture"), \
@@ -31,3 +32,4 @@ def test_idea_job_keeps_edits_made_while_it_ran(mode):
     assert state["idea_discovery_runs"][0]["result"]["candidates"] == [{"ticker": "DEMO"}]
     assert state.get("_revision") != "before"
     assert result["run_id"]
+    connection.__enter__.return_value.transaction.assert_called_once()

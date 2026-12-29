@@ -2012,7 +2012,7 @@ def process_job(job: dict) -> dict:
                 raise ValueError("Saved idea screen was not found.")
             result = target.get("result") if isinstance(target.get("result"), dict) else {}
             candidates = _enrich_idea_candidates(result.get("candidates") or [], refresh=True)
-            with backend.db_connection() as conn:
+            with backend.db_connection() as conn, conn.transaction():
                 with conn.cursor() as cur:
                     state, runs = _locked_idea_state(cur, user_id)
                     target = next((row for row in runs if str(row.get("run_id") or "") == run_id), None)
@@ -2038,7 +2038,7 @@ def process_job(job: dict) -> dict:
             "result": result,
             "metrics_refreshed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         }
-        with backend.db_connection() as conn:
+        with backend.db_connection() as conn, conn.transaction():
             with conn.cursor() as cur:
                 state, runs = _locked_idea_state(cur, user_id)
                 state["idea_discovery_runs"] = [run, *runs][:8]
