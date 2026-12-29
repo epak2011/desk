@@ -115,7 +115,7 @@ def render(snapshot, *, app_url, unsubscribe_url):
     date_str = stamp.strftime('%a, %b %d %Y')
     explanation = snapshot.get('why_today_fallback') or snapshot.get('why_today') or 'Current market context unavailable.'
     outlook = {'hold_off': 'Be selective', 'enter': 'Enter selectively', 'enter_now': 'Enter selectively',
-               'avoid': 'Avoid new exposure', 'watch': 'Watch for now', 'accumulate': 'Accumulate gradually'}.get(
+               'avoid': 'Avoid new exposure', 'wait': 'Wait', 'watch': 'Watch for now', 'accumulate': 'Accumulate gradually'}.get(
                    str(snapshot.get('opportunity_action') or '').lower(), 'Unavailable')
     timing_display = 'Wait for a pullback' if str(timing).lower() == 'pullback watch' else str(timing)
     change_display = {'unchanged': 'No change', 'improved': 'Improved', 'deteriorated': 'Deteriorated'}.get(
