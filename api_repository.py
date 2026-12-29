@@ -308,6 +308,30 @@ def workspace(user_id: str) -> dict[str, Any]:
     return payload
 
 
+NOTIFICATION_FLAGS = ("delivery_enabled", "daily_digest", "high_priority", "market_briefing")
+
+
+def _validated_notification_preferences(user_id: str, preferences: Any) -> dict[str, Any]:
+    """Delivery queries read these values for every user, so reject malformed input."""
+    if not isinstance(preferences, dict):
+        raise ValueError("Notification preferences must be an object.")
+    clean = dict(preferences)
+    for flag in NOTIFICATION_FLAGS:
+        if flag in clean and not isinstance(clean[flag], bool):
+            raise ValueError(f"Notification preference {flag} must be true or false.")
+    email = clean.get("email", "")
+    if email is None:
+        email = ""
+    if not isinstance(email, str):
+        raise ValueError("Notification email must be text.")
+    email = email.strip().lower()
+    if "email" in clean:
+        clean["email"] = email
+    if clean.get("delivery_enabled") and (not email or backend_layer.verified_email_account(email) != str(user_id)):
+        raise ValueError("Email delivery requires the verified address on this account.")
+    return clean
+
+
 def patch_workspace(user_id: str, patch: dict[str, Any]) -> dict[str, Any]:
     patch = patch if isinstance(patch, dict) else {}
     state = _workspace_state(user_id)
@@ -319,6 +343,8 @@ def patch_workspace(user_id: str, patch: dict[str, Any]) -> dict[str, Any]:
     for key in WORKSPACE_FIELDS:
         if key in patch:
             updated[key] = patch[key]
+    if "notification_preferences" in patch:
+        updated["notification_preferences"] = _validated_notification_preferences(user_id, patch["notification_preferences"])
     updated["_revision"] = _revision(updated)
     with backend_layer.db_connection() as conn:
         with conn.cursor() as cur:
