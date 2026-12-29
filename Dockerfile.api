@@ -19,7 +19,7 @@ COPY market_news.py macro_reconciliation.py market_briefing_sources.py legacy_em
 COPY engine_evaluation.py outcome_store.py ./
 COPY backtest_store.py ./
 COPY research_reliability.py ./
-COPY strategy_research.py standalone_research.py etf_research.py fund_simulator.py fund_expenses.py ./
+COPY strategy_research.py standalone_research.py etf_research.py fund_simulator.py tqqq_timing.py fund_expenses.py ./
 COPY pullback_research.py valuation_research.py ./
 COPY published_strategy_research.py five_strategy_replication.py academic_stock_research.py momentum_research.py strategy_coverage.py january_comparison.py ./
 COPY research_artifacts/ ./research_artifacts/

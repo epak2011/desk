@@ -17,6 +17,7 @@ import strategy_research
 import standalone_research
 import etf_research
 import strategy_coverage
+import tqqq_timing
 import fund_simulator
 import pullback_research
 import valuation_research
@@ -433,6 +434,18 @@ def index_pullback_cohorts(request: Request, ticker: str='QQQ', years: int=3, th
         _http_error(request, 422, "invalid_scope", str(exc))
     except strategy_research.ResearchUnavailable as exc:
         _http_error(request, 503, "research_unavailable", str(exc))
+
+
+@app.get("/v1/strategies/tqqq-timing")
+def tqqq_entry_timing(request: Request):
+    try:return tqqq_timing.snapshot()
+    except strategy_research.ResearchUnavailable as exc:_http_error(request,503,"research_unavailable",str(exc))
+
+@app.get("/v1/strategies/tqqq-timing/cohorts")
+def tqqq_entry_cohorts(request: Request,basis: str="QQQ",horizon: int=5,threshold: int=10,era: str="all"):
+    try:return tqqq_timing.cohorts(basis,horizon,threshold,era)
+    except ValueError as exc:_http_error(request,422,"invalid_research_scenario",str(exc))
+    except strategy_research.ResearchUnavailable as exc:_http_error(request,503,"research_unavailable",str(exc))
 
 
 @app.get("/v1/strategies/funds")

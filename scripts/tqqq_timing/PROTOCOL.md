@@ -1,0 +1,16 @@
+# TQQQ entry timing — fixed protocol v1
+
+Frozen before this run's outcomes, 2026-12-28. Research only; no live trades or rule activation.
+
+$10,000 cash once, zero external transaction costs, taxes and cash yield. Use retained actual fund OHLC/adjusted closes through December 18, 2026. No synthetic pre-inception TQQQ. Fund expenses and financing are embedded. Split-adjusted Open × Adj Close / Close is the distribution-adjusted opening execution index; terminal and intermediate valuations use adjusted closes. This assumes distributions reinvested and is not a historical share/cash tax ledger. Observations available only from 2010-02-11 for TQQQ.
+
+## Prior-year condition
+January entry at first observed open, using the PREVIOUS completed calendar year's total return. Primary label from QQQ; TQQQ own label reported separately. Negative < -5%; flat [-5%, +5%]; positive > +5%. Missing complete prior-year data excludes that label, not substitutes a partial year. Retain yearly cohorts and matched immediate QQQ/SPY returns. Horizons 1,3,5,10 calendar years, valued at last observed close on/before the origin anniversary, only if the anniversary has matured by the source cutoff.
+
+## Pullback waiting policy
+Monthly cash origins: first observed session of each month from January 2011. Signal is a completed close, fill following observed OPEN, never same-close fill. Threshold grid fixed at 5,10,15,20,25,30,35,40,45,50 percent. Primary drawdown is QQQ split-adjusted Close relative to trailing 252-session closing high (including signal day); separate sensitivity uses TQQQ itself. A condition already active at the preceding session permits origin-open entry. Otherwise wait for first qualifying close and buy at next open. Hold to the SAME origin-relative anniversary endpoint; do not grant delayed buys extra holding time. If never triggered, remain cash $10,000, included in all denominators. No sales before terminal valuation. QQQ and SPY buy at original origin open, not delayed entry. Immediate TQQQ is the primary timing comparison.
+
+## Outputs and interpretation
+Every mature origin, signal/fill/end dates, waiting sessions, threshold/basis, $10k ending wealth, returns, daily-close drawdown (including opening capital), and first recovery of initial capital after an observed loss; unrecovered paths explicitly null. Summary sample sizes, mean/median/p10/p90/min returns, loss frequency, worst drawdown, median wealth, better/same/worse counts and percentages versus immediate TQQQ, QQQ and SPY (same tolerance $0.01), including never-triggered outcomes. Calendar origin-year summaries and fixed early origins 2011–2017 versus later 2018–2026. These are descriptive era splits, not untouched holdouts. Missing full horizons excluded with coverage counts. Overlapping windows highly dependent; especially 10-year results have few distinct eras. No threshold selected as a reliable future winner and no paid models. Save source hashes, protocol hash, code and results. No performance values edited by hand.
+
+Coverage clarification: the 252-session signal window uses each index's own available preceding history, not only common execution sessions. Exclude an origin/basis with fewer than 252 observations at the preceding close and disclose these exclusions; do not treat unknown drawdown as no signal.

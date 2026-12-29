@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "independent_engine": "pandas rolling windows + vector wealth arithmetic",
+  "cohorts_checked": 10720,
+  "prior_year_records_checked": 86,
+  "artifact_sha256": "f6bf2a10d385a4e2d076b111f5ba9159f2b422f0ac5ad59b3de754ceff68a1e2"
+}
