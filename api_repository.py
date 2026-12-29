@@ -417,7 +417,10 @@ def set_watchlist_ticker(user_id: str, ticker: str, *, present: bool) -> dict[st
         tickers.append(ticker)
     if not present:
         tickers = [item for item in tickers if item != ticker]
-    return patch_workspace(user_id, {"watchlist": tickers, "revision": state["_revision"]}) and watchlist(user_id)
+    patch_workspace(user_id, {"watchlist": tickers, "revision": state["_revision"]})
+    if present:
+        backend_layer.sync_watchlist_assets([ticker])
+    return watchlist(user_id)
 
 
 def _utc_stamp(value):
