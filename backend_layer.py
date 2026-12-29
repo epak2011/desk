@@ -441,7 +441,7 @@ def claim_notifications(*, limit: int = 10, max_attempts: int = 3) -> list[dict[
                     FROM notification_outbox n0
                     WHERE EXISTS (SELECT 1 FROM user_app_state u WHERE u.user_id = n0.user_id
                         AND LOWER(u.value->'notification_preferences'->>'email') = LOWER(n0.recipient)
-                        AND COALESCE((u.value->'notification_preferences'->>'delivery_enabled')::boolean, FALSE))
+                        AND LOWER(u.value->'notification_preferences'->>'delivery_enabled') IN ('true', 't', 'yes', 'y', 'on', '1'))
                       AND (status IN ('queued', 'retry') OR (status = 'sending' AND started_at < NOW() - INTERVAL '5 minutes'))
                       AND (expires_at IS NULL OR expires_at > NOW())
                       AND created_at > NOW() - INTERVAL '23 hours'
@@ -541,8 +541,8 @@ def notification_users(*, channel: str = "daily_digest") -> list[dict[str, Any]]
                 """
                 SELECT user_id::text, value
                 FROM user_app_state
-                WHERE COALESCE((value->'notification_preferences'->>%s)::boolean, FALSE) = TRUE
-                  AND COALESCE(value->'notification_preferences'->>'delivery_enabled', 'false')::boolean = TRUE
+                WHERE LOWER(value->'notification_preferences'->>%s) IN ('true', 't', 'yes', 'y', 'on', '1')
+                  AND LOWER(value->'notification_preferences'->>'delivery_enabled') IN ('true', 't', 'yes', 'y', 'on', '1')
                   AND COALESCE(value->'notification_preferences'->>'email', '') <> ''
                 """,
                 (channel,),
