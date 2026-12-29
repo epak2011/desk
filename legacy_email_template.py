@@ -213,6 +213,8 @@ def render(snapshot, *, app_url, unsubscribe_url):
         if metric.get('btc_dominance_is_estimate'): content += paragraph('Positioning uses estimated dominance; live dominance confirmation unavailable.', 'font-size:10px;color:#586A86;')
         body += card('Crypto', content)
     dates = paragraph('Dates below identify the underlying observations. Monthly figures describe their observation month, not today’s release.', 'font-size:11px;color:#586A86;margin-bottom:8px;')
+    if snapshot.get('snapshot_id'):
+        dates += paragraph(f"Snapshot {snapshot['snapshot_id']} · Captured {stamp.strftime('%I:%M %p %Z')}", 'font-size:11px;color:#586A86;margin-bottom:8px;')
     body += card('Source dates and freshness', dates + observation_dates(assets, macro))
     alerts = [f'{label} FIRING' for label,key in [('T1','t1_ism'),('T2','t2_unemployment'),('T3','t3_hy_oas')] if signals.get(key) == 'FIRING']
     alert_bar = f'<div style="background:#B52F40;padding:10px 20px;text-align:center;font-size:13px;font-weight:700;color:#fff;">ALERT: {e(" · ".join(alerts))}</div>' if alerts else ''
