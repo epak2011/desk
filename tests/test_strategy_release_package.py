@@ -35,6 +35,7 @@ import api_service, strategy_research
 assert Path(api_service.__file__).parent == Path.cwd()
 assert Path(strategy_research.__file__).parent == Path.cwd()
 client = TestClient(api_service.app)
+assert client.get('/v1/strategies/published-research/replication').status_code == 200
 funds = client.post('/v1/strategies/funds/compare', json={'amount':10000})
 assert funds.status_code == 200, funds.text
 assert all(r['contributions'] == 10000 for r in funds.json()['results'])

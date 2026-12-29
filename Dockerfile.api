@@ -21,7 +21,7 @@ COPY backtest_store.py ./
 COPY research_reliability.py ./
 COPY strategy_research.py standalone_research.py etf_research.py fund_simulator.py fund_expenses.py ./
 COPY pullback_research.py valuation_research.py ./
-COPY published_strategy_research.py academic_stock_research.py momentum_research.py strategy_coverage.py january_comparison.py ./
+COPY published_strategy_research.py five_strategy_replication.py academic_stock_research.py momentum_research.py strategy_coverage.py january_comparison.py ./
 COPY research_artifacts/ ./research_artifacts/
 COPY validation_engine.py validation_stats.py validation_store.py validation_protocol.py ./
 COPY validation_capture.py validation_ingest.py validation_execution.py ./
@@ -38,3 +38,6 @@ USER apiuser
 
 EXPOSE 8000
 CMD ["sh", "-c", "uvicorn api_service:app --host 0.0.0.0 --port ${PORT}"]
+
+COPY research/five-strategy-tests-v1/ ./research/five-strategy-tests-v1/
+COPY scripts/published_suite/run_suite.py ./scripts/published_suite/

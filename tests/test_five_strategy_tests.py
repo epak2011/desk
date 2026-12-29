@@ -57,3 +57,40 @@ def test_archived_hold_and_spy_counts_are_unchanged():
         assert row["vs_hold"] == old["vs_hold"]
         assert row["vs_spy"] == old["vs_spy"]
         assert row["strategy_final_value"] == old["strategy_final_value"]
+
+def test_reviewed_replication_reconciles_all_controls_and_periods():
+    import five_strategy_replication as published
+    d=published.snapshot()
+    assert len(d['windows'])==3
+    for w in d['windows']:
+        for r in w['results']:
+            assert r['annual'][0]['year']==int(w['start'][:4])
+            for key in ['strategy','hold','spy','qqq']:
+                assert abs(r['points'][-1][key]-r[key+'_final_value'])<1e-6
+            for key in ['hold','spy','qqq']:
+                c=r['vs_'+key];assert c['better']+c['same']+c['worse']==len(r['annual'])
+    assert d['research_only'] and not d['eligible_to_implement']
+
+
+def test_reviewed_replication_rejects_changed_export():
+    import shutil,tempfile
+    from unittest.mock import patch
+    import five_strategy_replication as published
+    from strategy_research import ResearchUnavailable
+    with tempfile.TemporaryDirectory() as folder:
+        dest=Path(folder)/'evidence';shutil.copytree(published.DATA,dest)
+        (dest/'annual-gaps.csv').write_text('changed')
+        published._snapshot.cache_clear()
+        with patch.object(published,'DATA',dest):
+            try:published.snapshot()
+            except ResearchUnavailable:pass
+            else:raise AssertionError('Changed export was accepted')
+        published._snapshot.cache_clear()
+
+
+def test_reviewed_replication_public_api():
+    from fastapi.testclient import TestClient
+    from api_service import app
+    r=TestClient(app).get('/v1/strategies/published-research/replication')
+    assert r.status_code==200
+    assert r.json()['study_id']=='five_strategy_replication_v1'
