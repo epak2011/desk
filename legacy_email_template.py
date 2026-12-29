@@ -115,14 +115,19 @@ def render(snapshot, *, app_url, unsubscribe_url):
     date_str = stamp.strftime('%a, %b %d %Y')
     explanation = snapshot.get('why_today_fallback') or snapshot.get('why_today') or 'Current market context unavailable.'
     outlook = {'hold_off': 'Be selective', 'enter': 'Enter selectively', 'enter_now': 'Enter selectively',
-               'avoid': 'Avoid new exposure', 'watch': 'Watch for now', 'accumulate': 'Accumulate gradually'}.get(
+               'avoid': 'Avoid new exposure', 'wait': 'Wait', 'watch': 'Watch for now', 'accumulate': 'Accumulate gradually'}.get(
                    str(snapshot.get('opportunity_action') or '').lower(), 'Unavailable')
     timing_display = 'Wait for a pullback' if str(timing).lower() == 'pullback watch' else str(timing)
     change_display = {'unchanged': 'No change', 'improved': 'Improved', 'deteriorated': 'Deteriorated'}.get(
         str(snapshot.get('change_label') or '').lower(), snapshot.get('change_label') or 'Comparison unavailable')
-    cycle = (crypto.get('cycle') or {}).get('label') or 'Unavailable'
+    # Same published economic signals the Market Outlook page shows; crypto stays in its own card.
+    manufacturing = {'CLEAR': 'Manufacturing expansion', 'WARNING': 'Manufacturing contraction'}
+    employment = {'CLEAR': 'No unemployment trigger', 'APPROACHING': 'Unemployment pressure building',
+                  'FIRING': 'Unemployment trigger active', 'RETREATING': 'Unemployment pressure easing'}
+    backdrop = ' · '.join(filter(None, (manufacturing.get(str(signals.get('t1_ism') or '').upper()),
+                                         employment.get(str(signals.get('t2_unemployment') or '').upper())))) or 'Unavailable'
     cells = [('Longer-term outlook · 2–12 weeks', outlook), ('Near-term timing · days–2 weeks', timing_display),
-             ('Since the last update', change_display), ('Background context · crypto cycle', cycle)]
+             ('Since the last update', change_display), ('Background context · economic backdrop', backdrop)]
     grid = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;margin-bottom:12px;">'
     for index in (0, 2):
         grid += '<tr>'
@@ -208,6 +213,8 @@ def render(snapshot, *, app_url, unsubscribe_url):
         if metric.get('btc_dominance_is_estimate'): content += paragraph('Positioning uses estimated dominance; live dominance confirmation unavailable.', 'font-size:10px;color:#586A86;')
         body += card('Crypto', content)
     dates = paragraph('Dates below identify the underlying observations. Monthly figures describe their observation month, not today’s release.', 'font-size:11px;color:#586A86;margin-bottom:8px;')
+    if snapshot.get('snapshot_id'):
+        dates += paragraph(f"Snapshot {snapshot['snapshot_id']} · Captured {stamp.strftime('%I:%M %p %Z')}", 'font-size:11px;color:#586A86;margin-bottom:8px;')
     body += card('Source dates and freshness', dates + observation_dates(assets, macro))
     alerts = [f'{label} FIRING' for label,key in [('T1','t1_ism'),('T2','t2_unemployment'),('T3','t3_hy_oas')] if signals.get(key) == 'FIRING']
     alert_bar = f'<div style="background:#B52F40;padding:10px 20px;text-align:center;font-size:13px;font-weight:700;color:#fff;">ALERT: {e(" · ".join(alerts))}</div>' if alerts else ''

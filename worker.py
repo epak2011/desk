@@ -1262,6 +1262,22 @@ def _capture_entry_event(ticker, hist, bench):
             "reason": journal.get("reason", "No observed crossing yet.")}), status
 
 
+def _served_decision_receipt(ticker: str, rule_payload: dict) -> dict:
+    """Build the receipt the API serves, with data trust and changes since the last one."""
+    try:
+        prior = (backend.read_json_table("rule_outputs", ticker) or {}).get(ticker) or {}
+    except Exception:
+        prior = {}
+    previous = prior.get("decision_receipt") if isinstance(prior, dict) else None
+    return decision_contract.build_decision_receipt(
+        ticker,
+        {**rule_payload, "trigger_summary": _trigger_summary(rule_payload),
+         "data_trust": data_trust.assess_decision_data(rule_payload)},
+        engine_version=RULE_ENGINE_VERSION,
+        previous=previous if isinstance(previous, dict) else None,
+    )
+
+
 def refresh_market_snapshot(ticker: str, bench=None) -> dict:
     ticker = str(ticker or "").upper().strip()
     if not ticker:
@@ -1282,11 +1298,7 @@ def refresh_market_snapshot(ticker: str, bench=None) -> dict:
     trigger = rule_payload.get("trigger") or {}
     if isinstance(trigger, dict):
         rule_payload["trigger_summary"] = trigger.get("summary")
-    receipt = decision_contract.build_decision_receipt(
-        ticker,
-        {**rule_payload, "trigger_summary": _trigger_summary(rule_payload)},
-        engine_version=RULE_ENGINE_VERSION,
-    )
+    receipt = _served_decision_receipt(ticker, rule_payload)
     consistency = decision_contract.receipt_consistency(ticker, {
         "receipt": receipt,
         "rule_output": {**rule_payload, "rule_engine_version": RULE_ENGINE_VERSION},
@@ -1326,11 +1338,7 @@ def _fresh_tactical_state(ticker: str) -> tuple[dict, dict]:
     trigger = rule_payload.get("trigger") or {}
     if isinstance(trigger, dict):
         rule_payload["trigger_summary"] = trigger.get("summary")
-    receipt = decision_contract.build_decision_receipt(
-        ticker,
-        {**rule_payload, "trigger_summary": _trigger_summary(rule_payload)},
-        engine_version=RULE_ENGINE_VERSION,
-    )
+    receipt = _served_decision_receipt(ticker, rule_payload)
     consistency = decision_contract.receipt_consistency(ticker, {
         "receipt": receipt,
         "rule_output": {**rule_payload, "rule_engine_version": RULE_ENGINE_VERSION},
@@ -1969,6 +1977,15 @@ def _enrich_idea_candidates(candidates: list[dict], *, refresh: bool = False) ->
     return enriched
 
 
+def _locked_idea_state(cur, user_id: str) -> tuple[dict, list]:
+    """Re-read the workspace under a row lock so concurrent edits survive."""
+    cur.execute("SELECT 1 FROM user_app_state WHERE user_id = %s::uuid FOR UPDATE", (user_id,))
+    state = dict(user_state_store.load(cur, user_id) or {})
+    state.pop("_revision", None)
+    runs = state.get("idea_discovery_runs") if isinstance(state.get("idea_discovery_runs"), list) else []
+    return state, list(runs)
+
+
 def process_job(job: dict) -> dict:
     job_type = job.get("job_type")
     ticker = job.get("ticker")
@@ -1992,37 +2009,46 @@ def process_job(job: dict) -> dict:
         query = str(payload.get("query") or "").strip()
         user_id = str(payload.get("user_id") or "").strip()
         mode = str(payload.get("mode") or "generate")
-        with backend.db_connection() as conn:
-            with conn.cursor() as cur:
-                state = user_state_store.load(cur, user_id) or {}
-                runs = state.get("idea_discovery_runs") if isinstance(state.get("idea_discovery_runs"), list) else []
-                if mode == "metrics_refresh":
-                    run_id = str(payload.get("run_id") or "")
+        if mode == "metrics_refresh":
+            run_id = str(payload.get("run_id") or "")
+            with backend.db_connection() as conn:
+                with conn.cursor() as cur:
+                    state = user_state_store.load(cur, user_id) or {}
+            runs = state.get("idea_discovery_runs") if isinstance(state.get("idea_discovery_runs"), list) else []
+            target = next((row for row in runs if str(row.get("run_id") or "") == run_id), None)
+            if target is None:
+                raise ValueError("Saved idea screen was not found.")
+            result = target.get("result") if isinstance(target.get("result"), dict) else {}
+            candidates = _enrich_idea_candidates(result.get("candidates") or [], refresh=True)
+            with backend.db_connection() as conn, conn.transaction():
+                with conn.cursor() as cur:
+                    state, runs = _locked_idea_state(cur, user_id)
                     target = next((row for row in runs if str(row.get("run_id") or "") == run_id), None)
                     if target is None:
                         raise ValueError("Saved idea screen was not found.")
-                    result = target.get("result") if isinstance(target.get("result"), dict) else {}
-                    result["candidates"] = _enrich_idea_candidates(
-                        result.get("candidates") or [], refresh=True,
-                    )
+                    result = dict(target.get("result") if isinstance(target.get("result"), dict) else {})
+                    result["candidates"] = candidates
                     target["result"] = result
                     target["metrics_refreshed_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
                     state["idea_discovery_runs"] = runs
                     user_state_store.save(cur, user_id, state)
-                    return {"run_id": run_id, "candidate_count": len(result["candidates"]), "metrics_refreshed": True}
+            return {"run_id": run_id, "candidate_count": len(candidates), "metrics_refreshed": True}
 
-                result = idea_discovery.generate(query, payload.get("universe"), _api_key())
-                result["candidates"] = _enrich_idea_candidates(
-                    result.get("candidates") or [], refresh=True,
-                )
-                run = {
-                    "run_id": uuid.uuid4().hex,
-                    "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                    "query": query,
-                    "universe": payload.get("universe") or "",
-                    "result": result,
-                    "metrics_refreshed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                }
+        result = idea_discovery.generate(query, payload.get("universe"), _api_key())
+        result["candidates"] = _enrich_idea_candidates(
+            result.get("candidates") or [], refresh=True,
+        )
+        run = {
+            "run_id": uuid.uuid4().hex,
+            "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "query": query,
+            "universe": payload.get("universe") or "",
+            "result": result,
+            "metrics_refreshed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        }
+        with backend.db_connection() as conn, conn.transaction():
+            with conn.cursor() as cur:
+                state, runs = _locked_idea_state(cur, user_id)
                 state["idea_discovery_runs"] = [run, *runs][:8]
                 user_state_store.save(cur, user_id, state)
         return {"query": query, "run_id": run["run_id"], "candidate_count": len(result.get("candidates") or [])}

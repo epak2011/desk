@@ -48,6 +48,38 @@ class AttentionEngineTests(unittest.TestCase):
         }])
         self.assertEqual(events, [])
 
+    def test_untrusted_data_never_emits_actionable_price_events(self):
+        for trust in [
+            {"status": "blocked"}, {"executable": False},
+            {"freshness": "expired"}, {"freshness": "STALE"},
+            {"freshness": "blocked"}, {"price_age_kind": "stale"},
+            {"price_age_kind": "unavailable"},
+        ]:
+            with self.subTest(trust=trust):
+                events = attention_engine.build_attention_events([{
+                    "ticker": "AAPL", "action": "enter_now", "market_fresh": True,
+                    "price": 90, "invalidation_price": 95, "trigger_status": "now",
+                    "receipt": {"data_trust": trust},
+                }])
+                self.assertFalse({e["kind"] for e in events} & {
+                    "trigger_fired", "invalidation", "near_trigger",
+                })
+
+    def test_blocked_near_trigger_suppressed_but_data_warning_remains(self):
+        events = attention_engine.build_attention_events([{
+            "ticker": "AAPL", "action": "watch", "market_fresh": True,
+            "trigger_status": "near", "distance_pct": 1,
+            "receipt": {"data_trust": {"status": "blocked"}},
+        }])
+        self.assertEqual({e["kind"] for e in events}, {"data_blocked"})
+
+    def test_degraded_executable_context_keeps_valid_price_events(self):
+        events = attention_engine.build_attention_events([{
+            "ticker": "AAPL", "action": "enter_now", "market_fresh": True,
+            "receipt": {"data_trust": {"status": "degraded", "executable": True}},
+        }])
+        self.assertIn("trigger_fired", {e["kind"] for e in events})
+
     def test_old_action_change_is_removed(self):
         events = attention_engine.build_attention_events([{
             "ticker": "PLTR", "action": "watch", "receipt_age_days": 3,

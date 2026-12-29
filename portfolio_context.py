@@ -37,7 +37,7 @@ def portfolio_recommendation(
         held_ticker = str(held_ticker).upper()
         holding = holding if isinstance(holding, dict) else {}
         shares = _number(holding.get("shares"), 0) or 0
-        price = _number(prices.get(held_ticker)) or _number(holding.get("entry_price"), 0) or 0
+        price = _number(prices.get(held_ticker)) or _number(holding.get("entry_price"), 0) or _number(holding.get("average_cost"), 0) or 0
         position_values[held_ticker] = max(0, shares * price)
     current_value = position_values.get(ticker, 0)
     current_weight = current_value / account if account else 0

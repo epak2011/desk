@@ -196,6 +196,15 @@ def request_research(ticker: str, user_id: str) -> dict[str, Any]:
             "poll_url": f"/v1/analysis-requests/{job_id}"}
 
 
+def _decision_is_current(ticker: str, receipt: dict[str, Any]) -> bool:
+    """Reuse a saved decision only while it is current for the market session."""
+    import market_freshness
+    issued = market_freshness.parse_timestamp(receipt.get("captured_at"))
+    if issued is None or issued.tzinfo is None or issued > datetime.now(timezone.utc):
+        return False
+    return bool(market_freshness.snapshot_freshness(ticker, issued)["fresh"])
+
+
 def request_decision(ticker: str, user_id: str) -> dict[str, Any]:
     """Return a saved decision immediately or queue canonical analysis work."""
     ticker = normalize_ticker(ticker)
@@ -203,7 +212,7 @@ def request_decision(ticker: str, user_id: str) -> dict[str, Any]:
         payload = decision(ticker)
     except NotFoundError:
         payload = None
-    if payload:
+    if payload and _decision_is_current(ticker, payload.get("decision") or {}):
         return {
             "status": "ready",
             "ticker": ticker,
@@ -290,7 +299,8 @@ def request_regime(user_id: str) -> dict[str, Any]:
 
 def regime_request(job_id: str, user_id: str) -> dict[str, Any]:
     job = backend_layer.get_job(job_id)
-    if not job or job.get("requested_by") != f"api:{user_id}" or job.get("job_type") != "market_regime_daily":
+    # Regime refreshes are deduplicated across requesters and carry only public market data.
+    if not job or job.get("job_type") != "market_regime_daily":
         raise NotFoundError("Market refresh request was not found.")
     status = str(job.get("status") or "queued").lower()
     result = {"status": status, "request_id": str(job["id"]), "poll_url": f"/v1/regime-requests/{job_id}"}
@@ -308,6 +318,30 @@ def workspace(user_id: str) -> dict[str, Any]:
     return payload
 
 
+NOTIFICATION_FLAGS = ("delivery_enabled", "daily_digest", "high_priority", "market_briefing")
+
+
+def _validated_notification_preferences(user_id: str, preferences: Any) -> dict[str, Any]:
+    """Delivery queries read these values for every user, so reject malformed input."""
+    if not isinstance(preferences, dict):
+        raise ValueError("Notification preferences must be an object.")
+    clean = dict(preferences)
+    for flag in NOTIFICATION_FLAGS:
+        if flag in clean and not isinstance(clean[flag], bool):
+            raise ValueError(f"Notification preference {flag} must be true or false.")
+    email = clean.get("email", "")
+    if email is None:
+        email = ""
+    if not isinstance(email, str):
+        raise ValueError("Notification email must be text.")
+    email = email.strip().lower()
+    if "email" in clean:
+        clean["email"] = email
+    if clean.get("delivery_enabled") and (not email or backend_layer.verified_email_account(email) != str(user_id)):
+        raise ValueError("Email delivery requires the verified address on this account.")
+    return clean
+
+
 def patch_workspace(user_id: str, patch: dict[str, Any]) -> dict[str, Any]:
     patch = patch if isinstance(patch, dict) else {}
     state = _workspace_state(user_id)
@@ -319,6 +353,8 @@ def patch_workspace(user_id: str, patch: dict[str, Any]) -> dict[str, Any]:
     for key in WORKSPACE_FIELDS:
         if key in patch:
             updated[key] = patch[key]
+    if "notification_preferences" in patch:
+        updated["notification_preferences"] = _validated_notification_preferences(user_id, patch["notification_preferences"])
     updated["_revision"] = _revision(updated)
     with backend_layer.db_connection() as conn:
         with conn.cursor() as cur:
@@ -407,7 +443,18 @@ def set_watchlist_ticker(user_id: str, ticker: str, *, present: bool) -> dict[st
         tickers.append(ticker)
     if not present:
         tickers = [item for item in tickers if item != ticker]
-    return patch_workspace(user_id, {"watchlist": tickers, "revision": state["_revision"]}) and watchlist(user_id)
+    patch_workspace(user_id, {"watchlist": tickers, "revision": state["_revision"]})
+    if present:
+        backend_layer.sync_watchlist_assets([ticker])
+    return watchlist(user_id)
+
+
+def _utc_stamp(value):
+    try:
+        stamp = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    return stamp if stamp.tzinfo else stamp.replace(tzinfo=timezone.utc)
 
 
 def _attention_events(
@@ -424,18 +471,34 @@ def _attention_events(
         receipt = rule.get("decision_receipt") if isinstance(rule.get("decision_receipt"), dict) else {}
         invalidation = receipt.get("invalidation") if isinstance(receipt.get("invalidation"), dict) else {}
         monitor = rule.get("trigger_monitor") if isinstance(rule.get("trigger_monitor"), dict) else {}
+        trigger = rule.get("trigger") if isinstance(rule.get("trigger"), dict) else {}
+        if not monitor and (rule.get("trigger_fired") or trigger.get("fired")):
+            monitor = {"status": "fired", "detail": rule.get("trigger_fired_reason") or trigger.get("fired_reason"),
+                       "sessions_ago": trigger.get("sessions_ago")}
+        now = datetime.now(timezone.utc)
+        issued = _utc_stamp(receipt.get("captured_at"))
+        age_days = (now - issued).total_seconds() / 86400 if issued else None
+        trust = receipt.get("data_trust") or {}
+        profile = market.get("security_profile") if isinstance(market.get("security_profile"), dict) else {}
+        earnings = _utc_stamp(profile.get("earnings_date"))
+        earnings_days = rule.get("earnings_days")
+        if earnings_days is None and earnings is not None:
+            earnings_days = (earnings.date() - now.date()).days
         rows.append({
             "ticker": ticker,
+            "receipt_age_days": age_days,
             "action": receipt.get("action") or rule.get("action"),
             "price": market.get("price") or market.get("last") or receipt.get("price"),
             "invalidation_price": invalidation.get("price"),
             "receipt": receipt,
-            "market_fresh": str((receipt.get("data_trust") or {}).get("freshness") or "").lower() != "stale",
+            "market_fresh": attention_engine.price_data_usable(
+                trust, market_fresh=age_days is not None and 0 <= age_days <= 4,
+            ),
             "trigger_status": monitor.get("status"),
             "trigger_detail": monitor.get("detail") or (receipt.get("trigger") or {}).get("text"),
             "distance_pct": monitor.get("distance_pct"),
-            "trigger_sessions_ago": rule.get("trigger_sessions_ago"),
-            "earnings_days": rule.get("earnings_days"),
+            "trigger_sessions_ago": rule.get("trigger_sessions_ago", monitor.get("sessions_ago")),
+            "earnings_days": earnings_days,
         })
     events = attention_engine.build_attention_events(rows, holdings=holdings.keys())
     return [{**event, "event_id": event.get("event_id") or event.get("id")} for event in events]
@@ -516,7 +579,7 @@ def portfolio(user_id: str) -> dict[str, Any]:
     for ticker in tickers:
         holding = holdings.get(ticker) if isinstance(holdings.get(ticker), dict) else {}
         shares = _pf_number(holding.get("shares"), 0) or 0
-        price = _pf_number(prices.get(ticker), _pf_number(holding.get("entry_price"), 0)) or 0
+        price = _pf_number(prices.get(ticker), _pf_number(holding.get("entry_price")) or _pf_number(holding.get("average_cost"), 0)) or 0
         position_values[ticker] = max(0.0, shares * price)
     gross_value = sum(position_values.values())
     largest_positions = sorted(
@@ -711,7 +774,11 @@ def system_health(user_id: str) -> dict[str, Any]:
         "coverage": coverage,
         "issues": issues,
         "issue_count": len(issues),
-        "worker_jobs": {"counts": job_counts, "recent": jobs},
+        "worker_jobs": {"counts": job_counts, "recent": [
+            {**{key: job.get(key) for key in ("id", "job_type", "status", "created_at", "started_at", "completed_at", "updated_at")},
+             "ticker": job.get("ticker") if job.get("ticker") in tickers else None}
+            for job in jobs
+        ]},
         "prospective_trial": trial,
         "research_provider": retry_health,
         "checks": {"external_market_calls": False, "external_ai_calls": False},
