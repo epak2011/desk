@@ -493,6 +493,22 @@ def fail_notification(row_id: str, error: str, *, retry: bool = True) -> None:
             )
 
 
+def sent_notification_count(digest_keys) -> int:
+    """Count outbox rows the provider accepted for these delivery keys."""
+    keys = list(dict.fromkeys(digest_keys))
+    if not keys:
+        return 0
+    ensure_backend_schema()
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT COUNT(*) FROM notification_outbox WHERE digest_key = ANY(%s) AND status = 'sent'",
+                (keys,),
+            )
+            row = cur.fetchone()
+            return int(row[0]) if row else 0
+
+
 def notification_outbox_health() -> dict[str, int]:
     ensure_backend_schema()
     with db_connection() as conn:
