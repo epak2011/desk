@@ -120,3 +120,22 @@ def test_captured_levels_use_nominal_units(monkeypatch):
     monkeypatch.setattr(runner.tactical, "apply_extension_execution_overlay", lambda s: s)
     out = runner.capture(spec(), {"DEMO": frame, "SPY": frame}, index[-2], "t")
     assert out["DEMO"]["stop"] == pytest.approx(90.0)
+
+
+def test_signal_engine_is_explicitly_identified():
+    import json
+    from pathlib import Path
+    root = Path(nominal.__file__).parent
+    frozen = json.loads((root / "research/forward-paper-110-v4.json").read_text())
+    draft = nominal.draft_protocol(frozen, root, registered_at="2026-12-29T22:00:00+00:00", starts_on="2026-12-30")
+    assert draft["signal_engine"] == nominal.SIGNAL_ENGINE
+    assert draft["signal_engine"]["current_app_parity"] is False
+    report = nominal.summary(draft, [])
+    assert report["signal_engine"] == nominal.SIGNAL_ENGINE
+    assert report["evidence_label"] == nominal.EVIDENCE_LABEL
+    days = nominal.catch_up(spec(), histories(provider([1, 1, 1, 1])), {}, [], recorded_at="t")
+    assert days[0]["signal_engine_id"] == nominal.SIGNAL_ENGINE["id"]
+    unlabeled = {k: v for k, v in draft.items() if k != "signal_engine"}
+    unlabeled["protocol_id"] = forward_paper.identity(unlabeled)
+    with pytest.raises(ValueError, match="signal engine"):
+        nominal.verify(unlabeled, root)

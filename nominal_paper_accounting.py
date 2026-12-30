@@ -19,6 +19,13 @@ import forward_paper
 VERSION = "nominal-split-accounting-v1"
 SOURCES = ("nominal_paper_accounting.py", "scripts/run_nominal_forward_paper.py",
            "forward_paper.py", "tactical.py", "position_policy.py")
+EVIDENCE_LABEL = "Separately versioned forward-paper ledger with corrected nominal split accounting"
+SIGNAL_ENGINE = {
+    "id": "tactical-legacy-positional-rs",
+    "implementation": "tactical.apply_extension_execution_overlay(tactical.compute(stock, SPY))",
+    "relative_strength": "positional bar alignment from frozen tactical.py",
+    "current_app_parity": False,
+}
 BAR_FIELDS = ("Open", "Close", "Dividends", "Stock Splits")
 RAW_FIELDS = ("Open", "High", "Low", "Close", "Volume", "Dividends", "Stock Splits")
 
@@ -49,6 +56,8 @@ def _require_version(spec):
 
 def verify(spec, root):
     _require_version(spec)
+    if spec.get("signal_engine") != SIGNAL_ENGINE:
+        raise ValueError(f"Protocol must declare signal engine {SIGNAL_ENGINE['id']}.")
     missing = set(SOURCES) - set(spec.get("source_sha256") or {})
     if missing:
         raise ValueError("Protocol does not freeze: " + ", ".join(sorted(missing)))
@@ -62,6 +71,7 @@ def draft_protocol(previous, root, *, registered_at, starts_on):
     spec.update(
         version=f"{previous['version']}+{VERSION}",
         accounting_version=VERSION,
+        signal_engine=dict(SIGNAL_ENGINE),
         registered_at=registered_at,
         starts_on=starts_on,
         prior_protocol_preserved=previous["protocol_id"],
@@ -122,6 +132,7 @@ def catch_up(spec, provider, signals, days, *, recorded_at, through=None):
         n = len(wallets)
         day = {
             "session": stamp, "recorded_at": recorded_at, "accounting_version": VERSION,
+            "signal_engine_id": SIGNAL_ENGINE["id"],
             "wallets": wallets, "passive": passive, "indexes": indexes,
             "missing_observations": n - len(observed),
             "raw_bars": {s: _bar(frame, session, RAW_FIELDS) for s, frame in raw.items()},
@@ -143,4 +154,6 @@ def summary(spec, days, *, missing_observations=0):
     _require_version(spec)
     report = forward_paper.summary(spec, days, missing_observations=missing_observations)
     report["accounting_version"] = VERSION
+    report["evidence_label"] = EVIDENCE_LABEL
+    report["signal_engine"] = dict(SIGNAL_ENGINE)
     return report

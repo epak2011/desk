@@ -3,6 +3,10 @@
 Usage: python scripts/run_nominal_forward_paper.py research/<new-protocol>.json
 This runner is not scheduled. It writes its own status key and leaves the
 frozen forward-paper ledger and its published report untouched.
+
+Signals come from the legacy ``tactical.compute`` named in
+``nominal_paper_accounting.SIGNAL_ENGINE``. They do not claim parity with the
+current app.
 """
 import json
 import sys
