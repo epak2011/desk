@@ -20,6 +20,8 @@ FEEDS = {
 }
 CALENDARS = {'BEA': 'https://www.bea.gov/news/schedule',
              'BLS': 'https://www.bls.gov/schedule/news_release/bls.ics'}
+# The HTML schedule covers one calendar year and can be empty in late December.
+BEA_ICS = 'https://www.bea.gov/news/schedule/ics/online-calendar-subscription.ics'
 
 class Text(HTMLParser):
     def __init__(self):
@@ -105,8 +107,8 @@ def parse_bea(document):
         rows.append(dict(event=row[2], starts_at=start.isoformat(), source='BEA', url=CALENDARS['BEA']))
     return rows
 
-def parse_bls(document):
-    if 'BEGIN:VCALENDAR' not in document: raise ValueError('BLS calendar unavailable')
+def parse_bls(document, source='BLS'):
+    if 'BEGIN:VCALENDAR' not in document: raise ValueError(f'{source} calendar unavailable')
     document = re.sub(r'\r?\n[ \t]', '', document)
     rows = []
     for block in document.split('BEGIN:VEVENT')[1:]:
@@ -124,8 +126,23 @@ def parse_bls(document):
                 start = datetime.strptime(value, '%Y%m%dT%H%M%S').replace(tzinfo=ET_ZONE)
             else: continue
         except ValueError: continue
-        rows.append(dict(event=title, starts_at=start.isoformat(), source='BLS', url=CALENDARS['BLS']))
+        rows.append(dict(event=title, starts_at=start.isoformat(), source=source, url=CALENDARS[source]))
     return rows
+
+def bea_events(document, now):
+    """Prefer the HTML schedule; use BEA's official calendar feed when it runs out."""
+    try: rows = parse_bea(document)
+    except ValueError: rows = []
+    horizon = now + timedelta(days=7)
+    starts = [datetime.fromisoformat(row['starts_at']) for row in rows]
+    if starts and (max(starts) >= horizon or horizon.year == max(starts).year):
+        return rows
+    try: feed = parse_bls(download(BEA_ICS), 'BEA')
+    except Exception: feed = []
+    if any(datetime.fromisoformat(row['starts_at']) >= now for row in feed):
+        return feed
+    if rows: return rows
+    raise ValueError('BEA calendar unavailable')
 
 def collect(now=None):
     now = now or datetime.now(timezone.utc)
@@ -138,10 +155,10 @@ def collect(now=None):
     news, events, coverage = [], [], {}
     for name, document, error in documents:
         try:
-            if error: raise ValueError(error)
+            if error and name != 'BEA': raise ValueError(error)
             if name in FEEDS: news.extend(parse_feed(document, name, now))
             else:
-                parsed = (parse_bea if name == 'BEA' else parse_bls)(document)
+                parsed = bea_events(document, now) if name == 'BEA' else parse_bls(document)
                 events.extend(parsed)
                 coverage[name] = 'verified'
         except Exception:

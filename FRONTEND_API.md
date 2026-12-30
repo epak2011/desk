@@ -14,7 +14,7 @@ product/build prompt is in `LOVABLE_HANDOFF.md`.
 - `GET /v1/decisions/{ticker}` → `decision_payload(...)`
 - `POST /v1/decisions/{ticker}/research/requests` → saved research or a queued current AI report (authenticated)
 - `GET /v1/attention` → `attention_payload(...)`
-- `GET /v1/regime` → `regime_payload(...)`
+- `GET /v1/regime` → `regime_payload(...)`. Optional `regime.score_explanation` breaks the saved score into points per input, the timing reason, nearby score thresholds, and the exact boundaries of the separate stress gauges (`gauge_rules`). It is omitted when it does not exactly match the saved score.
 - `GET/PATCH /v1/workspace` → `user_workspace_payload(...)` after verified auth
 - `GET /v1/watchlist` → `watchlist_payload(...)` after verified auth
 - `GET /v1/portfolio` → private holdings, position notes, and settings after verified auth
