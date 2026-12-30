@@ -903,7 +903,10 @@ def _download_history(ticker: str):
 
 
 def _download_benchmark():
-    return yf.download("SPY", period="2y", interval="1d", auto_adjust=True, progress=False, threads=False, timeout=10)
+    bench = yf.download("SPY", period="2y", interval="1d", auto_adjust=True, progress=False, threads=False, timeout=10)
+    if bench is not None:
+        bench.attrs["retrieved_at"] = datetime.now(timezone.utc).isoformat()
+    return bench
 
 
 def _flatten_yfinance(hist, ticker: str):
@@ -1263,21 +1266,32 @@ def _capture_entry_event(ticker, hist, bench):
             "reason": journal.get("reason", "No observed crossing yet.")}), status
 
 
-def _served_decision_receipt(ticker: str, rule_payload: dict, source_bar: dict | None = None) -> dict:
+def _benchmark_bar(bench) -> dict:
+    return {"date": _bar_date(bench.index[-1]),
+            "retrieved_at": bench.attrs.get("retrieved_at") or datetime.now(timezone.utc).isoformat()}
+
+
+def _served_decision_receipt(ticker: str, rule_payload: dict, source_bar: dict | None = None,
+                             benchmark_bar: dict | None = None) -> dict:
     """Build the receipt the API serves, with data trust and changes since the last one."""
     try:
         prior = (backend.read_json_table("rule_outputs", ticker) or {}).get(ticker) or {}
     except Exception:
         prior = {}
     previous = prior.get("decision_receipt") if isinstance(prior, dict) else None
+    source_bar = dict(source_bar or {"date": None, "retrieved_at": None})
+    benchmark_bar = dict(benchmark_bar or {"date": None, "retrieved_at": None})
+    trust = canonical_alerts.block_stale_sources(
+        data_trust.assess_decision_data(rule_payload), ticker, source_bar, benchmark_bar,
+        now=datetime.now(timezone.utc))
     receipt = decision_contract.build_decision_receipt(
         ticker,
-        {**rule_payload, "trigger_summary": _trigger_summary(rule_payload),
-         "data_trust": data_trust.assess_decision_data(rule_payload)},
+        {**rule_payload, "trigger_summary": _trigger_summary(rule_payload), "data_trust": trust},
         engine_version=RULE_ENGINE_VERSION,
         previous=previous if isinstance(previous, dict) else None,
     )
-    receipt["source_bar"] = dict(source_bar or {"date": None, "retrieved_at": None})
+    receipt["source_bar"] = source_bar
+    receipt["benchmark_source_bar"] = benchmark_bar
     return receipt
 
 
@@ -1302,7 +1316,8 @@ def refresh_market_snapshot(ticker: str, bench=None) -> dict:
     trigger = rule_payload.get("trigger") or {}
     if isinstance(trigger, dict):
         rule_payload["trigger_summary"] = trigger.get("summary")
-    receipt = _served_decision_receipt(ticker, rule_payload, market_payload.get("source_bar"))
+    receipt = _served_decision_receipt(ticker, rule_payload, market_payload.get("source_bar"),
+                                     _benchmark_bar(bench))
     consistency = decision_contract.receipt_consistency(ticker, {
         "receipt": receipt,
         "rule_output": {**rule_payload, "rule_engine_version": RULE_ENGINE_VERSION},
@@ -1313,7 +1328,8 @@ def refresh_market_snapshot(ticker: str, bench=None) -> dict:
     rule_payload["shadow_evaluations"] = _shadow_evaluations(rule_payload)
     backend.upsert_json_table("market_snapshots", "ticker", ticker, market_payload, source="yahoo")
     backend.upsert_json_table("rule_outputs", "ticker", ticker, rule_payload, source="rules")
-    logged = auto_log_rule_decision(ticker, rule_payload, source="worker_market_scan")
+    logged = (not canonical_alerts.sources_blocked(receipt.get("data_trust"))
+              and auto_log_rule_decision(ticker, rule_payload, source="worker_market_scan"))
     return {
         "ticker": ticker,
         "price": market_payload.get("price"),
@@ -1343,7 +1359,8 @@ def _fresh_tactical_state(ticker: str) -> tuple[dict, dict]:
     trigger = rule_payload.get("trigger") or {}
     if isinstance(trigger, dict):
         rule_payload["trigger_summary"] = trigger.get("summary")
-    receipt = _served_decision_receipt(ticker, rule_payload, market_payload.get("source_bar"))
+    receipt = _served_decision_receipt(ticker, rule_payload, market_payload.get("source_bar"),
+                                     _benchmark_bar(bench))
     consistency = decision_contract.receipt_consistency(ticker, {
         "receipt": receipt,
         "rule_output": {**rule_payload, "rule_engine_version": RULE_ENGINE_VERSION},
