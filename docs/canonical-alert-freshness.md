@@ -8,15 +8,20 @@ API alerts and the daily digest both use `canonical_alerts.py`, which reads `rul
 - Crypto (`-USD`, `-USDT`) is current for 60 minutes.
 - During an NYSE session, equities are current for 30 minutes.
 - Outside a session, equities are current when observed no earlier than 30 minutes before the latest NYSE close. `exchange-calendars` supplies holidays and early closes.
-- `decision_receipt.captured_at` and `decision_receipt.input_snapshot.source_as_of` must both be current. If a market snapshot supplies the price, `market_snapshots.observed_at` must be current as well.
+- `decision_receipt.captured_at` and the provenance of the receipt's source prices must both be current. If a market snapshot supplies the price, that snapshot's own provenance must be current as well.
 - Explicit data-trust failures still veto price alerts.
 
-## Source observation time
+## Source bar provenance
 
-The worker records the time it retrieved the daily bars as `observed_at` on the market snapshot and as `input_snapshot.source_as_of` on the served receipt. This is the retrieval time of the bars. It does not prove that the provider's latest bar is from the current session.
+The worker downloads daily bars, which carry only a session date. It stores that date unchanged in `source_bar.date` on both the market snapshot and the served receipt, and stores the download time separately in `source_bar.retrieved_at`. A missing bar label stays empty. The date is kept out of `input_snapshot.source_as_of` so the app does not display it as an exact time.
+
+- `retrieved_at` must pass the age rules above.
+- An equity bar must come from the NYSE session in progress, or from the latest completed session when the market is closed.
+- A crypto bar must come from the UTC day on which it was retrieved.
+- An exact, timezone-aware `input_snapshot.source_as_of` is accepted for a receipt that has no `source_bar`.
 
 ## Rows that need fresh collection
 
-Rows saved before this change have no `source_as_of` or `observed_at`. Their `updated_at` is not trusted because `backend_layer.read_json_table_many` fills a missing value with the storage time. These rows raise no price alerts until the scheduled market refresh or a user refresh collects them again. No timestamps are backfilled and no research jobs are queued.
+Rows saved before this change have no `source_bar`. Their `updated_at` is not trusted because `backend_layer.read_json_table_many` fills a missing value with the storage time. These rows raise no price alerts until the scheduled market refresh or a user refresh collects them again. No timestamps are backfilled and no research jobs are queued.
 
 `canonical_alerts.needs_collection` lists the affected tickers and missing fields. The digest run returns that list and logs the tickers. Production rows were not inspected.

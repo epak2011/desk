@@ -2,13 +2,19 @@ from datetime import datetime, timedelta, timezone
 
 import api_repository
 import attention_engine
+import canonical_alerts
+
+
+def bar(stamp):
+    when = datetime.fromisoformat(stamp)
+    return {"date": canonical_alerts._expected_session(when).isoformat(), "retrieved_at": stamp}
 
 
 def events(age, action="enter_now", profile=None, changes=(), trust=None, holdings=None):
     receipt = {"action": action, "price": 100, "captured_at": (datetime.now(timezone.utc) - age).isoformat(),
                "invalidation": {"price": 90}, "change_summary": list(changes), "data_trust": trust or {}}
     receipt["input_snapshot"] = {"source_as_of": receipt["captured_at"]}
-    markets = {"DEMO": {"price": 100, "observed_at": receipt["captured_at"], "security_profile": profile or {}}}
+    markets = {"DEMO": {"price": 100, "source_bar": bar(receipt["captured_at"]), "security_profile": profile or {}}}
     return {e["kind"] for e in api_repository._attention_events(
         ["DEMO"], rules={"DEMO": {"decision_receipt": receipt}}, markets=markets, holdings=holdings or {})}
 

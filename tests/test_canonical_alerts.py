@@ -15,11 +15,20 @@ def et(text):
     return datetime.fromisoformat(text).replace(tzinfo=ET)
 
 
+def bar(stamp, ticker="DEMO"):
+    when = canonical_alerts.timestamp(stamp)
+    day = None
+    if when is not None:
+        day = (when.astimezone(timezone.utc).date() if ticker.endswith("-USD")
+               else canonical_alerts._expected_session(when)).isoformat()
+    return {"date": day, "retrieved_at": stamp}
+
+
 def inputs(stamp, market_stamp=None, ticker="DEMO"):
     receipt = {"action": "enter_now", "price": 100, "captured_at": stamp, "invalidation": {"price": 90},
-               "input_snapshot": {"source_as_of": stamp}}
+               "source_bar": bar(stamp, ticker)}
     return ({ticker: {"decision_receipt": receipt}},
-            {ticker: {"price": 100, "observed_at": stamp if market_stamp is None else market_stamp}})
+            {ticker: {"price": 100, "source_bar": bar(stamp if market_stamp is None else market_stamp, ticker)}})
 
 
 def kinds(rules, markets, now, ticker="DEMO"):
@@ -67,7 +76,7 @@ def test_stale_or_missing_market_price_time_blocks_price_alerts():
     now = et("2026-12-29T11:00")
     rules, markets = inputs(now.isoformat(), market_stamp=(now - timedelta(hours=2)).isoformat())
     assert "trigger_fired" not in kinds(rules, markets, now)
-    del markets["DEMO"]["observed_at"]
+    del markets["DEMO"]["source_bar"]
     markets["DEMO"]["updated_at"] = now.isoformat()  # storage time filled in by the reader
     assert "trigger_fired" not in kinds(rules, markets, now)
 
@@ -117,36 +126,76 @@ def test_digest_ignores_legacy_snapshots_and_stale_decisions():
     assert events == [] and not enqueue.called
 
 
-def test_receipt_only_price_requires_source_observation_time():
+def test_api_image_ships_alert_dependencies():
+    from pathlib import Path
+    root = Path(canonical_alerts.__file__).parent
+    docker = (root / "Dockerfile.api").read_text()
+    for name in ("canonical_alerts.py", "attention_engine.py", "market_freshness.py"):
+        assert name in docker
+    assert "exchange-calendars" in (root / "requirements-api.txt").read_text()
+
+
+def test_receipt_only_price_requires_source_provenance():
     now = et("2026-12-29T11:00")
     rules, _ = inputs(now.isoformat())
     assert "trigger_fired" in kinds(rules, {}, now)
     receipt = rules["DEMO"]["decision_receipt"]
-    receipt["input_snapshot"] = {"source_as_of": (now - timedelta(hours=3)).isoformat()}
+    receipt["source_bar"] = bar((now - timedelta(hours=3)).isoformat())
     assert "trigger_fired" not in kinds(rules, {}, now)
+    receipt["source_bar"] = {"date": "2026-12-28", "retrieved_at": now.isoformat()}
+    assert "trigger_fired" not in kinds(rules, {}, now)
+    del receipt["source_bar"]
     receipt["input_snapshot"] = {"source_as_of": None}
     assert "trigger_fired" not in kinds(rules, {}, now)
     assert canonical_alerts.needs_collection(["DEMO"], rules=rules, markets={}) == {
-        "DEMO": ["decision_receipt.input_snapshot.source_as_of"]}
+        "DEMO": ["decision_receipt.source_bar.date"]}
+    receipt["input_snapshot"] = {"source_as_of": now.isoformat()}
+    assert "trigger_fired" in kinds(rules, {}, now)
+
+
+@pytest.mark.parametrize("ticker, day, now, fresh", [
+    ("DEMO", "2026-12-29", "2026-12-29T11:00", True),
+    ("DEMO", "2026-12-28", "2026-12-29T11:00", False),
+    ("DEMO", "2026-12-30", "2026-12-29T11:00", False),
+    ("DEMO", "2026-12-18", "2026-12-21T08:30", True),
+    ("DEMO", "2026-12-21", "2026-12-21T08:30", False),
+    ("DEMO", "2026-12-24", "2026-12-25T11:00", True),
+    ("DEMO", "2026-12-23", "2026-12-25T11:00", False),
+    ("DEMO", "2026-11-27", "2026-11-27T15:00", True),
+    ("BTC-USD", "2026-12-30", "2026-12-29T20:00", True),
+    ("BTC-USD", "2026-12-29", "2026-12-29T20:00", False),
+])
+def test_bar_session_policy(ticker, day, now, fresh):
+    when = et(now)
+    assert canonical_alerts.source_freshness(ticker, day, when.isoformat(), now=when)["fresh"] is fresh
 
 
 def test_old_saved_rows_are_recorded_for_collection():
     now = et("2026-12-29T17:30")
     rules = {"DEMO": {"decision_receipt": {"action": "enter_now", "price": 100, "captured_at": now.isoformat()}}}
     markets = {"DEMO": {"price": 100, "updated_at": now.isoformat()}}
-    assert canonical_alerts.needs_collection(["DEMO", "NEW"], rules=rules, markets=markets) == {
-        "DEMO": ["decision_receipt.input_snapshot.source_as_of", "market_snapshots.observed_at"]}
+    assert canonical_alerts.needs_collection(["DEMO"], rules=rules, markets=markets) == {
+        "DEMO": ["decision_receipt.source_bar.date", "market_snapshots.source_bar.date"]}
     events, enqueue = digest(rules, markets, now)
     assert events == [] and not enqueue.called
 
 
-@pytest.mark.parametrize("refresh", ["refresh_market_snapshot", "_fresh_tactical_state"])
-def test_worker_records_source_observation_time(refresh):
+def download_and_refresh(refresh, last_day):
+    import numpy as np
     import pandas as pd
-    frame = pd.DataFrame({"Close": [98.0, 99.0, 100.0]}, index=pd.bdate_range("2025-01-01", periods=3))
-    with mock.patch.object(worker, "_download_history", return_value=frame), \
-            mock.patch.object(worker, "_download_benchmark", return_value=frame), \
-            mock.patch.object(worker.tactical, "compute", return_value={"action": "enter_now", "price": 100, "ma50": 95, "ma200": 90}), \
+    index = pd.bdate_range(end=last_day, periods=300)
+    close = 100 * 1.002 ** np.arange(300)
+    frame = pd.DataFrame({"Open": close, "High": close * 1.02, "Low": close * 0.98, "Close": close,
+                          "Volume": 1e6}, index=index)
+
+    def download(ticker, **kwargs):
+        out = frame.copy()
+        out.columns = pd.MultiIndex.from_product([out.columns, [ticker]])
+        return out
+
+    with mock.patch.object(worker.yf, "download", side_effect=download), \
+            mock.patch.object(worker.tactical, "compute", side_effect=lambda *a: {
+                "action": "enter_now", "price": 100, "ma50": 95, "ma200": 90, "stop": 90}), \
             mock.patch.object(worker.tactical, "apply_extension_execution_overlay", side_effect=lambda s: s), \
             mock.patch.object(worker, "_quote_meta", return_value={}), \
             mock.patch.object(worker, "_capture_entry_event", return_value=({}, {})), \
@@ -155,19 +204,29 @@ def test_worker_records_source_observation_time(refresh):
             mock.patch.object(worker.backend, "upsert_json_table") as upsert:
         getattr(worker, refresh)("DEMO")
     saved = {c.args[0]: {"DEMO": c.args[3]} for c in upsert.call_args_list}
-    rules, markets = saved["rule_outputs"], saved["market_snapshots"]
-    observed = markets["DEMO"]["observed_at"]
-    assert rules["DEMO"]["decision_receipt"]["input_snapshot"]["source_as_of"] == observed
-    assert canonical_alerts.needs_collection(["DEMO"], rules=rules, markets=markets) == {}
+    return saved["rule_outputs"], saved["market_snapshots"]
+
+
+@pytest.mark.parametrize("refresh", ["refresh_market_snapshot", "_fresh_tactical_state"])
+def test_stale_downloaded_history_stays_stale_end_to_end(refresh):
+    expected = canonical_alerts._expected_session(datetime.now(timezone.utc))
+    old = expected - timedelta(days=30)
+    rules, markets = download_and_refresh(refresh, old)
+    receipt = rules["DEMO"]["decision_receipt"]
+    assert receipt["source_bar"] == markets["DEMO"]["source_bar"]
+    assert canonical_alerts.bar_date(receipt["source_bar"]["date"]) <= old
+    assert receipt["input_snapshot"]["source_as_of"] is None
+    now = datetime.now(timezone.utc)
+    assert "trigger_fired" not in kinds(rules, markets, now)
+    assert "trigger_fired" not in kinds(rules, {}, now)
+
+    rules, markets = download_and_refresh(refresh, expected)
+    assert rules["DEMO"]["decision_receipt"]["source_bar"]["date"] == expected.isoformat()
     now = datetime.now(timezone.utc)
     assert "trigger_fired" in kinds(rules, markets, now)
     assert "trigger_fired" in kinds(rules, {}, now)
 
 
-def test_api_image_ships_alert_dependencies():
-    from pathlib import Path
-    root = Path(canonical_alerts.__file__).parent
-    docker = (root / "Dockerfile.api").read_text()
-    for name in ("canonical_alerts.py", "attention_engine.py", "market_freshness.py"):
-        assert name in docker
-    assert "exchange-calendars" in (root / "requirements-api.txt").read_text()
+def test_missing_bar_label_is_not_replaced():
+    import pandas as pd
+    assert worker._bar_date(5) is None and worker._bar_date(pd.NaT) is None

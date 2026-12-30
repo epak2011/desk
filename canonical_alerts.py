@@ -7,17 +7,23 @@ Freshness policy ``session-alerts-v1``:
 - Outside a session, equities are current when captured no earlier than 30
   minutes before the latest NYSE close. The NYSE calendar supplies holidays
   and early closes.
-- The receipt's capture time and the time its source prices were observed
-  (``input_snapshot.source_as_of``) must both be current. When a market
-  snapshot supplies the price, its ``observed_at`` must be current too. The
-  snapshot's ``updated_at`` is not used because storage fills it in.
-- Rows saved without these observation times raise no price alerts until the
-  normal market refresh collects them again.
+- The receipt's capture time must be current, and the receipt must carry the
+  provenance of its source prices. When a market snapshot supplies the price,
+  that snapshot needs its own provenance too.
+- Provenance is either an exact observation timestamp, judged by the rules
+  above, or a date-only daily bar label plus the separate time it was
+  retrieved. The retrieval time must pass the rules above. An equity bar must
+  be from the NYSE session in progress or, outside a session, the latest
+  completed session. A crypto bar must be from the UTC day it was retrieved.
+- The snapshot's ``updated_at`` is not used because storage fills it in. Rows
+  without provenance raise no price alerts until the normal market refresh
+  collects them again.
 - Explicit data-trust failures still veto price alerts.
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+import re
+from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 
 import attention_engine
@@ -73,27 +79,81 @@ def freshness(ticker, value, *, now=None):
     return result(stamp >= closes - CLOSE_GRACE, "last completed U.S. session")
 
 
+def bar_date(value):
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return None
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def _expected_session(current):
+    calendar = _calendar()
+    day = current.astimezone(market_freshness.MARKET_TZ).date()
+    session = calendar.date_to_session(day.isoformat(), direction="previous")
+    if current < calendar.session_open(session).to_pydatetime():
+        session = calendar.previous_session(session)
+    return session.date()
+
+
+def source_freshness(ticker, source, retrieved_at=None, *, now=None):
+    """Judge a price's source provenance without inventing an exact time."""
+    current = now or datetime.now(timezone.utc)
+
+    def result(fresh, reason):
+        return {"fresh": fresh, "reason": reason, "policy": POLICY_VERSION}
+
+    day = bar_date(source)
+    if day is None:
+        return freshness(ticker, source, now=current)
+    retrieved = freshness(ticker, retrieved_at, now=current)
+    if not retrieved["fresh"]:
+        return retrieved
+    if market_freshness.is_continuous_market(ticker):
+        expected = timestamp(retrieved_at).astimezone(timezone.utc).date()
+    else:
+        expected = _expected_session(current)
+    if day > expected:
+        return result(False, "source bar in the future")
+    return result(day == expected, "source bar session")
+
+
 def _dict(value):
     return value if isinstance(value, dict) else {}
 
 
 def _sources(receipt, market):
-    sources = {"decision_receipt.captured_at": receipt.get("captured_at"),
-               "decision_receipt.input_snapshot.source_as_of": _dict(receipt.get("input_snapshot")).get("source_as_of")}
+    """Map each required provenance field to (value, retrieval time)."""
+    captured = receipt.get("captured_at")
+    exact = _dict(receipt.get("input_snapshot")).get("source_as_of")
+    bar = _dict(receipt.get("source_bar"))
+    sources = {"decision_receipt.captured_at": (captured, None)}
+    if exact and not bar:
+        sources["decision_receipt.input_snapshot.source_as_of"] = (exact, captured)
+    else:
+        sources["decision_receipt.source_bar.date"] = (bar.get("date"), bar.get("retrieved_at"))
     if market.get("price") or market.get("last"):
-        sources["market_snapshots.observed_at"] = market.get("observed_at")
+        bar = _dict(market.get("source_bar"))
+        sources["market_snapshots.source_bar.date"] = (bar.get("date"), bar.get("retrieved_at"))
     return sources
 
 
+def _usable(value, retrieved_at):
+    if bar_date(value) is not None:
+        return timestamp(retrieved_at) is not None
+    return timestamp(value) is not None
+
+
 def needs_collection(tickers, *, rules, markets):
-    """Saved rows that lack a usable timestamp and need a fresh collection."""
+    """Saved rows that lack usable provenance and need a fresh collection."""
     missing = {}
     for ticker in tickers:
         rule, market = _dict(rules.get(ticker)), _dict(markets.get(ticker))
         if not rule and not market:
             continue
-        gaps = [name for name, value in _sources(_dict(rule.get("decision_receipt")), market).items()
-                if timestamp(value) is None]
+        gaps = [name for name, (value, retrieved) in _sources(_dict(rule.get("decision_receipt")), market).items()
+                if not _usable(value, retrieved)]
         if gaps:
             missing[ticker] = gaps
     return missing
@@ -115,8 +175,8 @@ def rows(tickers, *, rules, markets, now=None):
         issued = timestamp(receipt.get("captured_at"))
         age_days = (current - issued).total_seconds() / 86400 if issued and issued <= current else None
         market_price = market.get("price") or market.get("last")
-        current_data = all(freshness(ticker, source, now=current)["fresh"]
-                           for source in _sources(receipt, market).values())
+        current_data = all(source_freshness(ticker, value, retrieved, now=current)["fresh"]
+                           for value, retrieved in _sources(receipt, market).values())
         profile = _dict(market.get("security_profile"))
         earnings_days = rule.get("earnings_days")
         if earnings_days is None and profile.get("earnings_date"):

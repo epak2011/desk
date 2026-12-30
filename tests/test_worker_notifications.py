@@ -58,7 +58,7 @@ class WorkerNotificationTests(unittest.TestCase):
                                      "input_snapshot": {"source_as_of": captured}},
                 "trigger_monitor": {"status": "fired", "detail": "Breakout held."},
             }},
-            "market_snapshots": {"AAPL": {"price": 200, "observed_at": captured}},
+            "market_snapshots": {"AAPL": {"price": 200, "source_bar": {"date": "2026-08-27", "retrieved_at": captured}}},
         }
         with patch("worker.backend.read_json_table_many", side_effect=lambda table, keys: tables[table]):
             result = worker.queue_daily_user_digests(
