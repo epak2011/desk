@@ -1,0 +1,1280 @@
+{
+  "account_note": "These are the recorded January purchases. Continuing-account charts can include prior holdings from the preceding December close; the list does not certify fresh-cash execution or cash/holdings reconciliation.",
+  "compiled_at": "2026-12-30T20:31:59.857357+00:00",
+  "execution_note": "Buy at the first January trading close, not necessarily January 1. Top 3 and Top 5 start equally weighted; hold until the next January rebalance.",
+  "identifier_note": "Recorded historical security identifiers are preserved. A dated suffix identifies a former or delisted listing, not a current ticker recommendation.",
+  "input_files": [
+    {
+      "file": "selection-qualification.csv",
+      "sha256": "e731f7af9f7cc458e669be9fefa966108e1bb0f52da2d7b3ee8356e1bde0fb49"
+    },
+    {
+      "file": "january-selection.json",
+      "sha256": "fb33b8bf79d227f5e0c9233ebb6ea668c4e24d93f11e24c3e2402261d4e24b2f"
+    }
+  ],
+  "ranking_note": "Rank eligible historical S&P 500 stocks at the final December trading close by the preceding calendar year’s total return. Exclude returns of 200% or more.",
+  "research_only": true,
+  "rows": [
+    {
+      "purchase_date": "2001-01-02",
+      "ranked_as_of": "2000-12-29",
+      "ranking_year": 2000,
+      "top1": [
+        {
+          "prior_year_return_pct": 181.640625,
+          "ticker": "CPNLQ-200802"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 181.640625,
+          "ticker": "CPNLQ-200802"
+        },
+        {
+          "prior_year_return_pct": 160.14369031913796,
+          "ticker": "KMI-200705"
+        },
+        {
+          "prior_year_return_pct": 157.43519781718965,
+          "ticker": "PWER-201307"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 181.640625,
+          "ticker": "CPNLQ-200802"
+        },
+        {
+          "prior_year_return_pct": 160.14369031913796,
+          "ticker": "KMI-200705"
+        },
+        {
+          "prior_year_return_pct": 157.43519781718965,
+          "ticker": "PWER-201307"
+        },
+        {
+          "prior_year_return_pct": 154.17028457489067,
+          "ticker": "RVTY"
+        },
+        {
+          "prior_year_return_pct": 150.2648443353142,
+          "ticker": "CGP-200101"
+        }
+      ],
+      "year": 2001
+    },
+    {
+      "purchase_date": "2002-01-02",
+      "ranked_as_of": "2001-12-31",
+      "ranking_year": 2001,
+      "top1": [
+        {
+          "prior_year_return_pct": 160.21052631578945,
+          "ticker": "ODP"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 160.21052631578945,
+          "ticker": "ODP"
+        },
+        {
+          "prior_year_return_pct": 154.52938341008337,
+          "ticker": "JCP"
+        },
+        {
+          "prior_year_return_pct": 151.94079693265445,
+          "ticker": "BBY"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 160.21052631578945,
+          "ticker": "ODP"
+        },
+        {
+          "prior_year_return_pct": 154.52938341008337,
+          "ticker": "JCP"
+        },
+        {
+          "prior_year_return_pct": 151.94079693265445,
+          "ticker": "BBY"
+        },
+        {
+          "prior_year_return_pct": 151.92983526932565,
+          "ticker": "AZO"
+        },
+        {
+          "prior_year_return_pct": 127.15313585437839,
+          "ticker": "XRX"
+        }
+      ],
+      "year": 2002
+    },
+    {
+      "purchase_date": "2003-01-02",
+      "ranked_as_of": "2002-12-31",
+      "ranking_year": 2002,
+      "top1": [
+        {
+          "prior_year_return_pct": 82.81690140845073,
+          "ticker": "PVN-200509"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 82.81690140845073,
+          "ticker": "PVN-200509"
+        },
+        {
+          "prior_year_return_pct": 76.28523622852028,
+          "ticker": "BSX"
+        },
+        {
+          "prior_year_return_pct": 52.59723232816671,
+          "ticker": "NEM"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 82.81690140845073,
+          "ticker": "PVN-200509"
+        },
+        {
+          "prior_year_return_pct": 76.28523622852028,
+          "ticker": "BSX"
+        },
+        {
+          "prior_year_return_pct": 52.59723232816671,
+          "ticker": "NEM"
+        },
+        {
+          "prior_year_return_pct": 47.22646102990815,
+          "ticker": "HAL"
+        },
+        {
+          "prior_year_return_pct": 46.63408131526327,
+          "ticker": "APOL-201702"
+        }
+      ],
+      "year": 2003
+    },
+    {
+      "purchase_date": "2004-01-02",
+      "ranked_as_of": "2003-12-31",
+      "ranking_year": 2003,
+      "top1": [
+        {
+          "prior_year_return_pct": 180.62359679075502,
+          "ticker": "SANM"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 180.62359679075502,
+          "ticker": "SANM"
+        },
+        {
+          "prior_year_return_pct": 175.41284403669724,
+          "ticker": "AABA"
+        },
+        {
+          "prior_year_return_pct": 170.2601851259701,
+          "ticker": "X"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 180.62359679075502,
+          "ticker": "SANM"
+        },
+        {
+          "prior_year_return_pct": 175.41284403669724,
+          "ticker": "AABA"
+        },
+        {
+          "prior_year_return_pct": 170.2601851259701,
+          "ticker": "X"
+        },
+        {
+          "prior_year_return_pct": 162.5582944703531,
+          "ticker": "NSM-201109"
+        },
+        {
+          "prior_year_return_pct": 153.84348786277076,
+          "ticker": "FCX"
+        }
+      ],
+      "year": 2004
+    },
+    {
+      "purchase_date": "2005-01-03",
+      "ranked_as_of": "2004-12-31",
+      "ranking_year": 2004,
+      "top1": [
+        {
+          "prior_year_return_pct": 177.66701293320727,
+          "ticker": "TXU-200710"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 177.66701293320727,
+          "ticker": "TXU-200710"
+        },
+        {
+          "prior_year_return_pct": 97.63833159426672,
+          "ticker": "VLO"
+        },
+        {
+          "prior_year_return_pct": 96.09310926936186,
+          "ticker": "MON-201806"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 177.66701293320727,
+          "ticker": "TXU-200710"
+        },
+        {
+          "prior_year_return_pct": 97.63833159426672,
+          "ticker": "VLO"
+        },
+        {
+          "prior_year_return_pct": 96.09310926936186,
+          "ticker": "MON-201806"
+        },
+        {
+          "prior_year_return_pct": 89.0728492993869,
+          "ticker": "NUE"
+        },
+        {
+          "prior_year_return_pct": 88.05790379163196,
+          "ticker": "SBUX"
+        }
+      ],
+      "year": 2005
+    },
+    {
+      "purchase_date": "2006-01-03",
+      "ranked_as_of": "2005-12-30",
+      "ranking_year": 2005,
+      "top1": [
+        {
+          "prior_year_return_pct": 128.46157240857158,
+          "ticker": "VLO"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 128.46157240857158,
+          "ticker": "VLO"
+        },
+        {
+          "prior_year_return_pct": 123.26088414525742,
+          "ticker": "AAPL"
+        },
+        {
+          "prior_year_return_pct": 119.25693354264783,
+          "ticker": "ESRX-201812"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 128.46157240857158,
+          "ticker": "VLO"
+        },
+        {
+          "prior_year_return_pct": 123.26088414525742,
+          "ticker": "AAPL"
+        },
+        {
+          "prior_year_return_pct": 119.25693354264783,
+          "ticker": "ESRX-201812"
+        },
+        {
+          "prior_year_return_pct": 106.25583225503034,
+          "ticker": "EOG"
+        },
+        {
+          "prior_year_return_pct": 99.34604386663273,
+          "ticker": "BR-200603"
+        }
+      ],
+      "year": 2006
+    },
+    {
+      "purchase_date": "2007-01-03",
+      "ranked_as_of": "2006-12-29",
+      "ranking_year": 2006,
+      "top1": [
+        {
+          "prior_year_return_pct": 152.9468023557666,
+          "ticker": "ATI"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 152.9468023557666,
+          "ticker": "ATI"
+        },
+        {
+          "prior_year_return_pct": 117.44107802057546,
+          "ticker": "TEX"
+        },
+        {
+          "prior_year_return_pct": 102.4613691889447,
+          "ticker": "NVDA"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 152.9468023557666,
+          "ticker": "ATI"
+        },
+        {
+          "prior_year_return_pct": 117.44107802057546,
+          "ticker": "TEX"
+        },
+        {
+          "prior_year_return_pct": 102.4613691889447,
+          "ticker": "NVDA"
+        },
+        {
+          "prior_year_return_pct": 98.8061920525467,
+          "ticker": "OMX-201311"
+        },
+        {
+          "prior_year_return_pct": 90.84096586178185,
+          "ticker": "BIG"
+        }
+      ],
+      "year": 2007
+    },
+    {
+      "purchase_date": "2008-01-02",
+      "ranked_as_of": "2007-12-31",
+      "ranking_year": 2007,
+      "top1": [
+        {
+          "prior_year_return_pct": 140.14382867791713,
+          "ticker": "NOV"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 140.14382867791713,
+          "ticker": "NOV"
+        },
+        {
+          "prior_year_return_pct": 134.76937927307594,
+          "ticker": "AMZN"
+        },
+        {
+          "prior_year_return_pct": 134.51067790871787,
+          "ticker": "J"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 140.14382867791713,
+          "ticker": "NOV"
+        },
+        {
+          "prior_year_return_pct": 134.76937927307594,
+          "ticker": "AMZN"
+        },
+        {
+          "prior_year_return_pct": 134.51067790871787,
+          "ticker": "J"
+        },
+        {
+          "prior_year_return_pct": 133.47478715633594,
+          "ticker": "AAPL"
+        },
+        {
+          "prior_year_return_pct": 126.08584568216656,
+          "ticker": "SUNEQ-201712"
+        }
+      ],
+      "year": 2008
+    },
+    {
+      "purchase_date": "2009-01-02",
+      "ranked_as_of": "2008-12-31",
+      "ranking_year": 2008,
+      "top1": [
+        {
+          "prior_year_return_pct": 38.624892842479966,
+          "ticker": "FDO-201507"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 38.624892842479966,
+          "ticker": "FDO-201507"
+        },
+        {
+          "prior_year_return_pct": 31.963024291362395,
+          "ticker": "UST-200901"
+        },
+        {
+          "prior_year_return_pct": 25.779621979743084,
+          "ticker": "HRB"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 38.624892842479966,
+          "ticker": "FDO-201507"
+        },
+        {
+          "prior_year_return_pct": 31.963024291362395,
+          "ticker": "UST-200901"
+        },
+        {
+          "prior_year_return_pct": 25.779621979743084,
+          "ticker": "HRB"
+        },
+        {
+          "prior_year_return_pct": 24.354008845267927,
+          "ticker": "AMGN"
+        },
+        {
+          "prior_year_return_pct": 20.00400345729554,
+          "ticker": "WMT"
+        }
+      ],
+      "year": 2009
+    },
+    {
+      "purchase_date": "2010-01-04",
+      "ranked_as_of": "2009-12-31",
+      "ranking_year": 2009,
+      "top1": [
+        {
+          "prior_year_return_pct": 198.7006875821556,
+          "ticker": "PXD"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 198.7006875821556,
+          "ticker": "PXD"
+        },
+        {
+          "prior_year_return_pct": 196.55123409531242,
+          "ticker": "BKNG"
+        },
+        {
+          "prior_year_return_pct": 190.9006387264024,
+          "ticker": "JWN"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 198.7006875821556,
+          "ticker": "PXD"
+        },
+        {
+          "prior_year_return_pct": 196.55123409531242,
+          "ticker": "BKNG"
+        },
+        {
+          "prior_year_return_pct": 190.9006387264024,
+          "ticker": "JWN"
+        },
+        {
+          "prior_year_return_pct": 190.7838983050848,
+          "ticker": "WFM-201708"
+        },
+        {
+          "prior_year_return_pct": 169.9696865217933,
+          "ticker": "MWV-201507"
+        }
+      ],
+      "year": 2010
+    },
+    {
+      "purchase_date": "2011-01-03",
+      "ranked_as_of": "2010-12-31",
+      "ranking_year": 2010,
+      "top1": [
+        {
+          "prior_year_return_pct": 145.72399596478925,
+          "ticker": "FFIV"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 145.72399596478925,
+          "ticker": "FFIV"
+        },
+        {
+          "prior_year_return_pct": 142.70027450558013,
+          "ticker": "CMI"
+        },
+        {
+          "prior_year_return_pct": 93.28616976230495,
+          "ticker": "WYNN"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 145.72399596478925,
+          "ticker": "FFIV"
+        },
+        {
+          "prior_year_return_pct": 142.70027450558013,
+          "ticker": "CMI"
+        },
+        {
+          "prior_year_return_pct": 93.28616976230495,
+          "ticker": "WYNN"
+        },
+        {
+          "prior_year_return_pct": 92.19479590287764,
+          "ticker": "AIG"
+        },
+        {
+          "prior_year_return_pct": 91.61099517907816,
+          "ticker": "Q-201103"
+        }
+      ],
+      "year": 2011
+    },
+    {
+      "purchase_date": "2012-01-03",
+      "ranked_as_of": "2011-12-30",
+      "ranking_year": 2011,
+      "top1": [
+        {
+          "prior_year_return_pct": 100.95528824658939,
+          "ticker": "CTRA"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 100.95528824658939,
+          "ticker": "CTRA"
+        },
+        {
+          "prior_year_return_pct": 93.4735310961972,
+          "ticker": "EP-201205"
+        },
+        {
+          "prior_year_return_pct": 79.63530665880964,
+          "ticker": "ISRG"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 100.95528824658939,
+          "ticker": "CTRA"
+        },
+        {
+          "prior_year_return_pct": 93.4735310961972,
+          "ticker": "EP-201205"
+        },
+        {
+          "prior_year_return_pct": 79.63530665880964,
+          "ticker": "ISRG"
+        },
+        {
+          "prior_year_return_pct": 66.71746066195725,
+          "ticker": "MA"
+        },
+        {
+          "prior_year_return_pct": 64.13124242038748,
+          "ticker": "BIIB"
+        }
+      ],
+      "year": 2012
+    },
+    {
+      "purchase_date": "2013-01-02",
+      "ranked_as_of": "2012-12-31",
+      "ranking_year": 2012,
+      "top1": [
+        {
+          "prior_year_return_pct": 187.79714757671883,
+          "ticker": "PHM"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 187.79714757671883,
+          "ticker": "PHM"
+        },
+        {
+          "prior_year_return_pct": 142.30769230769232,
+          "ticker": "S-202004"
+        },
+        {
+          "prior_year_return_pct": 120.21588559940368,
+          "ticker": "WHR"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 187.79714757671883,
+          "ticker": "PHM"
+        },
+        {
+          "prior_year_return_pct": 142.30769230769232,
+          "ticker": "S-202004"
+        },
+        {
+          "prior_year_return_pct": 120.21588559940368,
+          "ticker": "WHR"
+        },
+        {
+          "prior_year_return_pct": 115.62536514188255,
+          "ticker": "EXPE"
+        },
+        {
+          "prior_year_return_pct": 109.8290886170195,
+          "ticker": "BAC"
+        }
+      ],
+      "year": 2013
+    },
+    {
+      "purchase_date": "2014-01-02",
+      "ranked_as_of": "2013-12-31",
+      "ranking_year": 2013,
+      "top1": [
+        {
+          "prior_year_return_pct": 132.59307066313846,
+          "ticker": "DAL"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 132.59307066313846,
+          "ticker": "DAL"
+        },
+        {
+          "prior_year_return_pct": 132.02292567729077,
+          "ticker": "PBI"
+        },
+        {
+          "prior_year_return_pct": 119.44134078212292,
+          "ticker": "ETFC"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 132.59307066313846,
+          "ticker": "DAL"
+        },
+        {
+          "prior_year_return_pct": 132.02292567729077,
+          "ticker": "PBI"
+        },
+        {
+          "prior_year_return_pct": 119.44134078212292,
+          "ticker": "ETFC"
+        },
+        {
+          "prior_year_return_pct": 115.3281508856888,
+          "ticker": "CELG"
+        },
+        {
+          "prior_year_return_pct": 109.77313119987127,
+          "ticker": "BSX"
+        }
+      ],
+      "year": 2014
+    },
+    {
+      "purchase_date": "2015-01-02",
+      "ranked_as_of": "2014-12-31",
+      "ranking_year": 2014,
+      "top1": [
+        {
+          "prior_year_return_pct": 126.3004219294809,
+          "ticker": "LUV"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 126.3004219294809,
+          "ticker": "LUV"
+        },
+        {
+          "prior_year_return_pct": 104.94768962510896,
+          "ticker": "EA"
+        },
+        {
+          "prior_year_return_pct": 93.70437471116763,
+          "ticker": "EW"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 126.3004219294809,
+          "ticker": "LUV"
+        },
+        {
+          "prior_year_return_pct": 104.94768962510896,
+          "ticker": "EA"
+        },
+        {
+          "prior_year_return_pct": 93.70437471116763,
+          "ticker": "EW"
+        },
+        {
+          "prior_year_return_pct": 93.18309077650022,
+          "ticker": "AVGO"
+        },
+        {
+          "prior_year_return_pct": 91.62518301243108,
+          "ticker": "AGN-201503"
+        }
+      ],
+      "year": 2015
+    },
+    {
+      "purchase_date": "2016-01-04",
+      "ranked_as_of": "2015-12-31",
+      "ranking_year": 2015,
+      "top1": [
+        {
+          "prior_year_return_pct": 134.37836426593367,
+          "ticker": "NFLX"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 134.37836426593367,
+          "ticker": "NFLX"
+        },
+        {
+          "prior_year_return_pct": 117.78313909946104,
+          "ticker": "AMZN"
+        },
+        {
+          "prior_year_return_pct": 94.07471101966568,
+          "ticker": "ATVI"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 134.37836426593367,
+          "ticker": "NFLX"
+        },
+        {
+          "prior_year_return_pct": 117.78313909946104,
+          "ticker": "AMZN"
+        },
+        {
+          "prior_year_return_pct": 94.07471101966568,
+          "ticker": "ATVI"
+        },
+        {
+          "prior_year_return_pct": 67.1048942673397,
+          "ticker": "NVDA"
+        },
+        {
+          "prior_year_return_pct": 57.72419993339166,
+          "ticker": "CVC-201606"
+        }
+      ],
+      "year": 2016
+    },
+    {
+      "purchase_date": "2017-01-03",
+      "ranked_as_of": "2016-12-30",
+      "ranking_year": 2016,
+      "top1": [
+        {
+          "prior_year_return_pct": 149.36595335436124,
+          "ticker": "OKE"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 149.36595335436124,
+          "ticker": "OKE"
+        },
+        {
+          "prior_year_return_pct": 94.8301272901654,
+          "ticker": "FCX"
+        },
+        {
+          "prior_year_return_pct": 90.11043946076241,
+          "ticker": "NEM"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 149.36595335436124,
+          "ticker": "OKE"
+        },
+        {
+          "prior_year_return_pct": 94.8301272901654,
+          "ticker": "FCX"
+        },
+        {
+          "prior_year_return_pct": 90.11043946076241,
+          "ticker": "NEM"
+        },
+        {
+          "prior_year_return_pct": 80.14947819206964,
+          "ticker": "SE-201702"
+        },
+        {
+          "prior_year_return_pct": 75.65330729863734,
+          "ticker": "AMAT"
+        }
+      ],
+      "year": 2017
+    },
+    {
+      "purchase_date": "2018-01-02",
+      "ranked_as_of": "2017-12-29",
+      "ranking_year": 2017,
+      "top1": [
+        {
+          "prior_year_return_pct": 133.70134094519028,
+          "ticker": "NRG"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 133.70134094519028,
+          "ticker": "NRG"
+        },
+        {
+          "prior_year_return_pct": 131.1349306040952,
+          "ticker": "ALGN"
+        },
+        {
+          "prior_year_return_pct": 103.4206655831345,
+          "ticker": "VRTX"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 133.70134094519028,
+          "ticker": "NRG"
+        },
+        {
+          "prior_year_return_pct": 131.1349306040952,
+          "ticker": "ALGN"
+        },
+        {
+          "prior_year_return_pct": 103.4206655831345,
+          "ticker": "VRTX"
+        },
+        {
+          "prior_year_return_pct": 98.0646425256118,
+          "ticker": "WYNN"
+        },
+        {
+          "prior_year_return_pct": 94.7709061109898,
+          "ticker": "BA"
+        }
+      ],
+      "year": 2018
+    },
+    {
+      "purchase_date": "2019-01-02",
+      "ranked_as_of": "2018-12-31",
+      "ranking_year": 2018,
+      "top1": [
+        {
+          "prior_year_return_pct": 79.57198019437331,
+          "ticker": "AMD"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 79.57198019437331,
+          "ticker": "AMD"
+        },
+        {
+          "prior_year_return_pct": 73.43791686676273,
+          "ticker": "ABMD"
+        },
+        {
+          "prior_year_return_pct": 61.20394344006199,
+          "ticker": "FTNT"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 79.57198019437331,
+          "ticker": "AMD"
+        },
+        {
+          "prior_year_return_pct": 73.43791686676273,
+          "ticker": "ABMD"
+        },
+        {
+          "prior_year_return_pct": 61.20394344006199,
+          "ticker": "FTNT"
+        },
+        {
+          "prior_year_return_pct": 58.22062935165946,
+          "ticker": "AAP"
+        },
+        {
+          "prior_year_return_pct": 56.529309517636726,
+          "ticker": "TRIP"
+        }
+      ],
+      "year": 2019
+    },
+    {
+      "purchase_date": "2020-01-02",
+      "ranked_as_of": "2019-12-31",
+      "ranking_year": 2019,
+      "top1": [
+        {
+          "prior_year_return_pct": 148.42905138021374,
+          "ticker": "AMD"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 148.42905138021374,
+          "ticker": "AMD"
+        },
+        {
+          "prior_year_return_pct": 119.31484466868679,
+          "ticker": "LRCX"
+        },
+        {
+          "prior_year_return_pct": 103.98583208800018,
+          "ticker": "KLAC"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 148.42905138021374,
+          "ticker": "AMD"
+        },
+        {
+          "prior_year_return_pct": 119.31484466868679,
+          "ticker": "LRCX"
+        },
+        {
+          "prior_year_return_pct": 103.98583208800018,
+          "ticker": "KLAC"
+        },
+        {
+          "prior_year_return_pct": 100.15261379977235,
+          "ticker": "TGT"
+        },
+        {
+          "prior_year_return_pct": 93.86970692168657,
+          "ticker": "CMG"
+        }
+      ],
+      "year": 2020
+    },
+    {
+      "purchase_date": "2021-01-04",
+      "ranked_as_of": "2020-12-31",
+      "ranking_year": 2020,
+      "top1": [
+        {
+          "prior_year_return_pct": 122.30200846459987,
+          "ticker": "NVDA"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 122.30200846459987,
+          "ticker": "NVDA"
+        },
+        {
+          "prior_year_return_pct": 116.51104826909298,
+          "ticker": "PYPL"
+        },
+        {
+          "prior_year_return_pct": 107.87188899367534,
+          "ticker": "BBWI"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 122.30200846459987,
+          "ticker": "NVDA"
+        },
+        {
+          "prior_year_return_pct": 116.51104826909298,
+          "ticker": "PYPL"
+        },
+        {
+          "prior_year_return_pct": 107.87188899367534,
+          "ticker": "BBWI"
+        },
+        {
+          "prior_year_return_pct": 105.562153130131,
+          "ticker": "ALB"
+        },
+        {
+          "prior_year_return_pct": 99.97818984714925,
+          "ticker": "AMD"
+        }
+      ],
+      "year": 2021
+    },
+    {
+      "purchase_date": "2022-01-03",
+      "ranked_as_of": "2021-12-31",
+      "ranking_year": 2021,
+      "top1": [
+        {
+          "prior_year_return_pct": 196.0858306774984,
+          "ticker": "DVN"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 196.0858306774984,
+          "ticker": "DVN"
+        },
+        {
+          "prior_year_return_pct": 149.7494995285143,
+          "ticker": "MRO"
+        },
+        {
+          "prior_year_return_pct": 144.42201897133953,
+          "ticker": "BBWI"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 196.0858306774984,
+          "ticker": "DVN"
+        },
+        {
+          "prior_year_return_pct": 149.7494995285143,
+          "ticker": "MRO"
+        },
+        {
+          "prior_year_return_pct": 144.42201897133953,
+          "ticker": "BBWI"
+        },
+        {
+          "prior_year_return_pct": 143.1128484348166,
+          "ticker": "MRNA"
+        },
+        {
+          "prior_year_return_pct": 141.9713147755186,
+          "ticker": "FTNT"
+        }
+      ],
+      "year": 2022
+    },
+    {
+      "purchase_date": "2023-01-03",
+      "ranked_as_of": "2022-12-30",
+      "ranking_year": 2022,
+      "top1": [
+        {
+          "prior_year_return_pct": 119.09381964509151,
+          "ticker": "OXY"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 119.09381964509151,
+          "ticker": "OXY"
+        },
+        {
+          "prior_year_return_pct": 94.07137998305251,
+          "ticker": "HES"
+        },
+        {
+          "prior_year_return_pct": 87.35532103478698,
+          "ticker": "XOM"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 119.09381964509151,
+          "ticker": "OXY"
+        },
+        {
+          "prior_year_return_pct": 94.07137998305251,
+          "ticker": "HES"
+        },
+        {
+          "prior_year_return_pct": 87.35532103478698,
+          "ticker": "XOM"
+        },
+        {
+          "prior_year_return_pct": 86.58771657889955,
+          "ticker": "MPC"
+        },
+        {
+          "prior_year_return_pct": 81.21604799970063,
+          "ticker": "SLB"
+        }
+      ],
+      "year": 2023
+    },
+    {
+      "purchase_date": "2024-01-02",
+      "ranked_as_of": "2023-12-29",
+      "ranking_year": 2023,
+      "top1": [
+        {
+          "prior_year_return_pct": 194.13329086468417,
+          "ticker": "META"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 194.13329086468417,
+          "ticker": "META"
+        },
+        {
+          "prior_year_return_pct": 161.96642665123605,
+          "ticker": "RCL"
+        },
+        {
+          "prior_year_return_pct": 157.30580996997747,
+          "ticker": "BLDR"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 194.13329086468417,
+          "ticker": "META"
+        },
+        {
+          "prior_year_return_pct": 161.96642665123605,
+          "ticker": "RCL"
+        },
+        {
+          "prior_year_return_pct": 157.30580996997747,
+          "ticker": "BLDR"
+        },
+        {
+          "prior_year_return_pct": 148.96886710276283,
+          "ticker": "UBER"
+        },
+        {
+          "prior_year_return_pct": 130.02481327921606,
+          "ticker": "CCL"
+        }
+      ],
+      "year": 2024
+    },
+    {
+      "purchase_date": "2025-01-02",
+      "ranked_as_of": "2024-12-31",
+      "ranking_year": 2024,
+      "top1": [
+        {
+          "prior_year_return_pct": 171.24890634893322,
+          "ticker": "NVDA"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 171.24890634893322,
+          "ticker": "NVDA"
+        },
+        {
+          "prior_year_return_pct": 135.33689390250294,
+          "ticker": "UAL"
+        },
+        {
+          "prior_year_return_pct": 130.06233817844554,
+          "ticker": "AXON"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 171.24890634893322,
+          "ticker": "NVDA"
+        },
+        {
+          "prior_year_return_pct": 135.33689390250294,
+          "ticker": "UAL"
+        },
+        {
+          "prior_year_return_pct": 130.06233817844554,
+          "ticker": "AXON"
+        },
+        {
+          "prior_year_return_pct": 115.34558858790471,
+          "ticker": "TPL"
+        },
+        {
+          "prior_year_return_pct": 110.43297907685496,
+          "ticker": "AVGO"
+        }
+      ],
+      "year": 2025
+    },
+    {
+      "purchase_date": "2026-01-02",
+      "ranked_as_of": "2025-12-31",
+      "ranking_year": 2025,
+      "top1": [
+        {
+          "prior_year_return_pct": 172.7837998868235,
+          "ticker": "NEM"
+        }
+      ],
+      "top3": [
+        {
+          "prior_year_return_pct": 172.7837998868235,
+          "ticker": "NEM"
+        },
+        {
+          "prior_year_return_pct": 172.65847234542898,
+          "ticker": "WBD"
+        },
+        {
+          "prior_year_return_pct": 139.14649921253815,
+          "ticker": "LRCX"
+        }
+      ],
+      "top5": [
+        {
+          "prior_year_return_pct": 172.7837998868235,
+          "ticker": "NEM"
+        },
+        {
+          "prior_year_return_pct": 172.65847234542898,
+          "ticker": "WBD"
+        },
+        {
+          "prior_year_return_pct": 139.14649921253815,
+          "ticker": "LRCX"
+        },
+        {
+          "prior_year_return_pct": 135.0257919544839,
+          "ticker": "PLTR"
+        },
+        {
+          "prior_year_return_pct": 120.88298358076277,
+          "ticker": "FIX"
+        }
+      ],
+      "year": 2026
+    }
+  ],
+  "schema_version": 1,
+  "sources": {
+    "history": {
+      "study_sha256": "5a188467bafa5b540f05c66f71f090260d0f33d56e9bbfe79090b639b570e461",
+      "through": "2025-12-31"
+    },
+    "ytd": {
+      "study_sha256": "fc8c47c6e0fdabc4013e0592ad64fa6c65b2c485d794a08c7ed1f5ff048878ad",
+      "through": "2026-11-23"
+    }
+  },
+  "study_id": "january_recorded_selections_v1"
+}
