@@ -815,6 +815,7 @@ def queue_daily_user_digests(*, now: datetime | None = None) -> dict:
     users = backend.notification_users()
     queued = 0
     empty = 0
+    needs_collection = {}
     for user in users:
         user_id = str(user.get("user_id") or "")
         state = user.get("state") if isinstance(user.get("state"), dict) else {}
@@ -822,10 +823,13 @@ def queue_daily_user_digests(*, now: datetime | None = None) -> dict:
         recipient = str(preferences.get("email") or "").strip().lower()
         tickers = [str(t).upper().strip() for t in state.get("watchlist", []) if str(t or "").strip()]
         holdings = (state.get("holdings") or {}).keys() if isinstance(state.get("holdings"), dict) else []
+        rules = backend.read_json_table_many("rule_outputs", tickers)
+        markets = backend.read_json_table_many("market_snapshots", tickers)
+        needs_collection.update(canonical_alerts.needs_collection(tickers, rules=rules, markets=markets))
         events = canonical_alerts.events(
             tickers,
-            rules=backend.read_json_table_many("rule_outputs", tickers),
-            markets=backend.read_json_table_many("market_snapshots", tickers),
+            rules=rules,
+            markets=markets,
             holdings=holdings,
             now=current,
             logic_alerts=logic_alerts,
@@ -845,7 +849,11 @@ def queue_daily_user_digests(*, now: datetime | None = None) -> dict:
             html=message_html,
         )
         queued += 1 if inserted else 0
-    return {"enabled": True, "users": len(users), "queued": queued, "empty": empty}
+    if needs_collection:
+        print(f"notification digest: {len(needs_collection)} saved ticker(s) lack observation times: "
+              + ", ".join(sorted(needs_collection)))
+    return {"enabled": True, "users": len(users), "queued": queued, "empty": empty,
+            "needs_collection": needs_collection}
 
 
 def queue_market_briefings(snapshot: dict, *, now: datetime | None = None, catchup: bool = False) -> dict:
@@ -915,6 +923,7 @@ def _market_payload(ticker: str, hist, t_state: dict):
     last = float(close.iloc[-1])
     prev = float(close.iloc[-2]) if len(close) > 1 else last
     change_pct = ((last / prev) - 1) * 100 if prev else 0.0
+    observed_at = datetime.now(timezone.utc).isoformat()
     return {
         "ticker": ticker,
         "price": last,
@@ -929,7 +938,8 @@ def _market_payload(ticker: str, hist, t_state: dict):
         "ma200": t_state.get("ma200"),
         "rs": t_state.get("rs"),
         "rsi14": t_state.get("rsi14"),
-        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": observed_at,
+        "observed_at": observed_at,
     }
 
 
@@ -1246,7 +1256,7 @@ def _capture_entry_event(ticker, hist, bench):
             "reason": journal.get("reason", "No observed crossing yet.")}), status
 
 
-def _served_decision_receipt(ticker: str, rule_payload: dict) -> dict:
+def _served_decision_receipt(ticker: str, rule_payload: dict, observed_at: str | None = None) -> dict:
     """Build the receipt the API serves, with data trust and changes since the last one."""
     try:
         prior = (backend.read_json_table("rule_outputs", ticker) or {}).get(ticker) or {}
@@ -1256,6 +1266,7 @@ def _served_decision_receipt(ticker: str, rule_payload: dict) -> dict:
     return decision_contract.build_decision_receipt(
         ticker,
         {**rule_payload, "trigger_summary": _trigger_summary(rule_payload),
+         "data_as_of": observed_at,
          "data_trust": data_trust.assess_decision_data(rule_payload)},
         engine_version=RULE_ENGINE_VERSION,
         previous=previous if isinstance(previous, dict) else None,
@@ -1282,7 +1293,7 @@ def refresh_market_snapshot(ticker: str, bench=None) -> dict:
     trigger = rule_payload.get("trigger") or {}
     if isinstance(trigger, dict):
         rule_payload["trigger_summary"] = trigger.get("summary")
-    receipt = _served_decision_receipt(ticker, rule_payload)
+    receipt = _served_decision_receipt(ticker, rule_payload, market_payload.get("observed_at"))
     consistency = decision_contract.receipt_consistency(ticker, {
         "receipt": receipt,
         "rule_output": {**rule_payload, "rule_engine_version": RULE_ENGINE_VERSION},
@@ -1322,7 +1333,7 @@ def _fresh_tactical_state(ticker: str) -> tuple[dict, dict]:
     trigger = rule_payload.get("trigger") or {}
     if isinstance(trigger, dict):
         rule_payload["trigger_summary"] = trigger.get("summary")
-    receipt = _served_decision_receipt(ticker, rule_payload)
+    receipt = _served_decision_receipt(ticker, rule_payload, market_payload.get("observed_at"))
     consistency = decision_contract.receipt_consistency(ticker, {
         "receipt": receipt,
         "rule_output": {**rule_payload, "rule_engine_version": RULE_ENGINE_VERSION},

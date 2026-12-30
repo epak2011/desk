@@ -7,8 +7,13 @@ Freshness policy ``session-alerts-v1``:
 - Outside a session, equities are current when captured no earlier than 30
   minutes before the latest NYSE close. The NYSE calendar supplies holidays
   and early closes.
-- The decision receipt and the market snapshot that supplies the price must
-  both be current. Explicit data-trust failures still veto price alerts.
+- The receipt's capture time and the time its source prices were observed
+  (``input_snapshot.source_as_of``) must both be current. When a market
+  snapshot supplies the price, its ``observed_at`` must be current too. The
+  snapshot's ``updated_at`` is not used because storage fills it in.
+- Rows saved without these observation times raise no price alerts until the
+  normal market refresh collects them again.
+- Explicit data-trust failures still veto price alerts.
 """
 from __future__ import annotations
 
@@ -72,6 +77,28 @@ def _dict(value):
     return value if isinstance(value, dict) else {}
 
 
+def _sources(receipt, market):
+    sources = {"decision_receipt.captured_at": receipt.get("captured_at"),
+               "decision_receipt.input_snapshot.source_as_of": _dict(receipt.get("input_snapshot")).get("source_as_of")}
+    if market.get("price") or market.get("last"):
+        sources["market_snapshots.observed_at"] = market.get("observed_at")
+    return sources
+
+
+def needs_collection(tickers, *, rules, markets):
+    """Saved rows that lack a usable timestamp and need a fresh collection."""
+    missing = {}
+    for ticker in tickers:
+        rule, market = _dict(rules.get(ticker)), _dict(markets.get(ticker))
+        if not rule and not market:
+            continue
+        gaps = [name for name, value in _sources(_dict(rule.get("decision_receipt")), market).items()
+                if timestamp(value) is None]
+        if gaps:
+            missing[ticker] = gaps
+    return missing
+
+
 def rows(tickers, *, rules, markets, now=None):
     current = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     out = []
@@ -88,13 +115,8 @@ def rows(tickers, *, rules, markets, now=None):
         issued = timestamp(receipt.get("captured_at"))
         age_days = (current - issued).total_seconds() / 86400 if issued and issued <= current else None
         market_price = market.get("price") or market.get("last")
-        sources = [receipt.get("captured_at")]
-        if market_price:
-            sources.append(market.get("updated_at") or market.get("data_as_of"))
-        source_as_of = _dict(receipt.get("input_snapshot")).get("source_as_of")
-        if source_as_of:
-            sources.append(source_as_of)
-        current_data = all(freshness(ticker, source, now=current)["fresh"] for source in sources)
+        current_data = all(freshness(ticker, source, now=current)["fresh"]
+                           for source in _sources(receipt, market).values())
         profile = _dict(market.get("security_profile"))
         earnings_days = rule.get("earnings_days")
         if earnings_days is None and profile.get("earnings_date"):
