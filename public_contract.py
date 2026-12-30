@@ -958,6 +958,7 @@ def regime_payload(snapshot: Mapping[str, Any]) -> dict[str, Any]:
         "portfolio_stance",
         "score",
         "reasons",
+        "score_explanation",
         "assets",
         "macro",
         "macro_rule_audit",

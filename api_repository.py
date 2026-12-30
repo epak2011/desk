@@ -283,6 +283,10 @@ def regime() -> dict[str, Any]:
     # Missing dated observations remain UNKNOWN; never infer from daily history.
     snapshot = dict(snapshot)
     snapshot.setdefault("macro_rule_audit", macro_reconciliation.for_snapshot(snapshot))
+    import market_outlook_explanation
+    explanation = market_outlook_explanation.for_snapshot(snapshot)
+    if explanation:
+        snapshot["score_explanation"] = explanation
     return public_contract.regime_payload(snapshot)
 
 
