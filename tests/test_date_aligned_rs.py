@@ -196,3 +196,39 @@ def test_real_replay_has_separate_identity():
     for version, manifest in fixed["strategy_manifests"].items():
         assert manifest["strategy_id"] != legacy["strategy_manifests"][version]["strategy_id"]
         assert manifest["label"] != legacy["strategy_manifests"][version]["label"]
+
+
+def nyse(end, periods=320):
+    import exchange_calendars
+    sessions = exchange_calendars.get_calendar("XNYS").sessions
+    return pd.DatetimeIndex(sessions[sessions <= pd.Timestamp(end)][-periods:])
+
+
+def test_duplicate_stock_dates_are_refused():
+    stock, bench = short_history()
+    assert aligned.compute(pd.concat([stock, stock.iloc[-1:]]), bench) is None
+
+
+def test_carry_is_limited_to_one_nyse_session():
+    days = nyse("2026-12-23")
+    stock, bench = frame(days, 0.002, 0.03), frame(days, 0.0005, 0.02)
+    assert aligned.compute(stock, bench.iloc[:-1]) is not None
+    assert aligned.compute(stock, bench.iloc[:-2]) is None
+    assert aligned.compute(stock, bench.drop(days[-20])) is not None
+    assert aligned.compute(stock, bench.drop(days[-21:-19])) is None
+
+
+def test_long_holiday_weekend_costs_no_carry():
+    # Good Friday 2026-04-03: Sunday's crypto bar is three days after Thursday's close.
+    stock = frame(pd.date_range(end="2026-04-07", periods=300, freq="D"), 0.003, 0.05)
+    bench = frame(nyse("2026-04-02"), 0.0005, 0.02)
+    assert aligned.windows(stock.loc[:"2026-04-05"], bench)["current"]["benchmark_end"] == "2026-04-02"
+    assert aligned.compute(stock.loc[:"2026-04-06"], bench) is not None
+    assert aligned.compute(stock, bench) is None
+
+
+def test_carry_outside_the_published_calendar_counts_weekdays():
+    days = pd.bdate_range("1990-01-01", periods=300)
+    stock, bench = frame(days, 0.002, 0.03), frame(days, 0.0005, 0.02)
+    assert aligned.compute(stock, bench.iloc[:-1]) is not None
+    assert aligned.compute(stock, bench.iloc[:-2]) is None
