@@ -18,6 +18,9 @@ Freshness policy ``session-alerts-v1``:
 - The snapshot's ``updated_at`` is not used because storage fills it in. Rows
   without provenance raise no price alerts until the normal market refresh
   collects them again.
+- The worker applies the same session check to the ticker's bar and to the
+  SPY bar, which always follows the NYSE calendar, and marks the receipt
+  non-executable when either is stale or missing.
 - Explicit data-trust failures still veto price alerts.
 """
 from __future__ import annotations
@@ -34,6 +37,10 @@ POLICY_VERSION = "session-alerts-v1"
 OPEN_MAX_AGE = timedelta(minutes=30)
 CONTINUOUS_MAX_AGE = timedelta(minutes=60)
 CLOSE_GRACE = timedelta(minutes=30)
+BENCHMARK = "SPY"
+BENCHMARK_FIELD = "decision_receipt.benchmark_source_bar.date"
+STALE_PRICE = "Market price is stale or unavailable."
+STALE_BENCHMARK = "Benchmark comparison source is not current."
 
 
 def timestamp(value):
@@ -114,7 +121,10 @@ def source_freshness(ticker, source, retrieved_at=None, *, now=None):
     if market_freshness.is_continuous_market(ticker):
         expected = timestamp(retrieved_at).astimezone(timezone.utc).date()
     else:
-        expected = _expected_session(current)
+        try:
+            expected = _expected_session(current)
+        except (ValueError, KeyError, IndexError):
+            return result(False, "outside the exchange calendar")
     if day > expected:
         return result(False, "source bar in the future")
     return result(day == expected, "source bar session")
@@ -141,9 +151,35 @@ def _sources(receipt, market):
         sources["decision_receipt.input_snapshot.source_as_of"] = (exact, captured)
     if bar or not exact:
         sources["decision_receipt.source_bar.date"] = _bar_source(bar)
+    if "benchmark_source_bar" in receipt:
+        sources[BENCHMARK_FIELD] = _bar_source(_dict(receipt.get("benchmark_source_bar")))
     if market.get("price") or market.get("last"):
         sources["market_snapshots.source_bar.date"] = _bar_source(_dict(market.get("source_bar")))
     return sources
+
+
+def bar_current(ticker, bar, *, now=None):
+    return source_freshness(ticker, *_bar_source(_dict(bar)), now=now)["fresh"]
+
+
+def block_stale_sources(trust, ticker, bar, benchmark_bar, *, now=None):
+    """Mark decision trust non-executable when a source session is not current."""
+    current = now or datetime.now(timezone.utc)
+    reasons = []
+    if not bar_current(ticker, bar, now=current):
+        reasons.append(STALE_PRICE)
+        trust = {**trust, "price_age_kind": "stale"}
+    if not bar_current(BENCHMARK, benchmark_bar, now=current):
+        reasons.append(STALE_BENCHMARK)
+        trust = {**trust, "benchmark_source": "stale_or_unavailable"}
+    if not reasons:
+        return trust
+    return {**trust, "status": "blocked", "executable": False,
+            "blocked_reasons": [*(trust.get("blocked_reasons") or []), *reasons]}
+
+
+def sources_blocked(trust):
+    return bool({STALE_PRICE, STALE_BENCHMARK} & set(_dict(trust).get("blocked_reasons") or []))
 
 
 def _usable(value, retrieved_at):
@@ -182,8 +218,9 @@ def rows(tickers, *, rules, markets, now=None):
         issued = timestamp(receipt.get("captured_at"))
         age_days = (current - issued).total_seconds() / 86400 if issued and issued <= current else None
         market_price = market.get("price") or market.get("last")
-        current_data = all(source_freshness(ticker, value, retrieved, now=current)["fresh"]
-                           for value, retrieved in _sources(receipt, market).values())
+        current_data = all(source_freshness(BENCHMARK if name == BENCHMARK_FIELD else ticker,
+                                            value, retrieved, now=current)["fresh"]
+                           for name, (value, retrieved) in _sources(receipt, market).items())
         profile = _dict(market.get("security_profile"))
         earnings_days = rule.get("earnings_days")
         if earnings_days is None and profile.get("earnings_date"):

@@ -21,6 +21,12 @@ The worker downloads daily bars, which carry only a session date. It stores that
 - An exact, timezone-aware `input_snapshot.source_as_of` is accepted for a receipt that has no `source_bar`. When a receipt has both, both must be current.
 - `retrieved_at` is recorded as soon as the download returns.
 
+## Execution blocking
+
+When the worker builds a receipt, it applies the same session check to the ticker's bar and to the SPY bar, stored separately as `decision_receipt.benchmark_source_bar`. The SPY bar always follows the NYSE calendar, including for crypto. If either bar is stale or undated, the receipt gets `data_trust.status = "blocked"` and `executable = false`, and the worker does not add that decision to the calibration log. Alerts recheck the SPY bar when they are built.
+
+This check runs when the receipt is created. A receipt that was current then keeps its stored trust value as it ages, while alerts and the read-time freshness label continue to age it.
+
 ## Scheduled runs
 
 The scheduled worker (`--maintenance --drain`) builds and sends digests after it has processed that run's jobs, including the watchlist market scan. On weekends and evenings the worker runs hourly, so a digest built before the scan could find crypto prices just past the 60-minute limit and lock in an incomplete digest for the day.
