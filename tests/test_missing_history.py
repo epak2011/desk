@@ -93,6 +93,19 @@ def test_guard_composes_with_alignment_rules():
     assert state["rs"] is None and state["market_regime"] == "unknown"
 
 
+def test_short_history_follows_carry_and_date_rules():
+    sessions = pd.DatetimeIndex(date_aligned_rs._sessions())
+    days = sessions[sessions <= pd.Timestamp(LAST)][-400:]
+    bench, stock = BENCH.set_axis(days), frame(199).set_axis(days[-199:])
+    assert missing_history.compute(stock, bench.iloc[:-1])["rs"] is not None
+    state = missing_history.compute(stock, bench.iloc[:-2])
+    assert_withheld(state)
+    assert state["rs"] is None and state["market_regime"] == "unknown"
+    assert missing_history.compute(pd.concat([stock, stock.iloc[-1:]]), bench) is None
+    assert missing_history.compute(stock.iloc[::-1], bench) is None
+    assert missing_history.compute(stock.reset_index(drop=True), bench) is None
+
+
 def tamper(state):
     return {**state, "action": "enter_now", "setup_score": 9.5, "entry": 100, "stop": 90, "t1": 120,
             "entry_size": "full", "trigger_fired": True, "reward_risk": 3,
@@ -133,6 +146,10 @@ def test_worker_paths(path, bars):
     assert receipt["engine_version"] == "rules-2026.12-b"
     assert receipt["history"] == rule["history"] and receipt["history"]["available_bars"] == bars
     assert rule["decision_consistency"]["ok"]
+    assert receipt["source_bar"] == store["market_snapshots"]["DEMO"]["source_bar"]
+    assert receipt["source_bar"]["date"] == receipt["history"]["last_bar"] == LAST.isoformat()
+    assert canonical_alerts.needs_collection(["DEMO"], rules=store["rule_outputs"],
+                                             markets=store["market_snapshots"]) == {}
     if bars < 200:
         assert_withheld(rule)
         assert receipt["data_trust"]["executable"] is False

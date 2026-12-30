@@ -16,6 +16,8 @@ With 50 to 199 daily bars, `tactical.compute` sets `ma200` to the current price.
 
 Below 200 bars the state keeps price, daily change, the date span and closing range of the available history, and each indicator that has enough bars. `ma200`, setup score, entry and exit levels, targets, sizing and reward/risk are null. The receipt has `data_trust.status = "blocked"` and `executable = false`.
 
+The date checks from `date_aligned_rs` apply here too. Duplicate, unsorted or malformed price dates produce no state at any length. Below 200 bars, a benchmark that is invalid or more than one NYSE session behind only removes relative strength and the market regime. Receipts keep the `source_bar` provenance from #72.
+
 The 250-bar figure only describes whether the slope can be measured. It adds no trading threshold.
 
 ## Contract

@@ -104,7 +104,7 @@ def _context(stock, bench):
     if bench is not None and len(bench):
         try:
             positions = date_aligned_rs._positions(stock, bench)
-        except ValueError:
+        except (ValueError, KeyError, TypeError, IndexError):
             return context
         context["market_regime"] = tactical.market_regime(bench.iloc[:positions[-1] + 1])
         if bars >= 60:
@@ -158,7 +158,13 @@ def compute(stock, bench, atr_threshold=0.015, *, engine=None):
     if stock is None or len(stock) == 0 or bench is None or len(bench) == 0:
         return None
     if len(stock) < REQUIRED_BARS:
-        if _finite(stock["Close"].iloc[-1]) is None:
+        try:
+            days = date_aligned_rs._days(stock.index)
+            price = _finite(stock["Close"].iloc[-1])
+        except (ValueError, KeyError, TypeError, IndexError):
+            return None
+        # The bar count is only meaningful for distinct, ordered sessions.
+        if price is None or days.has_duplicates or not days.is_monotonic_increasing:
             return None
         return enforce({**_context(stock, bench), "action": ACTION, "history": describe(stock)})
     state = engine(stock, bench, atr_threshold)
