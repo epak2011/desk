@@ -1,0 +1,163 @@
+{
+ "holdout": {
+  "hy_median": 519.0,
+  "hy_ge_475": 0.597,
+  "hy_lt_350": 0.142,
+  "ism_low_and_hy_ge_400": 0.954,
+  "unfav_when_ism_low": 0.976,
+  "f60_ism_low": 0.98,
+  "f60_ism_high": 2.158,
+  "dip_ism_low": -4.394,
+  "dip_ism_high": -2.29,
+  "unfav_when_below_200": 0.965,
+  "const_mix_sharpe": 0.355,
+  "const_mix_cagr": 3.685,
+  "gross_base_sharpe": 0.205,
+  "gross_d_confirm3": 0.122,
+  "gross_d_confirm3_up": 0.103,
+  "delay_episodes": 164,
+  "delay_mean": 0.033,
+  "delay_share_negative": 0.427,
+  "delay_loss_only_per_year": -2.161,
+  "delay_worst": -4.322,
+  "worst_delay_end": "2007-07-27",
+  "longest_lag": 6,
+  "sameclose_d_confirm3": 0.136,
+  "no_ism": {
+   "d_sharpe": -0.085,
+   "risk_sep": 0.167
+  },
+  "no_credit": {
+   "d_sharpe": -0.005,
+   "risk_sep": 0.161
+  },
+  "ungated_retire": {
+   "d": 4.285,
+   "days": 986,
+   "episodes": 74,
+   "ci90": [
+    -1.514,
+    9.994
+   ],
+   "blocks": [
+    -1.505,
+    5.465,
+    7.443,
+    5.679
+   ]
+  },
+  "ungated_no_pullback": {
+   "d": 1.831,
+   "days": 520,
+   "episodes": 75,
+   "ci90": [
+    -1.807,
+    5.517
+   ],
+   "blocks": [
+    -4.263,
+    4.657,
+    2.418,
+    4.417
+   ]
+  },
+  "ungated_value": -4.285,
+  "delay_any_day": -25.59
+ },
+ "seen": {
+  "hy_median": 357.0,
+  "hy_ge_475": 0.135,
+  "hy_lt_350": 0.459,
+  "ism_low_and_hy_ge_400": 0.333,
+  "unfav_when_ism_low": 0.586,
+  "f60_ism_low": 4.478,
+  "f60_ism_high": 2.829,
+  "dip_ism_low": -1.524,
+  "dip_ism_high": -3.391,
+  "unfav_when_below_200": 0.867,
+  "const_mix_sharpe": 0.628,
+  "const_mix_cagr": 6.913,
+  "gross_base_sharpe": 0.161,
+  "gross_d_confirm3": -0.022,
+  "gross_d_confirm3_up": -0.036,
+  "delay_episodes": 95,
+  "delay_mean": 0.03,
+  "delay_share_negative": 0.432,
+  "delay_loss_only_per_year": -3.061,
+  "delay_worst": -3.036,
+  "worst_delay_end": "2022-04-26",
+  "longest_lag": 10,
+  "sameclose_d_confirm3": 0.264,
+  "no_ism": {
+   "d_sharpe": 0.151,
+   "risk_sep": 0.077
+  },
+  "no_credit": {
+   "d_sharpe": -0.077,
+   "risk_sep": -0.048
+  },
+  "ungated_retire": {
+   "d": 11.821,
+   "days": 617,
+   "episodes": 26,
+   "ci90": [
+    0.357,
+    23.739
+   ],
+   "blocks": [
+    22.182,
+    -4.31,
+    18.299
+   ]
+  },
+  "ungated_no_pullback": {
+   "d": 0.38,
+   "days": 199,
+   "episodes": 35,
+   "ci90": [
+    -4.361,
+    5.559
+   ],
+   "blocks": [
+    7.051,
+    -8.575,
+    3.074
+   ]
+  },
+  "ungated_no_sentiment": {
+   "d": 3.611,
+   "days": 198,
+   "episodes": 15,
+   "ci90": [
+    -1.107,
+    8.807
+   ],
+   "blocks": [
+    5.675,
+    2.678,
+    2.549
+   ]
+  },
+  "ungated_value": -11.821,
+  "delay_any_day": -45.303
+ },
+ "recon_2024": {
+  "sep_ism52": 0.045,
+  "sep_full": -0.067,
+  "share_ism52": {
+   "2": 0.484,
+   "1": 0.321,
+   "0": 0.195
+  },
+  "share_full": {
+   "1": 0.548,
+   "0": 0.288,
+   "2": 0.164
+  }
+ },
+ "last": {
+  "score": 3,
+  "ism": 55.4,
+  "hy": 352.0
+ }
+}

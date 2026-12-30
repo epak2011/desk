@@ -1,0 +1,3281 @@
+{
+ "protocol_sha256": "17f6567751768d5bb721292ee21e86c61d828fc200ce55b4dc5836647b2c90f4",
+ "describe": {
+  "holdout": {
+   "sessions": 5072,
+   "risk_sep": 0.181,
+   "return_sep60": -0.051,
+   "by_stance": {
+    "Favorable": {
+     "days": 315,
+     "share": 0.062,
+     "f10": 0.301,
+     "f60": 1.684,
+     "dip20": -2.059,
+     "delay_bps": -15.385
+    },
+    "Mixed": {
+     "days": 2099,
+     "share": 0.414,
+     "f10": 0.29,
+     "f60": 1.96,
+     "dip20": -1.959,
+     "delay_bps": -23.159
+    },
+    "Unfavorable": {
+     "days": 2658,
+     "share": 0.524,
+     "f10": 0.375,
+     "f60": 1.837,
+     "dip20": -3.535,
+     "delay_bps": -28.72
+    }
+   },
+   "by_timing": {
+    "Acceptable": {
+     "days": 138,
+     "share": 0.027,
+     "f10": 1.208,
+     "f60": 2.908,
+     "dip20": -3.258,
+     "delay_bps": -113.154
+    },
+    "Add weakness": {
+     "days": 1,
+     "share": 0.0,
+     "f10": 0.342,
+     "f60": -2.028,
+     "dip20": -4.273,
+     "delay_bps": -28.269
+    },
+    "Neutral": {
+     "days": 3947,
+     "share": 0.778,
+     "f10": 0.313,
+     "f60": 1.859,
+     "dip20": -2.808,
+     "delay_bps": -23.415
+    },
+    "Pullback watch": {
+     "days": 520,
+     "share": 0.103,
+     "f10": 0.265,
+     "f60": 1.625,
+     "dip20": -2.461,
+     "delay_bps": -17.857
+    },
+    "Wait": {
+     "days": 466,
+     "share": 0.092,
+     "f10": 0.349,
+     "f60": 2.025,
+     "dip20": -2.874,
+     "delay_bps": -26.71
+    }
+   },
+   "timing_favorable_only": {
+    "Acceptable": {
+     "days": 5,
+     "f10": 0.718,
+     "delay_bps": -56.504
+    },
+    "Neutral": {
+     "days": 271,
+     "f10": 0.241,
+     "delay_bps": -9.51
+    },
+    "Wait": {
+     "days": 39,
+     "f10": 0.662,
+     "delay_bps": -50.939
+    }
+   },
+   "base": {
+    "sharpe": 0.079,
+    "cagr": 2.176,
+    "maxdd": -10.801,
+    "exposure": 26.922,
+    "turnover": 11.254,
+    "changes": 21.911,
+    "reversals": 12.67,
+    "sep": 0.181
+   },
+   "buy_hold": {
+    "sharpe": 0.355,
+    "cagr": 7.15,
+    "maxdd": -55.189
+   },
+   "ism_below_50": 0.238,
+   "curve_inverted": 0.097
+  },
+  "seen": {
+   "sessions": 2220,
+   "risk_sep": -0.0,
+   "return_sep60": -0.269,
+   "by_stance": {
+    "Favorable": {
+     "days": 375,
+     "share": 0.169,
+     "f10": 0.043,
+     "f60": 0.763,
+     "dip20": -2.584,
+     "delay_bps": 1.681
+    },
+    "Mixed": {
+     "days": 806,
+     "share": 0.363,
+     "f10": 0.331,
+     "f60": 2.401,
+     "dip20": -2.383,
+     "delay_bps": -25.384
+    },
+    "Unfavorable": {
+     "days": 1039,
+     "share": 0.468,
+     "f10": 0.921,
+     "f60": 5.367,
+     "dip20": -2.833,
+     "delay_bps": -77.684
+    }
+   },
+   "by_timing": {
+    "Acceptable": {
+     "days": 391,
+     "share": 0.176,
+     "f10": 0.144,
+     "f60": 1.431,
+     "dip20": -2.945,
+     "delay_bps": -9.22
+    },
+    "Add weakness": {
+     "days": 39,
+     "share": 0.018,
+     "f10": 4.542,
+     "f60": 19.136,
+     "dip20": -3.281,
+     "delay_bps": -463.615
+    },
+    "Neutral": {
+     "days": 1173,
+     "share": 0.528,
+     "f10": 0.577,
+     "f60": 3.618,
+     "dip20": -2.725,
+     "delay_bps": -44.716
+    },
+    "Pullback watch": {
+     "days": 199,
+     "share": 0.09,
+     "f10": 0.166,
+     "f60": 2.683,
+     "dip20": -2.501,
+     "delay_bps": -4.203
+    },
+    "Wait": {
+     "days": 418,
+     "share": 0.188,
+     "f10": 0.705,
+     "f60": 4.049,
+     "dip20": -2.07,
+     "delay_bps": -60.188
+    }
+   },
+   "timing_favorable_only": {
+    "Acceptable": {
+     "days": 140,
+     "f10": -0.125,
+     "delay_bps": 19.055
+    },
+    "Neutral": {
+     "days": 156,
+     "f10": -0.301,
+     "delay_bps": 36.248
+    },
+    "Pullback watch": {
+     "days": 10,
+     "f10": 0.329,
+     "delay_bps": -26.22
+    },
+    "Wait": {
+     "days": 69,
+     "f10": 1.111,
+     "delay_bps": -106.924
+    }
+   },
+   "base": {
+    "sharpe": 0.014,
+    "cagr": 2.665,
+    "maxdd": -10.799,
+    "exposure": 35.0,
+    "turnover": 17.084,
+    "changes": 32.578,
+    "reversals": 17.481,
+    "sep": -0.0
+   },
+   "buy_hold": {
+    "sharpe": 0.628,
+    "cagr": 13.725,
+    "maxdd": -33.717
+   },
+   "ism_below_50": 0.405,
+   "curve_inverted": 0.246
+  },
+  "blocks": {
+   "1998-2002": {
+    "risk_sep": 0.145,
+    "return_sep60": 0.078
+   },
+   "2003-2007": {
+    "risk_sep": 0.002,
+    "return_sep60": -0.318
+   },
+   "2008-2012": {
+    "risk_sep": 0.167,
+    "return_sep60": -0.087
+   },
+   "2013-2018": {
+    "risk_sep": 0.018,
+    "return_sep60": -0.206
+   },
+   "2018-2020": {
+    "risk_sep": 0.042,
+    "return_sep60": -0.444
+   },
+   "2021-2023": {
+    "risk_sep": -0.027,
+    "return_sep60": -0.106
+   },
+   "2024-2026": {
+    "risk_sep": -0.067,
+    "return_sep60": -0.337
+   }
+  }
+ },
+ "candidates": {
+  "confirm3": {
+   "family": "stab",
+   "verdict": "held up",
+   "primary_pass": true,
+   "checks": {
+    "fewer_changes": true,
+    "fewer_reversals": true,
+    "blocks": true,
+    "drawdown": true,
+    "delay_cost": true,
+    "seen": true
+   },
+   "primary": {
+    "base": {
+     "sharpe": 0.079,
+     "cagr": 2.176,
+     "maxdd": -10.801,
+     "exposure": 26.922,
+     "turnover": 11.254,
+     "changes": 21.911,
+     "reversals": 12.67,
+     "sep": 0.181
+    },
+    "cand": {
+     "sharpe": 0.282,
+     "cagr": 3.219,
+     "maxdd": -11.694,
+     "exposure": 27.465,
+     "turnover": 4.422,
+     "changes": 8.397,
+     "reversals": 1.59,
+     "sep": 0.176
+    },
+    "d": {
+     "sharpe": 0.203,
+     "cagr": 1.043,
+     "maxdd": -0.893,
+     "exposure": 0.542,
+     "turnover": -6.832,
+     "changes": -13.514,
+     "reversals": -11.08,
+     "sep": -0.004
+    },
+    "changed_days": 534,
+    "episodes": 61,
+    "delay_protect": 0.267,
+    "delay_reenter": 0.83,
+    "worst_delay_episode": -4.322,
+    "ci90": [
+     -0.007,
+     0.42
+    ]
+   },
+   "blocks": [
+    {
+     "base": {
+      "sharpe": -0.224,
+      "cagr": 2.965,
+      "maxdd": -10.801,
+      "exposure": 14.013,
+      "turnover": 8.226,
+      "changes": 16.051,
+      "reversals": 10.232,
+      "sep": 0.145
+     },
+     "cand": {
+      "sharpe": 0.331,
+      "cagr": 5.8,
+      "maxdd": -7.905,
+      "exposure": 14.49,
+      "turnover": 2.608,
+      "changes": 4.615,
+      "reversals": 1.204,
+      "sep": 0.158
+     },
+     "d": {
+      "sharpe": 0.556,
+      "cagr": 2.835,
+      "maxdd": 2.895,
+      "exposure": 0.478,
+      "turnover": -5.618,
+      "changes": -11.436,
+      "reversals": -9.029,
+      "sep": 0.013
+     },
+     "changed_days": 91,
+     "episodes": 10,
+     "delay_protect": 1.314,
+     "delay_reenter": 1.429,
+     "worst_delay_episode": -2.164,
+     "span": "1998-2002"
+    },
+    {
+     "base": {
+      "sharpe": 0.052,
+      "cagr": 3.104,
+      "maxdd": -5.32,
+      "exposure": 38.553,
+      "turnover": 15.024,
+      "changes": 28.045,
+      "reversals": 14.223,
+      "sep": 0.002
+     },
+     "cand": {
+      "sharpe": -0.18,
+      "cagr": 1.806,
+      "maxdd": -8.626,
+      "exposure": 39.229,
+      "turnover": 6.51,
+      "changes": 12.019,
+      "reversals": 2.003,
+      "sep": -0.035
+     },
+     "d": {
+      "sharpe": -0.232,
+      "cagr": -1.298,
+      "maxdd": -3.306,
+      "exposure": 0.676,
+      "turnover": -8.514,
+      "changes": -16.025,
+      "reversals": -12.219,
+      "sep": -0.037
+     },
+     "changed_days": 177,
+     "episodes": 15,
+     "delay_protect": -1.397,
+     "delay_reenter": 0.294,
+     "worst_delay_episode": -4.322,
+     "span": "2003-2007"
+    },
+    {
+     "base": {
+      "sharpe": 0.134,
+      "cagr": 0.797,
+      "maxdd": -5.521,
+      "exposure": 18.467,
+      "turnover": 9.207,
+      "changes": 18.415,
+      "reversals": 10.408,
+      "sep": 0.167
+     },
+     "cand": {
+      "sharpe": 0.221,
+      "cagr": 1.169,
+      "maxdd": -5.826,
+      "exposure": 18.824,
+      "turnover": 3.703,
+      "changes": 7.206,
+      "reversals": 1.801,
+      "sep": 0.182
+     },
+     "d": {
+      "sharpe": 0.087,
+      "cagr": 0.371,
+      "maxdd": -0.305,
+      "exposure": 0.357,
+      "turnover": -5.504,
+      "changes": -11.209,
+      "reversals": -8.607,
+      "sep": 0.016
+     },
+     "changed_days": 112,
+     "episodes": 15,
+     "delay_protect": -0.576,
+     "delay_reenter": 0.997,
+     "worst_delay_episode": -2.38,
+     "span": "2008-2012"
+    },
+    {
+     "base": {
+      "sharpe": 0.361,
+      "cagr": 1.868,
+      "maxdd": -10.36,
+      "exposure": 36.336,
+      "turnover": 12.513,
+      "changes": 25.025,
+      "reversals": 15.714,
+      "sep": 0.018
+     },
+     "cand": {
+      "sharpe": 0.777,
+      "cagr": 4.144,
+      "maxdd": -10.102,
+      "exposure": 36.99,
+      "turnover": 4.85,
+      "changes": 9.7,
+      "reversals": 1.358,
+      "sep": -0.004
+     },
+     "d": {
+      "sharpe": 0.415,
+      "cagr": 2.276,
+      "maxdd": 0.258,
+      "exposure": 0.654,
+      "turnover": -7.663,
+      "changes": -15.326,
+      "reversals": -14.356,
+      "sep": -0.023
+     },
+     "changed_days": 154,
+     "episodes": 21,
+     "delay_protect": 1.684,
+     "delay_reenter": 0.606,
+     "worst_delay_episode": -1.127,
+     "span": "2013-2018"
+    }
+   ],
+   "seen": {
+    "base": {
+     "sharpe": 0.014,
+     "cagr": 2.665,
+     "maxdd": -10.799,
+     "exposure": 35.0,
+     "turnover": 17.084,
+     "changes": 32.578,
+     "reversals": 17.481,
+     "sep": -0.0
+    },
+    "cand": {
+     "sharpe": 0.091,
+     "cagr": 3.143,
+     "maxdd": -12.8,
+     "exposure": 36.036,
+     "turnover": 6.186,
+     "changes": 11.124,
+     "reversals": 1.93,
+     "sep": 0.001
+    },
+    "d": {
+     "sharpe": 0.077,
+     "cagr": 0.478,
+     "maxdd": -2.001,
+     "exposure": 1.036,
+     "turnover": -10.897,
+     "changes": -21.454,
+     "reversals": -15.551,
+     "sep": 0.001
+    },
+    "changed_days": 339,
+    "episodes": 21,
+    "delay_protect": 0.327,
+    "delay_reenter": 0.245,
+    "worst_delay_episode": -3.036,
+    "ci90": [
+     -0.167,
+     0.361
+    ]
+   },
+   "walk_forward": {
+    "adopted": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "d": 0.079
+   }
+  },
+  "confirm3_up_only": {
+   "family": "stab",
+   "verdict": "held up",
+   "primary_pass": true,
+   "checks": {
+    "fewer_changes": true,
+    "fewer_reversals": true,
+    "blocks": true,
+    "drawdown": true,
+    "delay_cost": true,
+    "seen": true
+   },
+   "primary": {
+    "base": {
+     "sharpe": 0.079,
+     "cagr": 2.176,
+     "maxdd": -10.801,
+     "exposure": 26.922,
+     "turnover": 11.254,
+     "changes": 21.911,
+     "reversals": 12.67,
+     "sep": 0.181
+    },
+    "cand": {
+     "sharpe": 0.223,
+     "cagr": 2.75,
+     "maxdd": -8.163,
+     "exposure": 22.999,
+     "turnover": 6.807,
+     "changes": 12.968,
+     "reversals": 4.323,
+     "sep": 0.182
+    },
+    "d": {
+     "sharpe": 0.144,
+     "cagr": 0.574,
+     "maxdd": 2.638,
+     "exposure": -3.924,
+     "turnover": -4.447,
+     "changes": -8.943,
+     "reversals": -8.347,
+     "sep": 0.001
+    },
+    "changed_days": 374,
+    "episodes": 69,
+    "delay_protect": 0.0,
+    "delay_reenter": 0.602,
+    "worst_delay_episode": 0.0,
+    "ci90": [
+     -0.02,
+     0.299
+    ]
+   },
+   "blocks": [
+    {
+     "base": {
+      "sharpe": -0.224,
+      "cagr": 2.965,
+      "maxdd": -10.801,
+      "exposure": 14.013,
+      "turnover": 8.226,
+      "changes": 16.051,
+      "reversals": 10.232,
+      "sep": 0.145
+     },
+     "cand": {
+      "sharpe": -0.118,
+      "cagr": 3.561,
+      "maxdd": -8.163,
+      "exposure": 10.947,
+      "turnover": 5.217,
+      "changes": 9.631,
+      "reversals": 4.213,
+      "sep": 0.127
+     },
+     "d": {
+      "sharpe": 0.106,
+      "cagr": 0.596,
+      "maxdd": 2.638,
+      "exposure": -3.065,
+      "turnover": -3.01,
+      "changes": -6.42,
+      "reversals": -6.019,
+      "sep": -0.018
+     },
+     "changed_days": 70,
+     "episodes": 9,
+     "delay_protect": 0.0,
+     "delay_reenter": 0.608,
+     "worst_delay_episode": 0.0,
+     "span": "1998-2002"
+    },
+    {
+     "base": {
+      "sharpe": 0.052,
+      "cagr": 3.104,
+      "maxdd": -5.32,
+      "exposure": 38.553,
+      "turnover": 15.024,
+      "changes": 28.045,
+      "reversals": 14.223,
+      "sep": 0.002
+     },
+     "cand": {
+      "sharpe": 0.08,
+      "cagr": 3.232,
+      "maxdd": -4.912,
+      "exposure": 33.307,
+      "turnover": 9.215,
+      "changes": 16.426,
+      "reversals": 4.607,
+      "sep": 0.019
+     },
+     "d": {
+      "sharpe": 0.027,
+      "cagr": 0.128,
+      "maxdd": 0.408,
+      "exposure": -5.246,
+      "turnover": -5.809,
+      "changes": -11.618,
+      "reversals": -9.615,
+      "sep": 0.017
+     },
+     "changed_days": 115,
+     "episodes": 20,
+     "delay_protect": 0.0,
+     "delay_reenter": 0.201,
+     "worst_delay_episode": 0.0,
+     "span": "2003-2007"
+    },
+    {
+     "base": {
+      "sharpe": 0.134,
+      "cagr": 0.797,
+      "maxdd": -5.521,
+      "exposure": 18.467,
+      "turnover": 9.207,
+      "changes": 18.415,
+      "reversals": 10.408,
+      "sep": 0.167
+     },
+     "cand": {
+      "sharpe": 0.27,
+      "cagr": 1.188,
+      "maxdd": -5.891,
+      "exposure": 15.33,
+      "turnover": 5.604,
+      "changes": 11.209,
+      "reversals": 4.604,
+      "sep": 0.176
+     },
+     "d": {
+      "sharpe": 0.135,
+      "cagr": 0.39,
+      "maxdd": -0.371,
+      "exposure": -3.137,
+      "turnover": -3.603,
+      "changes": -7.206,
+      "reversals": -5.805,
+      "sep": 0.009
+     },
+     "changed_days": 79,
+     "episodes": 17,
+     "delay_protect": 0.0,
+     "delay_reenter": 0.418,
+     "worst_delay_episode": 0.0,
+     "span": "2008-2012"
+    },
+    {
+     "base": {
+      "sharpe": 0.361,
+      "cagr": 1.868,
+      "maxdd": -10.36,
+      "exposure": 36.336,
+      "turnover": 12.513,
+      "changes": 25.025,
+      "reversals": 15.714,
+      "sep": 0.018
+     },
+     "cand": {
+      "sharpe": 0.669,
+      "cagr": 3.029,
+      "maxdd": -7.904,
+      "exposure": 32.102,
+      "turnover": 7.178,
+      "changes": 14.55,
+      "reversals": 3.88,
+      "sep": 0.014
+     },
+     "d": {
+      "sharpe": 0.308,
+      "cagr": 1.161,
+      "maxdd": 2.457,
+      "exposure": -4.234,
+      "turnover": -5.335,
+      "changes": -10.476,
+      "reversals": -11.834,
+      "sep": -0.004
+     },
+     "changed_days": 110,
+     "episodes": 23,
+     "delay_protect": 0.0,
+     "delay_reenter": 1.164,
+     "worst_delay_episode": 0.0,
+     "span": "2013-2018"
+    }
+   ],
+   "seen": {
+    "base": {
+     "sharpe": 0.014,
+     "cagr": 2.665,
+     "maxdd": -10.799,
+     "exposure": 35.0,
+     "turnover": 17.084,
+     "changes": 32.578,
+     "reversals": 17.481,
+     "sep": -0.0
+    },
+    "cand": {
+     "sharpe": 0.027,
+     "cagr": 2.764,
+     "maxdd": -6.953,
+     "exposure": 28.761,
+     "turnover": 10.046,
+     "changes": 18.616,
+     "reversals": 5.676,
+     "sep": 0.014
+    },
+    "d": {
+     "sharpe": 0.013,
+     "cagr": 0.099,
+     "maxdd": 3.846,
+     "exposure": -6.239,
+     "turnover": -7.038,
+     "changes": -13.962,
+     "reversals": -11.805,
+     "sep": 0.015
+    },
+    "changed_days": 249,
+    "episodes": 25,
+    "delay_protect": 0.0,
+    "delay_reenter": 0.148,
+    "worst_delay_episode": 0.0,
+    "ci90": [
+     -0.197,
+     0.235
+    ]
+   },
+   "walk_forward": {
+    "adopted": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "d": 0.094
+   }
+  },
+  "trend_buffer": {
+   "family": "stab",
+   "verdict": "mixed",
+   "primary_pass": true,
+   "checks": {
+    "fewer_changes": false,
+    "fewer_reversals": false,
+    "blocks": true,
+    "drawdown": true,
+    "delay_cost": true,
+    "seen": true
+   },
+   "primary": {
+    "base": {
+     "sharpe": 0.079,
+     "cagr": 2.176,
+     "maxdd": -10.801,
+     "exposure": 26.922,
+     "turnover": 11.254,
+     "changes": 21.911,
+     "reversals": 12.67,
+     "sep": 0.181
+    },
+    "cand": {
+     "sharpe": 0.152,
+     "cagr": 2.504,
+     "maxdd": -10.042,
+     "exposure": 26.696,
+     "turnover": 8.272,
+     "changes": 16.495,
+     "reversals": 8.248,
+     "sep": 0.186
+    },
+    "d": {
+     "sharpe": 0.072,
+     "cagr": 0.328,
+     "maxdd": 0.759,
+     "exposure": -0.227,
+     "turnover": -2.981,
+     "changes": -5.416,
+     "reversals": -4.422,
+     "sep": 0.005
+    },
+    "changed_days": 210,
+    "episodes": 46,
+    "delay_protect": 0.127,
+    "delay_reenter": 0.183,
+    "worst_delay_episode": -2.161,
+    "ci90": [
+     -0.041,
+     0.179
+    ]
+   },
+   "blocks": [
+    {
+     "base": {
+      "sharpe": -0.224,
+      "cagr": 2.965,
+      "maxdd": -10.801,
+      "exposure": 14.013,
+      "turnover": 8.226,
+      "changes": 16.051,
+      "reversals": 10.232,
+      "sep": 0.145
+     },
+     "cand": {
+      "sharpe": -0.219,
+      "cagr": 3.012,
+      "maxdd": -10.042,
+      "exposure": 13.535,
+      "turnover": 6.42,
+      "changes": 12.64,
+      "reversals": 7.624,
+      "sep": 0.144
+     },
+     "d": {
+      "sharpe": 0.005,
+      "cagr": 0.047,
+      "maxdd": 0.759,
+      "exposure": -0.478,
+      "turnover": -1.806,
+      "changes": -3.411,
+      "reversals": -2.608,
+      "sep": -0.001
+     },
+     "changed_days": 22,
+     "episodes": 6,
+     "delay_protect": 0.153,
+     "delay_reenter": -0.127,
+     "worst_delay_episode": -0.173,
+     "span": "1998-2002"
+    },
+    {
+     "base": {
+      "sharpe": 0.052,
+      "cagr": 3.104,
+      "maxdd": -5.32,
+      "exposure": 38.553,
+      "turnover": 15.024,
+      "changes": 28.045,
+      "reversals": 14.223,
+      "sep": 0.002
+     },
+     "cand": {
+      "sharpe": -0.038,
+      "cagr": 2.64,
+      "maxdd": -5.853,
+      "exposure": 38.156,
+      "turnover": 10.116,
+      "changes": 20.232,
+      "reversals": 8.814,
+      "sep": -0.015
+     },
+     "d": {
+      "sharpe": -0.09,
+      "cagr": -0.464,
+      "maxdd": -0.533,
+      "exposure": -0.397,
+      "turnover": -4.908,
+      "changes": -7.812,
+      "reversals": -5.409,
+      "sep": -0.017
+     },
+     "changed_days": 98,
+     "episodes": 18,
+     "delay_protect": -0.824,
+     "delay_reenter": 0.368,
+     "worst_delay_episode": -2.161,
+     "span": "2003-2007"
+    },
+    {
+     "base": {
+      "sharpe": 0.134,
+      "cagr": 0.797,
+      "maxdd": -5.521,
+      "exposure": 18.467,
+      "turnover": 9.207,
+      "changes": 18.415,
+      "reversals": 10.408,
+      "sep": 0.167
+     },
+     "cand": {
+      "sharpe": 0.266,
+      "cagr": 1.281,
+      "maxdd": -5.705,
+      "exposure": 18.189,
+      "turnover": 8.106,
+      "changes": 16.013,
+      "reversals": 8.006,
+      "sep": 0.159
+     },
+     "d": {
+      "sharpe": 0.132,
+      "cagr": 0.483,
+      "maxdd": -0.185,
+      "exposure": -0.278,
+      "turnover": -1.101,
+      "changes": -2.402,
+      "reversals": -2.402,
+      "sep": -0.007
+     },
+     "changed_days": 19,
+     "episodes": 7,
+     "delay_protect": 0.164,
+     "delay_reenter": 0.322,
+     "worst_delay_episode": -0.385,
+     "span": "2008-2012"
+    },
+    {
+     "base": {
+      "sharpe": 0.361,
+      "cagr": 1.868,
+      "maxdd": -10.36,
+      "exposure": 36.336,
+      "turnover": 12.513,
+      "changes": 25.025,
+      "reversals": 15.714,
+      "sep": 0.018
+     },
+     "cand": {
+      "sharpe": 0.619,
+      "cagr": 3.078,
+      "maxdd": -9.234,
+      "exposure": 36.567,
+      "turnover": 8.439,
+      "changes": 17.072,
+      "reversals": 8.536,
+      "sep": 0.052
+     },
+     "d": {
+      "sharpe": 0.258,
+      "cagr": 1.21,
+      "maxdd": 1.126,
+      "exposure": 0.231,
+      "turnover": -4.074,
+      "changes": -7.954,
+      "reversals": -7.178,
+      "sep": 0.034
+     },
+     "changed_days": 71,
+     "episodes": 15,
+     "delay_protect": 0.988,
+     "delay_reenter": 0.169,
+     "worst_delay_episode": -0.919,
+     "span": "2013-2018"
+    }
+   ],
+   "seen": {
+    "base": {
+     "sharpe": 0.014,
+     "cagr": 2.665,
+     "maxdd": -10.799,
+     "exposure": 35.0,
+     "turnover": 17.084,
+     "changes": 32.578,
+     "reversals": 17.481,
+     "sep": -0.0
+    },
+    "cand": {
+     "sharpe": 0.072,
+     "cagr": 3.009,
+     "maxdd": -9.563,
+     "exposure": 35.09,
+     "turnover": 14.757,
+     "changes": 29.059,
+     "reversals": 16.686,
+     "sep": -0.022
+    },
+    "d": {
+     "sharpe": 0.058,
+     "cagr": 0.345,
+     "maxdd": 1.237,
+     "exposure": 0.09,
+     "turnover": -2.327,
+     "changes": -3.519,
+     "reversals": -0.795,
+     "sep": -0.022
+    },
+    "changed_days": 75,
+    "episodes": 23,
+    "delay_protect": 0.401,
+    "delay_reenter": -0.071,
+    "worst_delay_episode": -1.38,
+    "ci90": [
+     -0.036,
+     0.167
+    ]
+   },
+   "walk_forward": {
+    "adopted": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "d": 0.077
+   }
+  },
+  "no_sentiment": {
+   "family": "simp",
+   "verdict": "insufficient evidence",
+   "primary_pass": true,
+   "checks": {
+    "blocks": true,
+    "drawdown": true,
+    "separation": true
+   },
+   "primary": {
+    "base": {
+     "sharpe": 0.024,
+     "cagr": 2.723,
+     "maxdd": -10.799,
+     "exposure": 34.955,
+     "turnover": 17.027,
+     "changes": 32.578,
+     "reversals": 17.481,
+     "sep": -0.0
+    },
+    "cand": {
+     "sharpe": 0.085,
+     "cagr": 3.092,
+     "maxdd": -9.912,
+     "exposure": 34.55,
+     "turnover": 15.041,
+     "changes": 28.265,
+     "reversals": 14.757,
+     "sep": -0.006
+    },
+    "d": {
+     "sharpe": 0.062,
+     "cagr": 0.368,
+     "maxdd": 0.887,
+     "exposure": -0.405,
+     "turnover": -1.986,
+     "changes": -4.314,
+     "reversals": -2.724,
+     "sep": -0.006
+    },
+    "changed_days": 70,
+    "episodes": 23,
+    "delay_protect": 0.193,
+    "delay_reenter": 0.104,
+    "worst_delay_episode": -0.587,
+    "ci90": [
+     -0.024,
+     0.16
+    ]
+   },
+   "blocks": [
+    {
+     "base": {
+      "sharpe": 0.034,
+      "cagr": 1.51,
+      "maxdd": -7.117,
+      "exposure": 29.19,
+      "turnover": 12.846,
+      "changes": 25.693,
+      "reversals": 14.43,
+      "sep": 0.042
+     },
+     "cand": {
+      "sharpe": 0.142,
+      "cagr": 1.993,
+      "maxdd": -6.892,
+      "exposure": 28.561,
+      "turnover": 9.679,
+      "changes": 19.358,
+      "reversals": 9.151,
+      "sep": 0.012
+     },
+     "d": {
+      "sharpe": 0.109,
+      "cagr": 0.483,
+      "maxdd": 0.224,
+      "exposure": -0.628,
+      "turnover": -3.168,
+      "changes": -6.335,
+      "reversals": -5.279,
+      "sep": -0.03
+     },
+     "changed_days": 29,
+     "episodes": 8,
+     "delay_protect": 0.573,
+     "delay_reenter": -0.171,
+     "worst_delay_episode": 0.184,
+     "span": "2018-2020"
+    },
+    {
+     "base": {
+      "sharpe": 0.181,
+      "cagr": 3.386,
+      "maxdd": -8.759,
+      "exposure": 31.74,
+      "turnover": 16.398,
+      "changes": 31.124,
+      "reversals": 18.072,
+      "sep": -0.027
+     },
+     "cand": {
+      "sharpe": 0.24,
+      "cagr": 3.782,
+      "maxdd": -7.22,
+      "exposure": 31.673,
+      "turnover": 14.056,
+      "changes": 26.438,
+      "reversals": 14.725,
+      "sep": -0.026
+     },
+     "d": {
+      "sharpe": 0.059,
+      "cagr": 0.396,
+      "maxdd": 1.54,
+      "exposure": -0.066,
+      "turnover": -2.343,
+      "changes": -4.685,
+      "reversals": -3.347,
+      "sep": 0.001
+     },
+     "changed_days": 17,
+     "episodes": 6,
+     "delay_protect": 0.133,
+     "delay_reenter": 0.175,
+     "worst_delay_episode": -0.587,
+     "span": "2021-2023"
+    },
+    {
+     "base": {
+      "sharpe": -0.145,
+      "cagr": 3.226,
+      "maxdd": -10.799,
+      "exposure": 43.675,
+      "turnover": 21.643,
+      "changes": 40.602,
+      "reversals": 19.798,
+      "sep": -0.067
+     },
+     "cand": {
+      "sharpe": -0.111,
+      "cagr": 3.456,
+      "maxdd": -9.912,
+      "exposure": 43.142,
+      "turnover": 21.14,
+      "changes": 38.589,
+      "reversals": 20.133,
+      "sep": -0.058
+     },
+     "d": {
+      "sharpe": 0.035,
+      "cagr": 0.23,
+      "maxdd": 0.887,
+      "exposure": -0.533,
+      "turnover": -0.503,
+      "changes": -2.013,
+      "reversals": 0.336,
+      "sep": 0.009
+     },
+     "changed_days": 24,
+     "episodes": 9,
+     "delay_protect": -0.109,
+     "delay_reenter": 0.296,
+     "worst_delay_episode": -0.351,
+     "span": "2024-2026"
+    }
+   ],
+   "seen": null,
+   "walk_forward": {
+    "adopted": [
+     true,
+     true
+    ],
+    "d": 0.048
+   }
+  },
+  "no_curve": {
+   "family": "simp",
+   "verdict": "held up",
+   "primary_pass": true,
+   "checks": {
+    "blocks": true,
+    "drawdown": true,
+    "separation": true,
+    "seen": true
+   },
+   "primary": {
+    "base": {
+     "sharpe": 0.079,
+     "cagr": 2.176,
+     "maxdd": -10.801,
+     "exposure": 26.922,
+     "turnover": 11.254,
+     "changes": 21.911,
+     "reversals": 12.67,
+     "sep": 0.181
+    },
+    "cand": {
+     "sharpe": 0.1,
+     "cagr": 2.283,
+     "maxdd": -10.36,
+     "exposure": 29.269,
+     "turnover": 12.098,
+     "changes": 23.451,
+     "reversals": 13.614,
+     "sep": 0.179
+    },
+    "d": {
+     "sharpe": 0.02,
+     "cagr": 0.107,
+     "maxdd": 0.441,
+     "exposure": 2.346,
+     "turnover": 0.845,
+     "changes": 1.54,
+     "reversals": 0.944,
+     "sep": -0.002
+    },
+    "changed_days": 238,
+    "episodes": 8,
+    "delay_protect": 0.139,
+    "delay_reenter": 0.0,
+    "worst_delay_episode": -1.643,
+    "ci90": [
+     -0.058,
+     0.102
+    ]
+   },
+   "blocks": [
+    {
+     "base": {
+      "sharpe": -0.224,
+      "cagr": 2.965,
+      "maxdd": -10.801,
+      "exposure": 14.013,
+      "turnover": 8.226,
+      "changes": 16.051,
+      "reversals": 10.232,
+      "sep": 0.145
+     },
+     "cand": {
+      "sharpe": -0.079,
+      "cagr": 3.595,
+      "maxdd": -8.662,
+      "exposure": 17.118,
+      "turnover": 10.834,
+      "changes": 20.866,
+      "reversals": 13.242,
+      "sep": 0.123
+     },
+     "d": {
+      "sharpe": 0.146,
+      "cagr": 0.629,
+      "maxdd": 2.139,
+      "exposure": 3.105,
+      "turnover": 2.608,
+      "changes": 4.815,
+      "reversals": 3.01,
+      "sep": -0.021
+     },
+     "changed_days": 78,
+     "episodes": 4,
+     "delay_protect": 0.701,
+     "delay_reenter": 0.0,
+     "worst_delay_episode": -0.732,
+     "span": "1998-2002"
+    },
+    {
+     "base": {
+      "sharpe": 0.052,
+      "cagr": 3.104,
+      "maxdd": -5.32,
+      "exposure": 38.553,
+      "turnover": 15.024,
+      "changes": 28.045,
+      "reversals": 14.223,
+      "sep": 0.002
+     },
+     "cand": {
+      "sharpe": 0.019,
+      "cagr": 2.912,
+      "maxdd": -6.155,
+      "exposure": 44.913,
+      "turnover": 15.825,
+      "changes": 29.447,
+      "reversals": 15.024,
+      "sep": 0.067
+     },
+     "d": {
+      "sharpe": -0.034,
+      "cagr": -0.192,
+      "maxdd": -0.835,
+      "exposure": 6.359,
+      "turnover": 0.801,
+      "changes": 1.402,
+      "reversals": 0.801,
+      "sep": 0.065
+     },
+     "changed_days": 160,
+     "episodes": 4,
+     "delay_protect": -0.139,
+     "delay_reenter": 0.0,
+     "worst_delay_episode": -1.643,
+     "span": "2003-2007"
+    },
+    {
+     "base": {
+      "sharpe": 0.134,
+      "cagr": 0.797,
+      "maxdd": -5.521,
+      "exposure": 18.467,
+      "turnover": 9.207,
+      "changes": 18.415,
+      "reversals": 10.408,
+      "sep": 0.167
+     },
+     "cand": {
+      "sharpe": 0.134,
+      "cagr": 0.797,
+      "maxdd": -5.521,
+      "exposure": 18.467,
+      "turnover": 9.207,
+      "changes": 18.415,
+      "reversals": 10.408,
+      "sep": 0.167
+     },
+     "d": {
+      "sharpe": 0.0,
+      "cagr": 0.0,
+      "maxdd": 0.0,
+      "exposure": 0.0,
+      "turnover": 0.0,
+      "changes": 0.0,
+      "reversals": 0.0,
+      "sep": 0.0
+     },
+     "changed_days": 0,
+     "episodes": 0,
+     "delay_protect": 0.0,
+     "delay_reenter": 0.0,
+     "worst_delay_episode": 0.0,
+     "span": "2008-2012"
+    },
+    {
+     "base": {
+      "sharpe": 0.361,
+      "cagr": 1.868,
+      "maxdd": -10.36,
+      "exposure": 36.336,
+      "turnover": 12.513,
+      "changes": 25.025,
+      "reversals": 15.714,
+      "sep": 0.018
+     },
+     "cand": {
+      "sharpe": 0.361,
+      "cagr": 1.868,
+      "maxdd": -10.36,
+      "exposure": 36.336,
+      "turnover": 12.513,
+      "changes": 25.025,
+      "reversals": 15.714,
+      "sep": 0.018
+     },
+     "d": {
+      "sharpe": 0.0,
+      "cagr": 0.0,
+      "maxdd": 0.0,
+      "exposure": 0.0,
+      "turnover": 0.0,
+      "changes": 0.0,
+      "reversals": 0.0,
+      "sep": 0.0
+     },
+     "changed_days": 0,
+     "episodes": 0,
+     "delay_protect": 0.0,
+     "delay_reenter": 0.0,
+     "worst_delay_episode": 0.0,
+     "span": "2013-2018"
+    }
+   ],
+   "seen": {
+    "base": {
+     "sharpe": 0.014,
+     "cagr": 2.665,
+     "maxdd": -10.799,
+     "exposure": 35.0,
+     "turnover": 17.084,
+     "changes": 32.578,
+     "reversals": 17.481,
+     "sep": -0.0
+    },
+    "cand": {
+     "sharpe": -0.002,
+     "cagr": 2.557,
+     "maxdd": -11.234,
+     "exposure": 35.631,
+     "turnover": 17.311,
+     "changes": 33.032,
+     "reversals": 17.822,
+     "sep": -0.005
+    },
+    "d": {
+     "sharpe": -0.015,
+     "cagr": -0.107,
+     "maxdd": -0.435,
+     "exposure": 0.631,
+     "turnover": 0.227,
+     "changes": 0.454,
+     "reversals": 0.341,
+     "sep": -0.005
+    },
+    "changed_days": 28,
+    "episodes": 4,
+    "delay_protect": -0.089,
+    "delay_reenter": 0.0,
+    "worst_delay_episode": -2.205,
+    "ci90": [
+     -0.12,
+     0.072
+    ]
+   },
+   "walk_forward": {
+    "adopted": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "d": -0.017
+   }
+  },
+  "ma200": {
+   "family": "imp",
+   "verdict": "insufficient evidence",
+   "primary_pass": false,
+   "checks": {
+    "blocks": false,
+    "drawdown": true,
+    "separation": true,
+    "seen": false
+   },
+   "primary": {
+    "base": {
+     "sharpe": 0.079,
+     "cagr": 2.176,
+     "maxdd": -10.801,
+     "exposure": 26.922,
+     "turnover": 11.254,
+     "changes": 21.911,
+     "reversals": 12.67,
+     "sep": 0.181
+    },
+    "cand": {
+     "sharpe": 0.085,
+     "cagr": 2.202,
+     "maxdd": -10.801,
+     "exposure": 26.567,
+     "turnover": 11.055,
+     "changes": 21.513,
+     "reversals": 12.272,
+     "sep": 0.184
+    },
+    "d": {
+     "sharpe": 0.006,
+     "cagr": 0.025,
+     "maxdd": 0.0,
+     "exposure": -0.355,
+     "turnover": -0.199,
+     "changes": -0.397,
+     "reversals": -0.397,
+     "sep": 0.003
+    },
+    "changed_days": 36,
+    "episodes": 6,
+    "delay_protect": 0.0,
+    "delay_reenter": 0.021,
+    "worst_delay_episode": 0.0,
+    "ci90": [
+     -0.052,
+     0.066
+    ]
+   },
+   "blocks": [
+    {
+     "base": {
+      "sharpe": -0.224,
+      "cagr": 2.965,
+      "maxdd": -10.801,
+      "exposure": 14.013,
+      "turnover": 8.226,
+      "changes": 16.051,
+      "reversals": 10.232,
+      "sep": 0.145
+     },
+     "cand": {
+      "sharpe": -0.224,
+      "cagr": 2.965,
+      "maxdd": -10.801,
+      "exposure": 14.013,
+      "turnover": 8.226,
+      "changes": 16.051,
+      "reversals": 10.232,
+      "sep": 0.145
+     },
+     "d": {
+      "sharpe": 0.0,
+      "cagr": 0.0,
+      "maxdd": 0.0,
+      "exposure": 0.0,
+      "turnover": 0.0,
+      "changes": 0.0,
+      "reversals": 0.0,
+      "sep": 0.0
+     },
+     "changed_days": 0,
+     "episodes": 0,
+     "delay_protect": 0.0,
+     "delay_reenter": 0.0,
+     "worst_delay_episode": 0.0,
+     "span": "1998-2002"
+    },
+    {
+     "base": {
+      "sharpe": 0.052,
+      "cagr": 3.104,
+      "maxdd": -5.32,
+      "exposure": 38.553,
+      "turnover": 15.024,
+      "changes": 28.045,
+      "reversals": 14.223,
+      "sep": 0.002
+     },
+     "cand": {
+      "sharpe": 0.107,
+      "cagr": 3.383,
+      "maxdd": -5.32,
+      "exposure": 38.355,
+      "turnover": 14.824,
+      "changes": 27.644,
+      "reversals": 13.822,
+      "sep": 0.013
+     },
+     "d": {
+      "sharpe": 0.054,
+      "cagr": 0.279,
+      "maxdd": -0.0,
+      "exposure": -0.199,
+      "turnover": -0.2,
+      "changes": -0.401,
+      "reversals": -0.401,
+      "sep": 0.011
+     },
+     "changed_days": 5,
+     "episodes": 1,
+     "delay_protect": 0.0,
+     "delay_reenter": 0.259,
+     "worst_delay_episode": 0.0,
+     "span": "2003-2007"
+    },
+    {
+     "base": {
+      "sharpe": 0.134,
+      "cagr": 0.797,
+      "maxdd": -5.521,
+      "exposure": 18.467,
+      "turnover": 9.207,
+      "changes": 18.415,
+      "reversals": 10.408,
+      "sep": 0.167
+     },
+     "cand": {
+      "sharpe": 0.178,
+      "cagr": 0.939,
+      "maxdd": -5.521,
+      "exposure": 17.673,
+      "turnover": 8.607,
+      "changes": 17.214,
+      "reversals": 9.207,
+      "sep": 0.176
+     },
+     "d": {
+      "sharpe": 0.044,
+      "cagr": 0.142,
+      "maxdd": 0.0,
+      "exposure": -0.794,
+      "turnover": -0.6,
+      "changes": -1.201,
+      "reversals": -1.201,
+      "sep": 0.01
+     },
+     "changed_days": 20,
+     "episodes": 4,
+     "delay_protect": 0.0,
+     "delay_reenter": 0.134,
+     "worst_delay_episode": 0.0,
+     "span": "2008-2012"
+    },
+    {
+     "base": {
+      "sharpe": 0.361,
+      "cagr": 1.868,
+      "maxdd": -10.36,
+      "exposure": 36.336,
+      "turnover": 12.513,
+      "changes": 25.025,
+      "reversals": 15.714,
+      "sep": 0.018
+     },
+     "cand": {
+      "sharpe": 0.297,
+      "cagr": 1.562,
+      "maxdd": -10.36,
+      "exposure": 35.912,
+      "turnover": 12.513,
+      "changes": 25.025,
+      "reversals": 15.714,
+      "sep": 0.01
+     },
+     "d": {
+      "sharpe": -0.064,
+      "cagr": -0.306,
+      "maxdd": 0.0,
+      "exposure": -0.423,
+      "turnover": 0.0,
+      "changes": 0.0,
+      "reversals": 0.0,
+      "sep": -0.008
+     },
+     "changed_days": 11,
+     "episodes": 1,
+     "delay_protect": 0.0,
+     "delay_reenter": -0.298,
+     "worst_delay_episode": 0.0,
+     "span": "2013-2018"
+    }
+   ],
+   "seen": {
+    "base": {
+     "sharpe": 0.014,
+     "cagr": 2.665,
+     "maxdd": -10.799,
+     "exposure": 35.0,
+     "turnover": 17.084,
+     "changes": 32.578,
+     "reversals": 17.481,
+     "sep": -0.0
+    },
+    "cand": {
+     "sharpe": -0.008,
+     "cagr": 2.54,
+     "maxdd": -10.799,
+     "exposure": 34.369,
+     "turnover": 17.084,
+     "changes": 32.351,
+     "reversals": 17.708,
+     "sep": 0.016
+    },
+    "d": {
+     "sharpe": -0.022,
+     "cagr": -0.125,
+     "maxdd": 0.0,
+     "exposure": -0.631,
+     "turnover": 0.0,
+     "changes": -0.227,
+     "reversals": 0.227,
+     "sep": 0.016
+    },
+    "changed_days": 28,
+    "episodes": 7,
+    "delay_protect": 0.0,
+    "delay_reenter": -0.118,
+    "worst_delay_episode": 0.0,
+    "ci90": [
+     -0.09,
+     0.035
+    ]
+   },
+   "walk_forward": {
+    "adopted": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "d": 0.0
+   }
+  },
+  "credit_trend": {
+   "family": "imp",
+   "verdict": "mixed",
+   "primary_pass": true,
+   "checks": {
+    "blocks": true,
+    "drawdown": true,
+    "separation": true,
+    "seen": false
+   },
+   "primary": {
+    "base": {
+     "sharpe": 0.079,
+     "cagr": 2.176,
+     "maxdd": -10.801,
+     "exposure": 26.922,
+     "turnover": 11.254,
+     "changes": 21.911,
+     "reversals": 12.67,
+     "sep": 0.181
+    },
+    "cand": {
+     "sharpe": 0.235,
+     "cagr": 3.238,
+     "maxdd": -11.943,
+     "exposure": 39.826,
+     "turnover": 16.893,
+     "changes": 32.295,
+     "reversals": 17.986,
+     "sep": 0.18
+    },
+    "d": {
+     "sharpe": 0.156,
+     "cagr": 1.062,
+     "maxdd": -1.142,
+     "exposure": 12.904,
+     "turnover": 5.639,
+     "changes": 10.384,
+     "reversals": 5.316,
+     "sep": -0.0
+    },
+    "changed_days": 1676,
+    "episodes": 34,
+    "delay_protect": 1.142,
+    "delay_reenter": 0.133,
+    "worst_delay_episode": -3.039,
+    "ci90": [
+     -0.051,
+     0.366
+    ]
+   },
+   "blocks": [
+    {
+     "base": {
+      "sharpe": -0.224,
+      "cagr": 2.965,
+      "maxdd": -10.801,
+      "exposure": 14.013,
+      "turnover": 8.226,
+      "changes": 16.051,
+      "reversals": 10.232,
+      "sep": 0.145
+     },
+     "cand": {
+      "sharpe": -0.416,
+      "cagr": 1.513,
+      "maxdd": -11.943,
+      "exposure": 20.143,
+      "turnover": 12.54,
+      "changes": 23.876,
+      "reversals": 14.045,
+      "sep": 0.112
+     },
+     "d": {
+      "sharpe": -0.192,
+      "cagr": -1.452,
+      "maxdd": -1.142,
+      "exposure": 6.131,
+      "turnover": 4.314,
+      "changes": 7.825,
+      "reversals": 3.812,
+      "sep": -0.032
+     },
+     "changed_days": 330,
+     "episodes": 9,
+     "delay_protect": -1.615,
+     "delay_reenter": 0.35,
+     "worst_delay_episode": -2.086,
+     "span": "1998-2002"
+    },
+    {
+     "base": {
+      "sharpe": 0.052,
+      "cagr": 3.104,
+      "maxdd": -5.32,
+      "exposure": 38.553,
+      "turnover": 15.024,
+      "changes": 28.045,
+      "reversals": 14.223,
+      "sep": 0.002
+     },
+     "cand": {
+      "sharpe": 0.227,
+      "cagr": 4.195,
+      "maxdd": -7.085,
+      "exposure": 45.27,
+      "turnover": 18.029,
+      "changes": 34.455,
+      "reversals": 18.029,
+      "sep": -0.007
+     },
+     "d": {
+      "sharpe": 0.175,
+      "cagr": 1.091,
+      "maxdd": -1.765,
+      "exposure": 6.717,
+      "turnover": 3.005,
+      "changes": 6.41,
+      "reversals": 3.806,
+      "sep": -0.01
+     },
+     "changed_days": 311,
+     "episodes": 13,
+     "delay_protect": 1.538,
+     "delay_reenter": -0.354,
+     "worst_delay_episode": -2.058,
+     "span": "2003-2007"
+    },
+    {
+     "base": {
+      "sharpe": 0.134,
+      "cagr": 0.797,
+      "maxdd": -5.521,
+      "exposure": 18.467,
+      "turnover": 9.207,
+      "changes": 18.415,
+      "reversals": 10.408,
+      "sep": 0.167
+     },
+     "cand": {
+      "sharpe": 0.406,
+      "cagr": 3.093,
+      "maxdd": -10.869,
+      "exposure": 38.761,
+      "turnover": 15.612,
+      "changes": 30.024,
+      "reversals": 16.813,
+      "sep": 0.222
+     },
+     "d": {
+      "sharpe": 0.272,
+      "cagr": 2.295,
+      "maxdd": -5.348,
+      "exposure": 20.294,
+      "turnover": 6.405,
+      "changes": 11.609,
+      "reversals": 6.405,
+      "sep": 0.055
+     },
+     "changed_days": 512,
+     "episodes": 6,
+     "delay_protect": 2.62,
+     "delay_reenter": 0.0,
+     "worst_delay_episode": -3.039,
+     "span": "2008-2012"
+    },
+    {
+     "base": {
+      "sharpe": 0.361,
+      "cagr": 1.868,
+      "maxdd": -10.36,
+      "exposure": 36.336,
+      "turnover": 12.513,
+      "changes": 25.025,
+      "reversals": 15.714,
+      "sep": 0.018
+     },
+     "cand": {
+      "sharpe": 0.637,
+      "cagr": 4.143,
+      "maxdd": -10.41,
+      "exposure": 54.619,
+      "turnover": 21.242,
+      "changes": 40.545,
+      "reversals": 22.891,
+      "sep": 0.078
+     },
+     "d": {
+      "sharpe": 0.276,
+      "cagr": 2.275,
+      "maxdd": -0.05,
+      "exposure": 18.283,
+      "turnover": 8.73,
+      "changes": 15.52,
+      "reversals": 7.178,
+      "sep": 0.059
+     },
+     "changed_days": 523,
+     "episodes": 7,
+     "delay_protect": 1.992,
+     "delay_reenter": 0.524,
+     "worst_delay_episode": -2.149,
+     "span": "2013-2018"
+    }
+   ],
+   "seen": {
+    "base": {
+     "sharpe": 0.014,
+     "cagr": 2.665,
+     "maxdd": -10.799,
+     "exposure": 35.0,
+     "turnover": 17.084,
+     "changes": 32.578,
+     "reversals": 17.481,
+     "sep": -0.0
+    },
+    "cand": {
+     "sharpe": -0.046,
+     "cagr": 2.272,
+     "maxdd": -16.415,
+     "exposure": 34.977,
+     "turnover": 18.389,
+     "changes": 34.622,
+     "reversals": 18.73,
+     "sep": -0.008
+    },
+    "d": {
+     "sharpe": -0.06,
+     "cagr": -0.393,
+     "maxdd": -5.616,
+     "exposure": -0.023,
+     "turnover": 1.305,
+     "changes": 2.043,
+     "reversals": 1.249,
+     "sep": -0.007
+    },
+    "changed_days": 687,
+    "episodes": 20,
+    "delay_protect": -0.402,
+    "delay_reenter": 0.077,
+    "worst_delay_episode": -3.033,
+    "ci90": [
+     -0.393,
+     0.292
+    ]
+   },
+   "walk_forward": {
+    "adopted": [
+     false,
+     false,
+     true,
+     true,
+     true,
+     true
+    ],
+    "d": 0.056
+   }
+  },
+  "ism_light": {
+   "family": "imp",
+   "verdict": "insufficient evidence",
+   "primary_pass": false,
+   "checks": {
+    "blocks": false,
+    "drawdown": true,
+    "separation": true,
+    "seen": true
+   },
+   "primary": {
+    "base": {
+     "sharpe": 0.079,
+     "cagr": 2.176,
+     "maxdd": -10.801,
+     "exposure": 26.922,
+     "turnover": 11.254,
+     "changes": 21.911,
+     "reversals": 12.67,
+     "sep": 0.181
+    },
+    "cand": {
+     "sharpe": 0.091,
+     "cagr": 2.233,
+     "maxdd": -10.36,
+     "exposure": 27.1,
+     "turnover": 11.651,
+     "changes": 22.706,
+     "reversals": 13.166,
+     "sep": 0.18
+    },
+    "d": {
+     "sharpe": 0.012,
+     "cagr": 0.056,
+     "maxdd": 0.441,
+     "exposure": 0.177,
+     "turnover": 0.397,
+     "changes": 0.795,
+     "reversals": 0.497,
+     "sep": -0.001
+    },
+    "changed_days": 18,
+    "episodes": 6,
+    "delay_protect": 0.067,
+    "delay_reenter": 0.0,
+    "worst_delay_episode": -0.639,
+    "ci90": [
+     -0.01,
+     0.039
+    ]
+   },
+   "blocks": [
+    {
+     "base": {
+      "sharpe": -0.224,
+      "cagr": 2.965,
+      "maxdd": -10.801,
+      "exposure": 14.013,
+      "turnover": 8.226,
+      "changes": 16.051,
+      "reversals": 10.232,
+      "sep": 0.145
+     },
+     "cand": {
+      "sharpe": -0.196,
+      "cagr": 3.083,
+      "maxdd": -10.293,
+      "exposure": 14.57,
+      "turnover": 9.43,
+      "changes": 18.459,
+      "reversals": 11.838,
+      "sep": 0.148
+     },
+     "d": {
+      "sharpe": 0.029,
+      "cagr": 0.117,
+      "maxdd": 0.507,
+      "exposure": 0.557,
+      "turnover": 1.204,
+      "changes": 2.408,
+      "reversals": 1.605,
+      "sep": 0.003
+     },
+     "changed_days": 14,
+     "episodes": 2,
+     "delay_protect": 0.152,
+     "delay_reenter": 0.0,
+     "worst_delay_episode": -0.357,
+     "span": "1998-2002"
+    },
+    {
+     "base": {
+      "sharpe": 0.052,
+      "cagr": 3.104,
+      "maxdd": -5.32,
+      "exposure": 38.553,
+      "turnover": 15.024,
+      "changes": 28.045,
+      "reversals": 14.223,
+      "sep": 0.002
+     },
+     "cand": {
+      "sharpe": 0.095,
+      "cagr": 3.322,
+      "maxdd": -5.32,
+      "exposure": 38.633,
+      "turnover": 15.024,
+      "changes": 28.045,
+      "reversals": 14.223,
+      "sep": 0.003
+     },
+     "d": {
+      "sharpe": 0.042,
+      "cagr": 0.218,
+      "maxdd": -0.0,
+      "exposure": 0.079,
+      "turnover": 0.0,
+      "changes": 0.0,
+      "reversals": 0.0,
+      "sep": 0.0
+     },
+     "changed_days": 2,
+     "episodes": 2,
+     "delay_protect": 0.212,
+     "delay_reenter": 0.0,
+     "worst_delay_episode": 0.343,
+     "span": "2003-2007"
+    },
+    {
+     "base": {
+      "sharpe": 0.134,
+      "cagr": 0.797,
+      "maxdd": -5.521,
+      "exposure": 18.467,
+      "turnover": 9.207,
+      "changes": 18.415,
+      "reversals": 10.408,
+      "sep": 0.167
+     },
+     "cand": {
+      "sharpe": 0.107,
+      "cagr": 0.695,
+      "maxdd": -5.521,
+      "exposure": 18.546,
+      "turnover": 9.608,
+      "changes": 19.215,
+      "reversals": 10.809,
+      "sep": 0.165
+     },
+     "d": {
+      "sharpe": -0.027,
+      "cagr": -0.103,
+      "maxdd": 0.0,
+      "exposure": 0.079,
+      "turnover": 0.4,
+      "changes": 0.801,
+      "reversals": 0.4,
+      "sep": -0.001
+     },
+     "changed_days": 2,
+     "episodes": 2,
+     "delay_protect": -0.092,
+     "delay_reenter": 0.0,
+     "worst_delay_episode": -0.639,
+     "span": "2008-2012"
+    },
+    {
+     "base": {
+      "sharpe": 0.361,
+      "cagr": 1.868,
+      "maxdd": -10.36,
+      "exposure": 36.336,
+      "turnover": 12.513,
+      "changes": 25.025,
+      "reversals": 15.714,
+      "sep": 0.018
+     },
+     "cand": {
+      "sharpe": 0.361,
+      "cagr": 1.868,
+      "maxdd": -10.36,
+      "exposure": 36.336,
+      "turnover": 12.513,
+      "changes": 25.025,
+      "reversals": 15.714,
+      "sep": 0.018
+     },
+     "d": {
+      "sharpe": 0.0,
+      "cagr": 0.0,
+      "maxdd": 0.0,
+      "exposure": 0.0,
+      "turnover": 0.0,
+      "changes": 0.0,
+      "reversals": 0.0,
+      "sep": 0.0
+     },
+     "changed_days": 0,
+     "episodes": 0,
+     "delay_protect": 0.0,
+     "delay_reenter": 0.0,
+     "worst_delay_episode": 0.0,
+     "span": "2013-2018"
+    }
+   ],
+   "seen": {
+    "base": {
+     "sharpe": 0.014,
+     "cagr": 2.665,
+     "maxdd": -10.799,
+     "exposure": 35.0,
+     "turnover": 17.084,
+     "changes": 32.578,
+     "reversals": 17.481,
+     "sep": -0.0
+    },
+    "cand": {
+     "sharpe": 0.139,
+     "cagr": 3.455,
+     "maxdd": -12.781,
+     "exposure": 42.162,
+     "turnover": 18.332,
+     "changes": 35.076,
+     "reversals": 19.07,
+     "sep": 0.051
+    },
+    "d": {
+     "sharpe": 0.125,
+     "cagr": 0.791,
+     "maxdd": -1.982,
+     "exposure": 7.162,
+     "turnover": 1.249,
+     "changes": 2.497,
+     "reversals": 1.589,
+     "sep": 0.051
+    },
+    "changed_days": 318,
+    "episodes": 10,
+    "delay_protect": 0.823,
+    "delay_reenter": 0.0,
+    "worst_delay_episode": -2.432,
+    "ci90": [
+     -0.108,
+     0.394
+    ]
+   },
+   "walk_forward": {
+    "adopted": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "d": 0.0
+   }
+  },
+  "breadth": {
+   "family": "imp",
+   "verdict": "insufficient evidence",
+   "primary_pass": true,
+   "checks": {
+    "blocks": false,
+    "drawdown": true,
+    "separation": true,
+    "seen": false
+   },
+   "primary": {
+    "base": {
+     "sharpe": 0.207,
+     "cagr": 2.045,
+     "maxdd": -10.36,
+     "exposure": 31.955,
+     "turnover": 12.454,
+     "changes": 24.229,
+     "reversals": 13.642,
+     "sep": 0.114
+    },
+    "cand": {
+     "sharpe": 0.312,
+     "cagr": 2.453,
+     "maxdd": -7.385,
+     "exposure": 30.865,
+     "turnover": 12.522,
+     "changes": 24.433,
+     "reversals": 13.574,
+     "sep": 0.124
+    },
+    "d": {
+     "sharpe": 0.105,
+     "cagr": 0.408,
+     "maxdd": 2.975,
+     "exposure": -1.091,
+     "turnover": 0.068,
+     "changes": 0.204,
+     "reversals": -0.068,
+     "sep": 0.01
+    },
+    "changed_days": 81,
+    "episodes": 17,
+    "delay_protect": 0.0,
+    "delay_reenter": 0.375,
+    "worst_delay_episode": 0.0,
+    "ci90": [
+     -0.043,
+     0.279
+    ]
+   },
+   "blocks": [
+    {
+     "base": {
+      "sharpe": 0.119,
+      "cagr": 3.625,
+      "maxdd": -5.32,
+      "exposure": 41.732,
+      "turnover": 15.927,
+      "changes": 29.673,
+      "reversals": 14.836,
+      "sep": -0.018
+     },
+     "cand": {
+      "sharpe": 0.096,
+      "cagr": 3.499,
+      "maxdd": -5.32,
+      "exposure": 41.126,
+      "turnover": 15.055,
+      "changes": 28.145,
+      "reversals": 13.091,
+      "sep": -0.016
+     },
+     "d": {
+      "sharpe": -0.023,
+      "cagr": -0.126,
+      "maxdd": 0.0,
+      "exposure": -0.606,
+      "turnover": -0.873,
+      "changes": -1.527,
+      "reversals": -1.745,
+      "sep": 0.002
+     },
+     "changed_days": 14,
+     "episodes": 4,
+     "delay_protect": 0.0,
+     "delay_reenter": -0.163,
+     "worst_delay_episode": 0.0,
+     "span": "2003-2007"
+    },
+    {
+     "base": {
+      "sharpe": 0.134,
+      "cagr": 0.797,
+      "maxdd": -5.521,
+      "exposure": 18.467,
+      "turnover": 9.207,
+      "changes": 18.415,
+      "reversals": 10.408,
+      "sep": 0.167
+     },
+     "cand": {
+      "sharpe": 0.133,
+      "cagr": 0.773,
+      "maxdd": -6.314,
+      "exposure": 17.236,
+      "turnover": 10.809,
+      "changes": 21.617,
+      "reversals": 13.21,
+      "sep": 0.156
+     },
+     "d": {
+      "sharpe": -0.001,
+      "cagr": -0.025,
+      "maxdd": -0.793,
+      "exposure": -1.231,
+      "turnover": 1.601,
+      "changes": 3.203,
+      "reversals": 2.802,
+      "sep": -0.01
+     },
+     "changed_days": 31,
+     "episodes": 6,
+     "delay_protect": 0.0,
+     "delay_reenter": 0.002,
+     "worst_delay_episode": 0.0,
+     "span": "2008-2012"
+    },
+    {
+     "base": {
+      "sharpe": 0.361,
+      "cagr": 1.868,
+      "maxdd": -10.36,
+      "exposure": 36.336,
+      "turnover": 12.513,
+      "changes": 25.025,
+      "reversals": 15.714,
+      "sep": 0.018
+     },
+     "cand": {
+      "sharpe": 0.722,
+      "cagr": 3.173,
+      "maxdd": -7.385,
+      "exposure": 34.95,
+      "turnover": 11.931,
+      "changes": 23.861,
+      "reversals": 14.356,
+      "sep": 0.056
+     },
+     "d": {
+      "sharpe": 0.361,
+      "cagr": 1.305,
+      "maxdd": 2.975,
+      "exposure": -1.386,
+      "turnover": -0.582,
+      "changes": -1.164,
+      "reversals": -1.358,
+      "sep": 0.037
+     },
+     "changed_days": 36,
+     "episodes": 7,
+     "delay_protect": 0.0,
+     "delay_reenter": 1.216,
+     "worst_delay_episode": 0.0,
+     "span": "2013-2018"
+    }
+   ],
+   "seen": {
+    "base": {
+     "sharpe": 0.014,
+     "cagr": 2.665,
+     "maxdd": -10.799,
+     "exposure": 35.0,
+     "turnover": 17.084,
+     "changes": 32.578,
+     "reversals": 17.481,
+     "sep": -0.0
+    },
+    "cand": {
+     "sharpe": -0.06,
+     "cagr": 2.308,
+     "maxdd": -9.694,
+     "exposure": 28.784,
+     "turnover": 18.389,
+     "changes": 35.53,
+     "reversals": 20.092,
+     "sep": -0.032
+    },
+    "d": {
+     "sharpe": -0.074,
+     "cagr": -0.357,
+     "maxdd": 1.105,
+     "exposure": -6.216,
+     "turnover": 1.305,
+     "changes": 2.951,
+     "reversals": 2.611,
+     "sep": -0.032
+    },
+    "changed_days": 277,
+    "episodes": 23,
+    "delay_protect": 0.0,
+    "delay_reenter": -0.36,
+    "worst_delay_episode": 0.0,
+    "ci90": [
+     -0.318,
+     0.162
+    ]
+   },
+   "walk_forward": {
+    "adopted": [
+     false,
+     false,
+     true,
+     true,
+     true
+    ],
+    "d": -0.029
+   }
+  },
+  "vix_fix": {
+   "family": "imp",
+   "verdict": "insufficient evidence",
+   "primary_pass": false,
+   "checks": {
+    "blocks": false,
+    "drawdown": true,
+    "separation": true,
+    "seen": true
+   },
+   "primary": {
+    "base": {
+     "sharpe": 0.079,
+     "cagr": 2.176,
+     "maxdd": -10.801,
+     "exposure": 26.922,
+     "turnover": 11.254,
+     "changes": 21.911,
+     "reversals": 12.67,
+     "sep": 0.181
+    },
+    "cand": {
+     "sharpe": 0.075,
+     "cagr": 2.154,
+     "maxdd": -10.801,
+     "exposure": 26.814,
+     "turnover": 11.005,
+     "changes": 21.315,
+     "reversals": 12.173,
+     "sep": 0.18
+    },
+    "d": {
+     "sharpe": -0.005,
+     "cagr": -0.022,
+     "maxdd": 0.0,
+     "exposure": -0.108,
+     "turnover": -0.248,
+     "changes": -0.596,
+     "reversals": -0.497,
+     "sep": -0.001
+    },
+    "changed_days": 11,
+    "episodes": 7,
+    "delay_protect": 0.0,
+    "delay_reenter": -0.027,
+    "worst_delay_episode": 0.0,
+    "ci90": [
+     -0.051,
+     0.041
+    ]
+   },
+   "blocks": [
+    {
+     "base": {
+      "sharpe": -0.224,
+      "cagr": 2.965,
+      "maxdd": -10.801,
+      "exposure": 14.013,
+      "turnover": 8.226,
+      "changes": 16.051,
+      "reversals": 10.232,
+      "sep": 0.145
+     },
+     "cand": {
+      "sharpe": -0.253,
+      "cagr": 2.847,
+      "maxdd": -10.801,
+      "exposure": 13.854,
+      "turnover": 8.025,
+      "changes": 15.248,
+      "reversals": 9.43,
+      "sep": 0.143
+     },
+     "d": {
+      "sharpe": -0.028,
+      "cagr": -0.118,
+      "maxdd": 0.0,
+      "exposure": -0.159,
+      "turnover": -0.201,
+      "changes": -0.803,
+      "reversals": -0.803,
+      "sep": -0.002
+     },
+     "changed_days": 4,
+     "episodes": 3,
+     "delay_protect": 0.0,
+     "delay_reenter": -0.122,
+     "worst_delay_episode": 0.0,
+     "span": "1998-2002"
+    },
+    {
+     "base": {
+      "sharpe": 0.052,
+      "cagr": 3.104,
+      "maxdd": -5.32,
+      "exposure": 38.553,
+      "turnover": 15.024,
+      "changes": 28.045,
+      "reversals": 14.223,
+      "sep": 0.002
+     },
+     "cand": {
+      "sharpe": 0.052,
+      "cagr": 3.104,
+      "maxdd": -5.32,
+      "exposure": 38.553,
+      "turnover": 15.024,
+      "changes": 28.045,
+      "reversals": 14.223,
+      "sep": 0.002
+     },
+     "d": {
+      "sharpe": 0.0,
+      "cagr": 0.0,
+      "maxdd": 0.0,
+      "exposure": 0.0,
+      "turnover": 0.0,
+      "changes": 0.0,
+      "reversals": 0.0,
+      "sep": 0.0
+     },
+     "changed_days": 0,
+     "episodes": 0,
+     "delay_protect": 0.0,
+     "delay_reenter": 0.0,
+     "worst_delay_episode": 0.0,
+     "span": "2003-2007"
+    },
+    {
+     "base": {
+      "sharpe": 0.134,
+      "cagr": 0.797,
+      "maxdd": -5.521,
+      "exposure": 18.467,
+      "turnover": 9.207,
+      "changes": 18.415,
+      "reversals": 10.408,
+      "sep": 0.167
+     },
+     "cand": {
+      "sharpe": 0.037,
+      "cagr": 0.433,
+      "maxdd": -5.886,
+      "exposure": 18.229,
+      "turnover": 8.607,
+      "changes": 17.214,
+      "reversals": 9.608,
+      "sep": 0.162
+     },
+     "d": {
+      "sharpe": -0.097,
+      "cagr": -0.365,
+      "maxdd": -0.366,
+      "exposure": -0.238,
+      "turnover": -0.6,
+      "changes": -1.201,
+      "reversals": -0.801,
+      "sep": -0.005
+     },
+     "changed_days": 6,
+     "episodes": 3,
+     "delay_protect": 0.0,
+     "delay_reenter": -0.369,
+     "worst_delay_episode": 0.0,
+     "span": "2008-2012"
+    },
+    {
+     "base": {
+      "sharpe": 0.361,
+      "cagr": 1.868,
+      "maxdd": -10.36,
+      "exposure": 36.336,
+      "turnover": 12.513,
+      "changes": 25.025,
+      "reversals": 15.714,
+      "sep": 0.018
+     },
+     "cand": {
+      "sharpe": 0.451,
+      "cagr": 2.253,
+      "maxdd": -8.935,
+      "exposure": 36.297,
+      "turnover": 12.319,
+      "changes": 24.637,
+      "reversals": 15.326,
+      "sep": 0.02
+     },
+     "d": {
+      "sharpe": 0.09,
+      "cagr": 0.385,
+      "maxdd": 1.426,
+      "exposure": -0.038,
+      "turnover": -0.194,
+      "changes": -0.388,
+      "reversals": -0.388,
+      "sep": 0.002
+     },
+     "changed_days": 1,
+     "episodes": 1,
+     "delay_protect": 0.0,
+     "delay_reenter": 0.369,
+     "worst_delay_episode": 0.0,
+     "span": "2013-2018"
+    }
+   ],
+   "seen": {
+    "base": {
+     "sharpe": 0.014,
+     "cagr": 2.665,
+     "maxdd": -10.799,
+     "exposure": 35.0,
+     "turnover": 17.084,
+     "changes": 32.578,
+     "reversals": 17.481,
+     "sep": -0.0
+    },
+    "cand": {
+     "sharpe": 0.05,
+     "cagr": 2.882,
+     "maxdd": -10.799,
+     "exposure": 34.775,
+     "turnover": 16.516,
+     "changes": 31.216,
+     "reversals": 16.232,
+     "sep": 0.003
+    },
+    "d": {
+     "sharpe": 0.036,
+     "cagr": 0.217,
+     "maxdd": 0.0,
+     "exposure": -0.225,
+     "turnover": -0.568,
+     "changes": -1.362,
+     "reversals": -1.249,
+     "sep": 0.003
+    },
+    "changed_days": 10,
+    "episodes": 6,
+    "delay_protect": 0.0,
+    "delay_reenter": 0.204,
+    "worst_delay_episode": 0.0,
+    "ci90": [
+     0.005,
+     0.074
+    ]
+   },
+   "walk_forward": {
+    "adopted": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "d": 0.0
+   }
+  },
+  "timing_retire": {
+   "family": "timing_simp",
+   "verdict": "insufficient evidence",
+   "primary_pass": true,
+   "checks": {
+    "blocks": true,
+    "seen": true
+   },
+   "primary": {
+    "d": 0.392,
+    "base": -0.392,
+    "cand": 0.0,
+    "changed_days": 39,
+    "episodes": 3,
+    "d_per_changed_day": 50.939,
+    "ci90": [
+     -0.881,
+     1.856
+    ]
+   },
+   "blocks": [
+    {
+     "d": 3.171,
+     "base": -3.171,
+     "cand": 0.0,
+     "changed_days": 23,
+     "episodes": 1,
+     "d_per_changed_day": 173.151,
+     "span": "1998-2002"
+    },
+    {
+     "d": 0.534,
+     "base": -0.534,
+     "cand": 0.0,
+     "changed_days": 11,
+     "episodes": 1,
+     "d_per_changed_day": 61.11,
+     "span": "2003-2007"
+    },
+    {
+     "d": 0.0,
+     "base": 0.0,
+     "cand": 0.0,
+     "changed_days": 0,
+     "episodes": 0,
+     "d_per_changed_day": 0.0,
+     "span": "2008-2012"
+    },
+    {
+     "d": -2.054,
+     "base": 2.054,
+     "cand": 0.0,
+     "changed_days": 5,
+     "episodes": 1,
+     "d_per_changed_day": -533.611,
+     "span": "2013-2018"
+    }
+   ],
+   "seen": {
+    "d": 3.474,
+    "base": -3.474,
+    "cand": 0.0,
+    "changed_days": 79,
+    "episodes": 10,
+    "d_per_changed_day": 96.708,
+    "ci90": [
+     0.076,
+     8.065
+    ]
+   },
+   "walk_forward": {
+    "adopted": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "d": 0.938
+   }
+  },
+  "timing_gated": {
+   "family": "timing_simp",
+   "verdict": "held up",
+   "primary_pass": true,
+   "checks": {
+    "blocks": true,
+    "seen": true
+   },
+   "primary": {
+    "d": 3.893,
+    "base": -4.285,
+    "cand": -0.392,
+    "changed_days": 947,
+    "episodes": 76,
+    "d_per_changed_day": 20.851,
+    "ci90": [
+     -1.854,
+     9.524
+    ]
+   },
+   "blocks": [
+    {
+     "d": -4.676,
+     "base": 1.505,
+     "cand": -3.171,
+     "changed_days": 309,
+     "episodes": 16,
+     "d_per_changed_day": -19.007,
+     "span": "1998-2002"
+    },
+    {
+     "d": 4.931,
+     "base": -5.465,
+     "cand": -0.534,
+     "changed_days": 188,
+     "episodes": 18,
+     "d_per_changed_day": 32.997,
+     "span": "2003-2007"
+    },
+    {
+     "d": 7.443,
+     "base": -7.443,
+     "cand": 0.0,
+     "changed_days": 254,
+     "episodes": 22,
+     "d_per_changed_day": 36.895,
+     "span": "2008-2012"
+    },
+    {
+     "d": 7.732,
+     "base": -5.679,
+     "cand": 2.054,
+     "changed_days": 196,
+     "episodes": 21,
+     "d_per_changed_day": 51.247,
+     "span": "2013-2018"
+    }
+   ],
+   "seen": {
+    "d": 8.347,
+    "base": -11.821,
+    "cand": -3.474,
+    "changed_days": 538,
+    "episodes": 27,
+    "d_per_changed_day": 34.117,
+    "ci90": [
+     -2.1,
+     18.956
+    ]
+   },
+   "walk_forward": {
+    "adopted": [
+     false,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "d": 6.279
+   }
+  },
+  "timing_no_sentiment": {
+   "family": "timing_simp",
+   "verdict": "insufficient evidence",
+   "primary_pass": true,
+   "checks": {
+    "blocks": true
+   },
+   "primary": {
+    "d": 0.252,
+    "base": -3.474,
+    "cand": -3.222,
+    "changed_days": 24,
+    "episodes": 5,
+    "d_per_changed_day": 23.107,
+    "ci90": [
+     -0.209,
+     0.791
+    ]
+   },
+   "blocks": [
+    {
+     "d": 0.0,
+     "base": 0.0,
+     "cand": 0.0,
+     "changed_days": 0,
+     "episodes": 0,
+     "d_per_changed_day": 0.0,
+     "span": "2018-2020"
+    },
+    {
+     "d": 0.596,
+     "base": -3.204,
+     "cand": -2.608,
+     "changed_days": 23,
+     "episodes": 4,
+     "d_per_changed_day": 19.507,
+     "span": "2021-2023"
+    },
+    {
+     "d": 0.145,
+     "base": -7.161,
+     "cand": -7.016,
+     "changed_days": 1,
+     "episodes": 1,
+     "d_per_changed_day": 105.907,
+     "span": "2024-2026"
+    }
+   ],
+   "seen": null,
+   "walk_forward": {
+    "adopted": [
+     true,
+     true
+    ],
+    "d": 0.374
+   }
+  },
+  "timing_no_pullback_delay": {
+   "family": "timing_imp",
+   "verdict": "insufficient evidence",
+   "primary_pass": false,
+   "checks": {
+    "blocks": false,
+    "seen": true
+   },
+   "primary": {
+    "d": 0.0,
+    "base": -0.392,
+    "cand": -0.392,
+    "changed_days": 0,
+    "episodes": 0,
+    "d_per_changed_day": 0.0,
+    "ci90": [
+     0.0,
+     0.0
+    ]
+   },
+   "blocks": [
+    {
+     "d": 0.0,
+     "base": -3.171,
+     "cand": -3.171,
+     "changed_days": 0,
+     "episodes": 0,
+     "d_per_changed_day": 0.0,
+     "span": "1998-2002"
+    },
+    {
+     "d": 0.0,
+     "base": -0.534,
+     "cand": -0.534,
+     "changed_days": 0,
+     "episodes": 0,
+     "d_per_changed_day": 0.0,
+     "span": "2003-2007"
+    },
+    {
+     "d": 0.0,
+     "base": 0.0,
+     "cand": 0.0,
+     "changed_days": 0,
+     "episodes": 0,
+     "d_per_changed_day": 0.0,
+     "span": "2008-2012"
+    },
+    {
+     "d": 0.0,
+     "base": 2.054,
+     "cand": 2.054,
+     "changed_days": 0,
+     "episodes": 0,
+     "d_per_changed_day": 0.0,
+     "span": "2013-2018"
+    }
+   ],
+   "seen": {
+    "d": 0.119,
+    "base": -3.474,
+    "cand": -3.355,
+    "changed_days": 10,
+    "episodes": 4,
+    "d_per_changed_day": 26.22,
+    "ci90": [
+     -0.448,
+     0.809
+    ]
+   },
+   "walk_forward": {
+    "adopted": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "d": 0.0
+   }
+  }
+ },
+ "ism_light_alt_vintage": {
+  "family": "imp",
+  "verdict": "insufficient evidence",
+  "primary_pass": false,
+  "checks": {
+   "blocks": false,
+   "drawdown": true,
+   "separation": true,
+   "seen": true
+  },
+  "primary": {
+   "base": {
+    "sharpe": 0.086,
+    "cagr": 2.206,
+    "maxdd": -10.801,
+    "exposure": 26.42,
+    "turnover": 10.955,
+    "changes": 21.315,
+    "reversals": 12.322,
+    "sep": 0.171
+   },
+   "cand": {
+    "sharpe": 0.094,
+    "cagr": 2.244,
+    "maxdd": -10.36,
+    "exposure": 26.587,
+    "turnover": 11.403,
+    "changes": 22.209,
+    "reversals": 12.868,
+    "sep": 0.171
+   },
+   "d": {
+    "sharpe": 0.008,
+    "cagr": 0.038,
+    "maxdd": 0.441,
+    "exposure": 0.168,
+    "turnover": 0.447,
+    "changes": 0.894,
+    "reversals": 0.547,
+    "sep": -0.0
+   },
+   "changed_days": 17,
+   "episodes": 5,
+   "delay_protect": 0.05,
+   "delay_reenter": 0.0,
+   "worst_delay_episode": -0.639,
+   "ci90": [
+    -0.013,
+    0.034
+   ]
+  },
+  "blocks": [
+   {
+    "base": {
+     "sharpe": -0.224,
+     "cagr": 2.965,
+     "maxdd": -10.801,
+     "exposure": 14.013,
+     "turnover": 8.226,
+     "changes": 16.051,
+     "reversals": 10.232,
+     "sep": 0.145
+    },
+    "cand": {
+     "sharpe": -0.196,
+     "cagr": 3.083,
+     "maxdd": -10.293,
+     "exposure": 14.57,
+     "turnover": 9.43,
+     "changes": 18.459,
+     "reversals": 11.838,
+     "sep": 0.148
+    },
+    "d": {
+     "sharpe": 0.029,
+     "cagr": 0.117,
+     "maxdd": 0.507,
+     "exposure": 0.557,
+     "turnover": 1.204,
+     "changes": 2.408,
+     "reversals": 1.605,
+     "sep": 0.003
+    },
+    "changed_days": 14,
+    "episodes": 2,
+    "delay_protect": 0.152,
+    "delay_reenter": 0.0,
+    "worst_delay_episode": -0.357,
+    "span": "1998-2002"
+   },
+   {
+    "base": {
+     "sharpe": 0.067,
+     "cagr": 3.18,
+     "maxdd": -5.32,
+     "exposure": 38.593,
+     "turnover": 14.824,
+     "changes": 27.644,
+     "reversals": 14.022,
+     "sep": 0.0
+    },
+    "cand": {
+     "sharpe": 0.095,
+     "cagr": 3.322,
+     "maxdd": -5.32,
+     "exposure": 38.633,
+     "turnover": 15.024,
+     "changes": 28.045,
+     "reversals": 14.223,
+     "sep": 0.003
+    },
+    "d": {
+     "sharpe": 0.027,
+     "cagr": 0.142,
+     "maxdd": -0.0,
+     "exposure": 0.04,
+     "turnover": 0.2,
+     "changes": 0.401,
+     "reversals": 0.2,
+     "sep": 0.002
+    },
+    "changed_days": 1,
+    "episodes": 1,
+    "delay_protect": 0.143,
+    "delay_reenter": 0.0,
+    "worst_delay_episode": 0.715,
+    "span": "2003-2007"
+   },
+   {
+    "base": {
+     "sharpe": 0.149,
+     "cagr": 0.84,
+     "maxdd": -5.521,
+     "exposure": 16.402,
+     "turnover": 8.207,
+     "changes": 16.413,
+     "reversals": 9.207,
+     "sep": 0.118
+    },
+    "cand": {
+     "sharpe": 0.121,
+     "cagr": 0.737,
+     "maxdd": -5.521,
+     "exposure": 16.481,
+     "turnover": 8.607,
+     "changes": 17.214,
+     "reversals": 9.608,
+     "sep": 0.117
+    },
+    "d": {
+     "sharpe": -0.028,
+     "cagr": -0.103,
+     "maxdd": 0.0,
+     "exposure": 0.079,
+     "turnover": 0.4,
+     "changes": 0.801,
+     "reversals": 0.4,
+     "sep": -0.001
+    },
+    "changed_days": 2,
+    "episodes": 2,
+    "delay_protect": -0.092,
+    "delay_reenter": 0.0,
+    "worst_delay_episode": -0.639,
+    "span": "2008-2012"
+   },
+   {
+    "base": {
+     "sharpe": 0.361,
+     "cagr": 1.868,
+     "maxdd": -10.36,
+     "exposure": 36.336,
+     "turnover": 12.513,
+     "changes": 25.025,
+     "reversals": 15.714,
+     "sep": 0.018
+    },
+    "cand": {
+     "sharpe": 0.361,
+     "cagr": 1.868,
+     "maxdd": -10.36,
+     "exposure": 36.336,
+     "turnover": 12.513,
+     "changes": 25.025,
+     "reversals": 15.714,
+     "sep": 0.018
+    },
+    "d": {
+     "sharpe": 0.0,
+     "cagr": 0.0,
+     "maxdd": 0.0,
+     "exposure": 0.0,
+     "turnover": 0.0,
+     "changes": 0.0,
+     "reversals": 0.0,
+     "sep": 0.0
+    },
+    "changed_days": 0,
+    "episodes": 0,
+    "delay_protect": 0.0,
+    "delay_reenter": 0.0,
+    "worst_delay_episode": 0.0,
+    "span": "2013-2018"
+   }
+  ],
+  "seen": {
+   "base": {
+    "sharpe": 0.041,
+    "cagr": 2.825,
+    "maxdd": -10.799,
+    "exposure": 34.91,
+    "turnover": 17.197,
+    "changes": 32.805,
+    "reversals": 17.708,
+    "sep": 0.002
+   },
+   "cand": {
+    "sharpe": 0.139,
+    "cagr": 3.455,
+    "maxdd": -12.781,
+    "exposure": 42.162,
+    "turnover": 18.332,
+    "changes": 35.076,
+    "reversals": 19.07,
+    "sep": 0.051
+   },
+   "d": {
+    "sharpe": 0.099,
+    "cagr": 0.63,
+    "maxdd": -1.982,
+    "exposure": 7.252,
+    "turnover": 1.135,
+    "changes": 2.27,
+    "reversals": 1.362,
+    "sep": 0.049
+   },
+   "changed_days": 322,
+   "episodes": 11,
+   "delay_protect": 0.668,
+   "delay_reenter": 0.0,
+   "worst_delay_episode": -2.432,
+   "ci90": [
+    -0.143,
+    0.364
+   ]
+  },
+  "walk_forward": {
+   "adopted": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "d": 0.0
+  }
+ }
+}

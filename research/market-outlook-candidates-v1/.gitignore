@@ -1,0 +1,3 @@
+data/*
+!data/cross_checks.json
+!data/SHA256SUMS

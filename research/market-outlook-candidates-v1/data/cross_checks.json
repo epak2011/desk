@@ -1,0 +1,71 @@
+{
+ "hy_mirror_c_vs_fred": {
+  "overlap": 577,
+  "first": "2023-12-31",
+  "last": "2026-03-12",
+  "max_abs_diff": 0.0,
+  "mean_abs_diff": 0.0
+ },
+ "hy_mirror_c_vs_a": {
+  "overlap": 6322,
+  "first": "1996-12-31",
+  "last": "2021-03-19",
+  "max_abs_diff": 0.0,
+  "mean_abs_diff": 0.0
+ },
+ "hy_mirror_c_vs_b": {
+  "overlap": 7599,
+  "first": "1996-12-31",
+  "last": "2026-02-06",
+  "max_abs_diff": 0.0,
+  "mean_abs_diff": 0.0
+ },
+ "ism_vs_official_12m": {
+  "overlap": 12,
+  "first": "2025-12-01",
+  "last": "2026-11-01",
+  "max_abs_diff": 0.0,
+  "mean_abs_diff": 0.0,
+  "months_on_opposite_sides_of_50": 0
+ },
+ "ism_vs_dbnomics": {
+  "overlap": 64,
+  "first": "2020-05-01",
+  "last": "2025-08-01",
+  "max_abs_diff": 0.5,
+  "mean_abs_diff": 0.12,
+  "months_on_opposite_sides_of_50": 1
+ },
+ "ism_vs_mirror_2014": {
+  "overlap": 219,
+  "first": "1996-01-01",
+  "last": "2014-03-01",
+  "max_abs_diff": 1.6,
+  "mean_abs_diff": 0.106,
+  "months_on_opposite_sides_of_50": 1
+ },
+ "ism_vs_mirror_2025": {
+  "overlap": 278,
+  "first": "2002-01-01",
+  "last": "2025-02-01",
+  "max_abs_diff": 2.8,
+  "mean_abs_diff": 0.491,
+  "months_on_opposite_sides_of_50": 7
+ },
+ "ism_vs_mirror_alt": {
+  "overlap": 354,
+  "first": "1996-01-01",
+  "last": "2025-06-01",
+  "max_abs_diff": 2.8,
+  "mean_abs_diff": 0.309,
+  "months_on_opposite_sides_of_50": 6
+ },
+ "ism_vs_mirror_revised": {
+  "overlap": 371,
+  "first": "1996-01-01",
+  "last": "2026-11-01",
+  "max_abs_diff": 2.8,
+  "mean_abs_diff": 0.356,
+  "months_on_opposite_sides_of_50": 7
+ }
+}
