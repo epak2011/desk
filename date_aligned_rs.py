@@ -8,11 +8,12 @@ As-of session convention (``date-aligned-rs-v1``):
 - Each stock date uses the latest benchmark close on or before that date, so a
   weekend or holiday crypto bar uses the previous SPY session. Later benchmark
   bars are never used.
-- Across both comparison windows, the matched benchmark session may be at most
-  five calendar days older than the stock date. That spans weekends and
-  exchange holidays and refuses a stale or gapped benchmark.
-- Missing, empty, malformed, unsorted or duplicate benchmark dates produce no
-  decision.
+- Across both comparison windows, at most one NYSE session may lie after the
+  matched benchmark session and on or before the stock date. Weekends and
+  exchange holidays cost nothing, and one session of carry allows for an
+  unfinished daily bar. This guards comparison coverage only. It does not
+  certify that a price is current.
+- Missing, empty, malformed, unsorted or duplicate dates produce no decision.
 
 ``tactical.py`` is left unchanged for the frozen studies that hash it.
 """
@@ -21,8 +22,10 @@ from __future__ import annotations
 import hashlib
 import json
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 import tactical
@@ -31,9 +34,9 @@ VERSION = "date-aligned-rs-v1"
 REPLAY_ID = "date-aligned-rs-replay-v1"
 WINDOW = 60
 PRIOR_OFFSET = 10
-MAX_STALE_DAYS = 5
-CONVENTION = ("Latest benchmark close on or before each stock date, at most "
-              f"{MAX_STALE_DAYS} calendar days older.")
+MAX_CARRY_SESSIONS = 1
+CONVENTION = ("Latest benchmark close on or before each stock date, carried over at most "
+              f"{MAX_CARRY_SESSIONS} NYSE session.")
 
 
 def _day(value):
@@ -56,10 +59,29 @@ def _days(index) -> pd.DatetimeIndex:
     return index.normalize()
 
 
+@lru_cache(maxsize=1)
+def _sessions():
+    import exchange_calendars
+    return exchange_calendars.get_calendar("XNYS").sessions
+
+
+def _carried(matched, stock_days):
+    """NYSE sessions after each matched benchmark day, through the stock day."""
+    sessions = _sessions()
+    if matched.min() >= sessions[0] and stock_days.max() <= sessions[-1]:
+        return sessions.searchsorted(stock_days, side="right") - sessions.searchsorted(matched, side="right")
+    # Outside the published calendar, count weekdays.
+    one = np.timedelta64(1, "D")
+    return np.busday_count(matched.values.astype("datetime64[D]") + one,
+                           stock_days.values.astype("datetime64[D]") + one)
+
+
 def _positions(stock, bench):
     stock_days, bench_days = _days(stock.index), _days(bench.index)
     if bench_days.has_duplicates:
         raise ValueError("Benchmark history has duplicate dates.")
+    if stock_days.has_duplicates:
+        raise ValueError("Price history has duplicate dates.")
     if not (stock_days.is_monotonic_increasing and bench_days.is_monotonic_increasing):
         raise ValueError("Price histories must be sorted by date.")
     positions = bench_days.searchsorted(stock_days, side="right") - 1
@@ -67,8 +89,11 @@ def _positions(stock, bench):
     needed = positions[first_needed:]
     if len(needed) and (needed < 0).any():
         raise ValueError("Benchmark history does not cover the relative-strength window.")
-    if len(needed) and ((stock_days[first_needed:] - bench_days[needed]).days > MAX_STALE_DAYS).any():
-        raise ValueError("Benchmark history is too stale for the relative-strength window.")
+    if len(needed):
+        wanted, matched = stock_days[first_needed:], bench_days[needed]
+        carried = wanted != matched
+        if carried.any() and (_carried(matched[carried], wanted[carried]) > MAX_CARRY_SESSIONS).any():
+            raise ValueError("Benchmark history is too stale for the relative-strength window.")
     return positions
 
 
@@ -109,7 +134,7 @@ def compute(stock, bench, atr_threshold=0.015):
         return tactical.compute(stock, bench, atr_threshold)
     try:
         positions = _positions(stock, bench)
-    except ValueError:
+    except (ValueError, KeyError, TypeError, IndexError):
         return None
     aligned = bench.iloc[positions.clip(min=0)].copy()
     aligned.index = stock.index
