@@ -17,8 +17,7 @@ META = {"company_name": "Acme Robotics, Inc.", "long_business_summary": SUMMARY,
 BLOCK = {"what_it_does": "Acme sells warehouse robots and fleet software subscriptions to retailers.",
          "moat": "High switching costs once its fleet software runs a warehouse.",
          "competitors": ["Globex", "Initech", "globex", "ACME"],
-         "competition": "Globex competes hardest on price in Europe.",
-         "key_driver": "Growing software subscriptions.", "key_risk": "Retail automation budgets can be cut."}
+         "competition": "Globex competes hardest on price in Europe."}
 
 
 def dossier(**extra):
@@ -57,6 +56,25 @@ def test_description_keeps_leading_sentences_and_handles_abbreviations():
         "It sells in the U.S. and grew 4.5% vs. peers.", "Next one."]
 
 
+def test_provider_description_is_restated_plainly():
+    assert cs.plain_description(SUMMARY, "Acme Robotics, Inc.") == (
+        "Acme Robotics designs warehouse robots. Its businesses include Robots and Software.")
+    assert cs.plain_description(
+        "Acme Corp. engages in the development, marketing, and sale of data-driven networking solutions for "
+        "data center and campus environments in the Americas, Europe, and the Asia-Pacific. Its networking "
+        "solutions consist of Acme OS, a publish-subscribe state-sharing networking operating system offered in "
+        "combination with a set of network applications.") == (
+        "Acme develops and sells networking products for data center and campus networks. "
+        "It offers Acme OS, a networking operating system with network applications.")
+    assert cs.plain_description("Acme & Company manufactures and distributes various equipment worldwide.") == (
+        "Acme makes and sells equipment.")
+    assert cs.plain_description("Acme Inc. engages in the processing and sale of timber.") == (
+        "Acme processes and sells timber.")
+    assert cs.plain_description("Founded by two engineers, the firm builds robots.") == (
+        "Founded by two engineers, the firm builds robots.")
+    assert cs.plain_description(None) is None
+
+
 def test_generated_block_is_published_for_current_research():
     snap = pc.research_payload("ACME", report=report(company_snapshot=BLOCK))["company_snapshot"]
     assert snap["what_it_does"] == BLOCK["what_it_does"] and snap["what_it_does_source"] == "research"
@@ -65,12 +83,13 @@ def test_generated_block_is_published_for_current_research():
     assert snap["full_description"] == SUMMARY
     assert snap["fundamentals"] == {"revenue_growth": 0.25, "forward_pe": 30.0, "debt_to_equity": 12.0}
     assert snap["research_status"] == "ready"
+    assert "key_driver" not in cs.generated_block({**BLOCK, "key_driver": "More subscriptions."})
 
 
 def test_stale_research_keeps_only_provider_facts():
     snap = pc.research_payload("ACME", report=report(days=9, company_snapshot=BLOCK))["company_snapshot"]
     assert snap["research_status"] == "stale" and snap["what_it_does_source"] == "provider"
-    assert snap["moat"] is None and snap["competitors"] == [] and snap["key_risk"] is None
+    assert snap["moat"] is None and snap["competitors"] == []
 
 
 def test_missing_research_uses_market_profile_and_leaves_moat_empty():
@@ -84,7 +103,7 @@ def test_missing_research_uses_market_profile_and_leaves_moat_empty():
 def test_rules_fallback_never_feeds_the_snapshot():
     snap = pc.research_payload("ACME", report={"meta": META, "_worker_generated_at": datetime.now(timezone.utc).isoformat(),
         "pm": {"thesis": "Fallback", "drivers": ["Wide moat from scale"], "_source": "rules fallback"}})["company_snapshot"]
-    assert snap["moat"] is None and snap["key_driver"] is None
+    assert snap["moat"] is None
 
 
 def test_older_reports_supply_verbatim_excerpts_only():
@@ -95,8 +114,22 @@ def test_older_reports_supply_verbatim_excerpts_only():
                   "Retailers may delay automation projects when consumer spending slows sharply."]})
     assert snap["moat"] == "Acme has a durable moat from switching costs." and snap["moat_source"] == "research_excerpt"
     assert snap["competition"].startswith("Competition from Globex and Initech") and snap["competitors"] == []
-    assert snap["key_driver"] == "Software subscriptions are expanding quickly across existing warehouse customers."
-    assert snap["key_risk"].startswith("Retailers may delay")
+    assert "key_driver" not in snap and "key_risk" not in snap
+
+
+def test_moat_excerpt_prefers_an_explanation():
+    own = cs._own_tokens("ACME", "Acme Robotics, Inc.")
+    claim = "Acme is a high-quality compounder with secular tailwinds, a defensible moat, and strong earnings growth."
+    reason = ("Software stack and fleet tools: Acme's proprietary fleet software and custom sensors reduce "
+              "commoditization risk vs. low-end robot vendors.")
+    assert cs.moat_excerpt([claim, reason], own) == (
+        "Acme's proprietary fleet software and custom sensors reduce commoditization risk vs. low-end robot vendors.")
+    cause = "Acme leads warehouse automation, with its fleet tools creating durable lock-in for retailers."
+    assert cs.moat_excerpt([claim, cause], own) == cause
+    assert cs.moat_excerpt([claim], own) == claim
+    assert cs.moat_excerpt(["Acme sells proprietary fleet software to retailers."], own) is None
+    assert cs.moat_excerpt(["Globex's proprietary software reduces commoditization risk."], own) is None
+    assert cs.moat_excerpt(["Proprietary software could create durable lock-in."], own) is None
 
 
 def test_rival_moats_generic_competition_and_chart_talk_are_not_excerpts():
@@ -104,7 +137,7 @@ def test_rival_moats_generic_competition_and_chart_talk_are_not_excerpts():
         "status": "ready", "quality": {"rationale": "Globex's software moat is dominant. RSI at 70 with a moat."},
         "drivers": ["Breakout above the 50-day MA"],
         "risks": ["Rising competition could pressure margins.", "Competition intensifies over time."]})
-    assert snap["moat"] is None and snap["competition"] is None and snap["key_driver"] is None
+    assert snap["moat"] is None and snap["competition"] is None
 
 
 def test_funds_and_crypto_have_no_moat_or_competitors():
@@ -117,7 +150,7 @@ def test_funds_and_crypto_have_no_moat_or_competitors():
 
 def test_generated_fields_reject_placeholders_and_chart_language():
     assert cs.generated_block({"moat": "N/A", "what_it_does": "max 30 words: what it sells",
-                               "key_risk": "Price is below the 200-day MA", "competitors": "Globex"}) == {}
+                               "competition": "Price is below the 200-day MA", "competitors": "Globex"}) == {}
     assert cs.generated_block({"moat": "High barriers to entry from licensed spectrum."})["moat"]
 
 

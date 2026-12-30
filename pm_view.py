@@ -1118,22 +1118,20 @@ def _company_snapshot_prompt(ticker, meta, company_name=None):
     if not summary and not known and (not name or name.upper() == str(ticker or "").upper()):
         return "", ""
     company = company_snapshot.asset_kind(ticker, meta) == "company"
-    fields = ['"what_it_does": "max 30 words: what it sells, to whom, and how it makes money"']
+    fields = ['"what_it_does": "max 30 words in plain everyday English: what it sells, to whom, and how it makes money"']
     if company:
         fields += [
-            '"moat": "max 30 words on this company\'s own durable competitive advantage, or say plainly it has no clear moat"',
+            '"moat": "max 30 words explaining why this company\'s own durable competitive advantage exists, or say plainly it has no clear moat"',
             '"competitors": ["up to 4 named direct competitors"]',
             '"competition": "max 25 words on where competition is strongest"',
         ]
     else:
         fields = ['"what_it_does": "max 30 words: what this asset or fund holds or represents"']
-    fields += ['"key_driver": "max 20 words: the main long-term business driver"',
-               '"key_risk": "max 20 words: the main long-term business risk"']
     schema = ',\n  "company_snapshot": {\n    ' + ",\n    ".join(fields) + "\n  }"
     grounding = f"\nProvider business summary: {summary}" if summary else ""
     rules = f"""
 
-company_snapshot is optional and describes only the business. Never mention price, chart, technicals, valuation multiples, entry timing, or the rule action there, and use no live-value tokens. Describe this company's own moat, never a rival's. Name only well-established direct competitors. If you are not confident about a field, return null (or [] for competitors); a null is better than a guess.{grounding}"""
+company_snapshot is optional and describes only the business. Never mention price, chart, technicals, valuation multiples, entry timing, or the rule action there, and use no live-value tokens. Write what_it_does the way you would explain it to a smart friend, without jargon or corporate phrasing. Describe this company's own moat, never a rival's, and name the specific thing that creates it. Name only well-established direct competitors. If you are not confident about a field, return null (or [] for competitors); a null is better than a guess.{grounding}"""
     return schema, rules
 
 
