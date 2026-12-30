@@ -51,7 +51,7 @@ import notification_engine
 import unsubscribe
 from pm_view import _messages_create, _dossier_contract_issues, get_decision_dossier, get_pm_view
 import tactical
-import date_aligned_rs
+import missing_history
 import idea_discovery
 import user_state_store
 import research_event_store
@@ -71,7 +71,7 @@ SCHEDULED_SAFE_RUNTIME_SECONDS = 240
 LEGACY_IGNORED_JOB_TYPES = {"pm_memo"}
 OUTCOME_SCORE_VERSION = engine_evaluation.EVALUATION_VERSION
 OUTCOME_MIN_AGE_DAYS = 7
-RULE_ENGINE_VERSION = "rules-2026.12-a"
+RULE_ENGINE_VERSION = "rules-2026.12-b"
 CRYPTO_REGIME_MODEL_VERSION = "crypto-cycle-2026.09.08-a"
 MARKET_REGIME_SCHEMA_VERSION = 5
 
@@ -1040,6 +1040,8 @@ def _trigger_summary(t_state: dict) -> str:
 
 def _shadow_evaluations(t_state: dict) -> list[dict]:
     """Record candidate behavior without allowing it to replace the live action."""
+    if missing_history.is_insufficient(t_state):
+        return []
     return engine_candidates.shadow_evaluations(t_state)
 
 
@@ -1278,7 +1280,7 @@ def _served_decision_receipt(ticker: str, rule_payload: dict, source_bar: dict |
         previous=previous if isinstance(previous, dict) else None,
     )
     receipt["source_bar"] = dict(source_bar or {"date": None, "retrieved_at": None})
-    return receipt
+    return missing_history.attach(receipt, rule_payload)
 
 
 def refresh_market_snapshot(ticker: str, bench=None) -> dict:
@@ -1289,17 +1291,19 @@ def refresh_market_snapshot(ticker: str, bench=None) -> dict:
     bench = _flatten_yfinance(bench if bench is not None else _download_benchmark(), "SPY")
     if hist is None or hist.empty or bench is None or bench.empty:
         raise RuntimeError(f"No market history returned for {ticker}")
-    t_state = date_aligned_rs.compute(hist, bench)
+    t_state = missing_history.compute(hist, bench)
     if not t_state:
         raise RuntimeError(f"Rule engine could not compute {ticker}")
-    t_state = tactical.apply_extension_execution_overlay(t_state) or t_state
+    t_state = missing_history.enforce(tactical.apply_extension_execution_overlay(t_state) or t_state)
     market_payload = _market_payload(ticker, hist, t_state)
     market_payload, _ = _enrich_market_identity(ticker, market_payload)
     t_state["price"] = market_payload.get("price", t_state.get("price"))
     rule_payload = dict(t_state)
-    rule_payload["entry_event"], rule_payload["entry_experiment"] = _capture_entry_event(ticker, hist, bench)
+    insufficient = missing_history.is_insufficient(rule_payload)
+    if not insufficient:
+        rule_payload["entry_event"], rule_payload["entry_experiment"] = _capture_entry_event(ticker, hist, bench)
     trigger = rule_payload.get("trigger") or {}
-    if isinstance(trigger, dict):
+    if isinstance(trigger, dict) and not insufficient:
         rule_payload["trigger_summary"] = trigger.get("summary")
     receipt = _served_decision_receipt(ticker, rule_payload, market_payload.get("source_bar"))
     consistency = decision_contract.receipt_consistency(ticker, {
@@ -1307,7 +1311,8 @@ def refresh_market_snapshot(ticker: str, bench=None) -> dict:
         "rule_output": {**rule_payload, "rule_engine_version": RULE_ENGINE_VERSION},
     })
     rule_payload["decision_receipt"] = receipt
-    rule_payload["decision_attribution"] = decision_contract.build_rule_attribution(rule_payload)
+    rule_payload["decision_attribution"] = (receipt["attribution"] if insufficient
+                                            else decision_contract.build_rule_attribution(rule_payload))
     rule_payload["decision_consistency"] = {"ok": not consistency, "mismatches": consistency}
     rule_payload["shadow_evaluations"] = _shadow_evaluations(rule_payload)
     backend.upsert_json_table("market_snapshots", "ticker", ticker, market_payload, source="yahoo")
@@ -1329,17 +1334,19 @@ def _fresh_tactical_state(ticker: str) -> tuple[dict, dict]:
     bench = _flatten_yfinance(_download_benchmark(), "SPY")
     if hist is None or hist.empty or bench is None or bench.empty:
         raise RuntimeError(f"No market history returned for {ticker}")
-    t_state = date_aligned_rs.compute(hist, bench) or {}
+    t_state = missing_history.compute(hist, bench) or {}
     if not t_state:
         raise RuntimeError(f"Rule engine could not compute {ticker}")
-    t_state = tactical.apply_extension_execution_overlay(t_state) or t_state
+    t_state = missing_history.enforce(tactical.apply_extension_execution_overlay(t_state) or t_state)
     market_payload = _market_payload(ticker, hist, t_state)
     market_payload, meta = _enrich_market_identity(ticker, market_payload)
     t_state["price"] = market_payload.get("price", t_state.get("price"))
     rule_payload = dict(t_state)
-    rule_payload["entry_event"], rule_payload["entry_experiment"] = _capture_entry_event(ticker, hist, bench)
+    insufficient = missing_history.is_insufficient(rule_payload)
+    if not insufficient:
+        rule_payload["entry_event"], rule_payload["entry_experiment"] = _capture_entry_event(ticker, hist, bench)
     trigger = rule_payload.get("trigger") or {}
-    if isinstance(trigger, dict):
+    if isinstance(trigger, dict) and not insufficient:
         rule_payload["trigger_summary"] = trigger.get("summary")
     receipt = _served_decision_receipt(ticker, rule_payload, market_payload.get("source_bar"))
     consistency = decision_contract.receipt_consistency(ticker, {
@@ -1347,7 +1354,8 @@ def _fresh_tactical_state(ticker: str) -> tuple[dict, dict]:
         "rule_output": {**rule_payload, "rule_engine_version": RULE_ENGINE_VERSION},
     })
     rule_payload["decision_receipt"] = receipt
-    rule_payload["decision_attribution"] = decision_contract.build_rule_attribution(rule_payload)
+    rule_payload["decision_attribution"] = (receipt["attribution"] if insufficient
+                                            else decision_contract.build_rule_attribution(rule_payload))
     rule_payload["decision_consistency"] = {"ok": not consistency, "mismatches": consistency}
     rule_payload["shadow_evaluations"] = _shadow_evaluations(rule_payload)
     backend.upsert_json_table("market_snapshots", "ticker", ticker, market_payload, source="yahoo")
@@ -1365,6 +1373,8 @@ def refresh_full_report(ticker: str) -> dict:
     if not budget["allowed"]:
         return {"skipped": True, "reason": budget["reason"], "ticker": ticker}
     t_state, meta = _fresh_tactical_state(ticker)
+    if t_state.get("action") == "insufficient_history":
+        return {"skipped": True, "reason": "insufficient_history", "ticker": ticker}
     company_name = meta.get("company_name") or ticker
     pm = get_pm_view(ticker, t_state, api_key=api_key, company_name=company_name)
     dossier = get_decision_dossier(
@@ -1557,6 +1567,8 @@ def queue_stale_research_refresh(max_age_days: int = 7, limit: int = 3) -> dict:
         profile = market.get("security_profile") if isinstance(market.get("security_profile"), dict) else {}
         rule = rules.get(ticker) or {}
         current_action = ((rule.get("decision_receipt") or {}).get("action") if isinstance(rule.get("decision_receipt"), dict) else None) or rule.get("action")
+        if current_action == "insufficient_history":
+            continue
         change_reasons = []
         if report.get("_rule_action") and current_action and str(report.get("_rule_action")).lower() != str(current_action).lower():
             change_reasons.append("decision_changed")

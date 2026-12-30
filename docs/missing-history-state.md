@@ -2,22 +2,37 @@
 
 ## Defect
 
-With 50 to 199 daily bars, `tactical.compute` sets `ma200` to the current price (`tactical.py:1426`). `tech_score_breakdown` does the same (`tactical.py:288`). `data_trust.assess_decision_data` treats a missing `ma200` as incomplete trend history and blocks the decision, so this substitute makes unavailable history look valid. No product specification authorizing the substitute was found. This is an implementation and evidence defect.
+With 50 to 199 daily bars, `tactical.compute` sets `ma200` to the current price. `data_trust.assess_decision_data` would block a missing `ma200`, so the substitute made unavailable history look valid. With 200 to 249 bars the engine's 200-day slope helper returns 0, because the slope needs 250 bars.
 
-## Proposed state
+## Behavior
 
-`missing_history.compute` (`missing-history-v1`) wraps the engine:
+`missing_history.compute` (`missing-history-v2`) wraps `date_aligned_rs.compute` in both worker refresh paths and every Streamlit call site. Live decisions use engine version `rules-2026.12-b`.
 
-- With 200 or more bars, the engine result passes through and is marked `history.status = "complete"`.
-- With fewer than 200 bars, it returns `action = "insufficient_history"` and `ma200 = None`. Other moving averages appear only when enough bars exist. No setup score, stop, or entry trigger is issued.
-- The existing trust check then blocks the receipt, and the receipt explains how many bars are available.
+| Daily bars | Decision | `history` |
+| --- | --- | --- |
+| 1 to 199 | `action = "insufficient_history"`, shown as "Not enough price history" | `status = "insufficient"`, `missing = ["ma200"]` |
+| 200 to 249 | Unchanged engine output | `status = "complete"`, `ma200_slope_status = "unavailable"`, `ma200_slope = null` |
+| 250 or more | Unchanged engine output | `status = "complete"`, `ma200_slope_status = "available"` |
 
-`tactical.py` is unchanged, so frozen studies keep their recorded behavior. The `engine` argument lets this wrap another versioned adapter.
+Below 200 bars the state keeps price, daily change, the date span and closing range of the available history, and each indicator that has enough bars. `ma200`, setup score, entry and exit levels, targets, sizing and reward/risk are null. The receipt has `data_trust.status = "blocked"` and `executable = false`.
 
-## Before enabling
+The 250-bar figure only describes whether the slope can be measured. It adds no trading threshold.
 
-This adapter is not connected to the live worker. Enabling it would withhold decisions for recently listed tickers. It also needs:
+## Contract
 
-- A frontend display for `insufficient_history`, which `actionDisplay` does not recognize.
-- A new engine version so calibration evidence stays separate.
-- A decision on whether 200 to 249 bars should also be flagged, because the 200-day slope needs 250 bars and is otherwise reported as 0.
+`history` is published on `decision`, `analyze_page` and each watchlist item. It carries `version`, `status`, `label`, `available_bars`, `required_bars`, `missing`, `ma200_slope_status`, `ma200_slope`, `ma200_slope_required_bars`, `message`, `first_bar`, `last_bar`, `range_high` and `range_low`. Rows saved before this version have no `history` and are served as before until their next market refresh.
+
+## Enforcement
+
+- The worker reapplies the guard after the execution overlay. It records no shadow evaluations, entry events or calibration log entries for these tickers.
+- The API reapplies the guard when reading saved rows, so a row whose history is insufficient cannot be served as Enter.
+- `position_assessment` returns `status = "insufficient_history"` with no assessment. Portfolio sizing stays at 0%.
+- Alerts drop price, action-change and data-blocked events for these tickers. Earnings reminders remain.
+- Paid research is skipped and older saved research is withheld, because it can contain entry or exit advice.
+- Streamlit finalizers return the guarded state, and cached or logged actions cannot replace it. Streamlit's own history loader still requires 50 bars.
+
+`tactical.py` and the frozen research files are unchanged.
+
+## Release order
+
+Release the companion frontend change first. It accepts responses with or without `history`. Then release this backend change after #70 and #72, which it builds on.

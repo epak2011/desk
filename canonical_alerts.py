@@ -28,6 +28,7 @@ from functools import lru_cache
 
 import attention_engine
 import market_freshness
+import missing_history
 
 POLICY_VERSION = "session-alerts-v1"
 OPEN_MAX_AGE = timedelta(minutes=30)
@@ -163,7 +164,7 @@ def rows(tickers, *, rules, markets, now=None):
     current = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     out = []
     for ticker in tickers:
-        rule = _dict(rules.get(ticker))
+        rule = missing_history.enforce_rule(_dict(rules.get(ticker)))
         market = _dict(markets.get(ticker))
         receipt = _dict(rule.get("decision_receipt"))
         invalidation = _dict(receipt.get("invalidation"))
@@ -187,6 +188,7 @@ def rows(tickers, *, rules, markets, now=None):
                 pass
         out.append({
             "ticker": ticker,
+            "insufficient_history": missing_history.is_insufficient(rule),
             "receipt_age_days": age_days,
             "action": receipt.get("action") or rule.get("action"),
             "price": market_price or receipt.get("price"),

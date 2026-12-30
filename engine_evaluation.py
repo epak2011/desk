@@ -834,7 +834,7 @@ def engine_provenance(implementation):
     """Freeze actual code identity; the historic friendly version was reused."""
     implementation = "streamlit" if implementation == "streamlit" else "worker"
     root = Path(__file__).resolve().parent
-    files = [root / "tactical.py", root / "date_aligned_rs.py", root / "decision_contract.py", root / "engine_candidates.py",
+    files = [root / "tactical.py", root / "date_aligned_rs.py", root / "missing_history.py", root / "decision_contract.py", root / "engine_candidates.py",
              root / "position_policy.py", root / "research_protocol.py", root / "research_event_store.py",
              root / ("app.py" if implementation == "streamlit" else "worker.py")]
     paths = tuple((str(path), path.stat().st_mtime_ns, path.stat().st_size) for path in files)
