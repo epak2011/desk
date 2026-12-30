@@ -95,3 +95,52 @@ def test_expired_bea_feed_stays_unavailable(monkeypatch):
     monkeypatch.setattr(sources, "download", lambda url: ICS if url == sources.BEA_ICS else "<p>none</p>")
     result = sources.collect(datetime(2027, 3, 1, tzinfo=timezone.utc))
     assert result["calendar_coverage"]["BEA"] == "unavailable"
+
+
+def test_stored_explanation_is_dropped_when_reconciliation_fails(monkeypatch):
+    import api_repository
+    saved = snapshot(LIVE_ASSETS, LIVE_MACRO)
+    stale = explanation.for_snapshot(saved)
+    monkeypatch.setattr(api_repository.macro_reconciliation, "for_snapshot", lambda s: {})
+    reused = {**saved, "score": 2, "score_explanation": stale}
+    monkeypatch.setattr(api_repository.backend_layer, "read_json_table", lambda *a, **k: {"day": reused})
+    assert "score_explanation" not in api_repository.regime()["regime"]
+    assert reused["score_explanation"] is stale
+    reused.update(score=saved["score"], score_explanation={"version": "old"})
+    assert api_repository.regime()["regime"]["score_explanation"] == stale
+
+
+def test_published_gauge_boundaries_match_engine():
+    def signals(**macro):
+        return worker._streamlit_regime_score(assets={}, macro=macro)["signals"]
+    assert signals(ism=49.9)["t1_ism"] == "WARNING" and signals(ism=50)["t1_ism"] == "CLEAR"
+    assert [signals(hy_oas_bps=v)["t3_hy_oas"] for v in (449, 450, 600)] == ["CLEAR", "ELEVATED", "FIRING"]
+    assert [signals(yield_curve_bps=v)["yield_curve"] for v in (-1, 0, 50)] == ["INVERTED", "FLAT", "STEEPENING"]
+    t2 = lambda now, prev: signals(unemployment=now, unemployment_previous=prev)["t2_unemployment"]
+    assert [t2(4.2, 4.1), t2(4.0, 3.9), t2(4.2, 4.3), t2(4.5, 4.5)] == ["FIRING", "APPROACHING", "RETREATING", "CLEAR"]
+
+
+def test_missing_crypto_sentiment_is_not_called_greed():
+    import crypto_regime
+    bull = dict(btc_vs_200=10, btc_vs_20=3, drawdown_cycle=-5, return_90=10)
+    missing = crypto_regime.assess(**bull, fear_greed=None)["opportunity"]
+    assert missing["label"] == "Wait" and "unavailable" in missing["detail"]
+    assert "greed" in crypto_regime.assess(**bull, fear_greed=80)["opportunity"]["detail"]
+
+
+def test_estimated_dominance_is_not_presented_as_live(monkeypatch):
+    import api_repository
+    import crypto_regime
+    crypto = crypto_regime.assess(btc_vs_200=10, btc_vs_20=3, drawdown_cycle=-5, return_90=10,
+                                  fear_greed=50, ethbtc_change=8, btc_dominance=55.0)
+    crypto["metrics"] = {"btc_dominance_pct": 55.0, "btc_dominance_is_estimate": True}
+    saved = {**snapshot(LIVE_ASSETS, LIVE_MACRO), "crypto_regime": crypto}
+    monkeypatch.setattr(api_repository.backend_layer, "read_json_table", lambda *a, **k: {"day": saved})
+    served = api_repository.regime()["regime"]["crypto_regime"]
+    body = next(row["body"] for row in served["narrative"] if row["heading"] == "Positioning")
+    assert "fixed placeholder" in body and "55.0%" not in body
+    assert "unavailable" in served["positioning"]["detail"]
+    assert served["positioning"]["label"] == crypto["positioning"]["label"]
+    assert "55.0%" in crypto["narrative"][2]["body"]
+    live = {**crypto, "metrics": {"btc_dominance_is_estimate": False}}
+    assert explanation.label_estimated_dominance(live) is live

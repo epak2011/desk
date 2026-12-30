@@ -284,9 +284,12 @@ def regime() -> dict[str, Any]:
     snapshot = dict(snapshot)
     snapshot.setdefault("macro_rule_audit", macro_reconciliation.for_snapshot(snapshot))
     import market_outlook_explanation
+    snapshot.pop("score_explanation", None)
     explanation = market_outlook_explanation.for_snapshot(snapshot)
     if explanation:
         snapshot["score_explanation"] = explanation
+    if "crypto_regime" in snapshot:
+        snapshot["crypto_regime"] = market_outlook_explanation.label_estimated_dominance(snapshot["crypto_regime"])
     return public_contract.regime_payload(snapshot)
 
 

@@ -5,6 +5,7 @@ readers and is published only when its points, labels and timing exactly match
 the saved result, so drift in either copy hides the explanation.
 """
 import math
+import re
 
 VERSION = "outlook-explanation-1"
 SCORE_MIN, SCORE_MAX = -10, 5
@@ -17,6 +18,14 @@ CONTEXT_ONLY = [
     "Unemployment rate", "S&P 500 200-day average", "Nasdaq 100 (QQQ)",
     "Equal-weight S&P 500 (RSP)", "High-yield bond fund (HYG)", "Fed liquidity", "News headlines",
 ]
+
+GAUGE_RULES = {
+    "t1_ism": "Warning below 50.",
+    "t2_unemployment": ("Warning at 4.2% or higher and rising from the prior month. Building at 4.0% or higher "
+                        "and rising. Easing at 4.2% or higher and falling. Otherwise no warning."),
+    "t3_hy_oas": "Elevated at 450 bps or more. Severe stress at 600 bps or more. The score uses lower cutoffs.",
+    "yield_curve": "Inverted below 0 bps. Flat from 0 to under 50 bps. Upward sloping at 50 bps or more.",
+}
 
 
 def _num(value):
@@ -55,8 +64,8 @@ def _components(assets, macro):
     ism, curve = _num(macro.get("ism")), _num(macro.get("yield_curve_bps"))
     rows = []
 
-    rule = ("SPY above both its 20-day and 50-day averages: +2 · Above only the 50-day: +1 · "
-            "Above only the 20-day: −1 · Below both: −2")
+    rule = ("SPY above both its 20-day and 50-day averages: +2 · Above the 50-day only: +1 · "
+            "Below both: −2 · Otherwise: −1")
     if d20 is None or d50 is None:
         rows.append(_row("trend", "Stock trend", 0, "Trend data unavailable", None, rule))
     else:
@@ -71,7 +80,7 @@ def _components(assets, macro):
             args = (-1, "S&P 500 has not recovered above its 50-day average", "SPX trend mixed")
         rows.append(_row("trend", "Stock trend", args[0], args[1], reading, rule, args[2]))
 
-    rule = "Below 350 bps: +1 · 350 to 399 bps: 0 · 400 to 474 bps: −1 · 475 bps or more: −2"
+    rule = "Below 350 bps: +1 · 350 to under 400 bps: 0 · 400 to under 475 bps: −1 · 475 bps or more: −2"
     if hy is None:
         rows.append(_row("credit", "Credit", 0, "Credit data unavailable", None, rule))
     else:
@@ -87,8 +96,8 @@ def _components(assets, macro):
 
     eased = peak is not None and drop is not None and peak >= 25 and drop >= 20
     # The engine tests peak/last-1 >= 20%, which is a 16.7% fall from the peak.
-    rule = ("VIX down about 17% or more from a 5-day high of at least 25: +1 · "
-            "Otherwise above 25: −1 · Above 35: −2")
+    rule = ("5-day high of 25 or more and at least 20% above today's VIX (a 16.7% fall): +1 · "
+            "Otherwise above 35: −2 · Otherwise above 25: −1")
     if level is None:
         rows.append(_row("volatility", "Volatility", 0, "Volatility data unavailable", None, rule))
     else:
@@ -141,7 +150,7 @@ def _components(assets, macro):
         timing = ("Wait", f"SPY is {_pct(d20)} vs its 20-day average. The rules hold off above +3%.")
     elif d20 is not None and d20 < 0 and d50 is not None and d50 > 0:
         timing = ("Pullback watch", "SPY has dipped below its 20-day average but is still above its 50-day average. "
-                  "The rules wait for this pullback to settle.")
+                  "The rules wait while this pullback plays out.")
     elif eased:
         timing = ("Acceptable", f"VIX has eased to {_vix(level) if level is not None else 'a lower level'} "
                   f"after reaching {_vix(peak)}.")
@@ -208,6 +217,34 @@ def for_snapshot(snapshot):
             "stance": stance, "bands": BANDS, "components": rows,
             "timing": {"label": timing, "reason": reason, "affects_outlook": stance == "Favorable"},
             "score_changes": _score_changes(assets, macro), "context_only": CONTEXT_ONLY,
+            "gauge_rules": GAUGE_RULES,
         }
     except (AttributeError, TypeError, ValueError):
         return None
+
+
+_DOMINANCE = re.compile(r"Bitcoin dominance is \d+(?:\.\d+)?%")
+_UNCONFIRMED = "but dominance has not confirmed."
+_NO_LIVE = "but live Bitcoin dominance is unavailable to confirm it."
+
+
+def label_estimated_dominance(crypto):
+    """Say that a placeholder dominance value is not a live reading. Labels are unchanged."""
+    if not isinstance(crypto, dict) or not isinstance(crypto.get("metrics"), dict):
+        return crypto
+    if crypto["metrics"].get("btc_dominance_is_estimate") is not True:
+        return crypto
+
+    def relabel(text):
+        if not isinstance(text, str):
+            return text
+        text = _DOMINANCE.sub("Bitcoin dominance is a fixed placeholder and not a live reading", text)
+        return text.replace(_UNCONFIRMED, _NO_LIVE)
+
+    result = dict(crypto)
+    if isinstance(crypto.get("positioning"), dict) and "detail" in crypto["positioning"]:
+        result["positioning"] = {**crypto["positioning"], "detail": relabel(crypto["positioning"]["detail"])}
+    if isinstance(crypto.get("narrative"), list):
+        result["narrative"] = [{**row, "body": relabel(row["body"])} if isinstance(row, dict) and "body" in row
+                               else row for row in crypto["narrative"]]
+    return result

@@ -71,6 +71,8 @@ def assess(*, btc_vs_200, btc_vs_20, drawdown_cycle, return_90, fear_greed,
         opportunity = ("Yes", "A pro-trend dip; add selectively.", "positive")
     elif trend[0] == "Bull" and fear_greed is not None and fear_greed < 65:
         opportunity = ("Selective", "The trend is healthy, but sentiment offers no discount.", "caution")
+    elif trend[0] == "Bull" and fear_greed is None:
+        opportunity = ("Wait", "Sentiment data is unavailable, so the entry signal is unconfirmed.", "caution")
     elif trend[0] == "Bull":
         opportunity = ("Wait", "Do not chase greed; let the market cool.", "caution")
     elif trend[0] == "Mixed" and deep_fear:
