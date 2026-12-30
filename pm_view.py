@@ -1102,6 +1102,41 @@ def _generate_independent_assessment(client, ticker, state, meta):
                 "error_code": "independent_generation_failed"}
 
 
+def _company_snapshot_prompt(ticker, meta, company_name=None):
+    """Optional business-only block requested inside the same fast dossier call.
+
+    Returns (schema_fragment, instructions) or empty strings when disabled or
+    when there is too little identity evidence to describe the business.
+    """
+    import company_snapshot
+    if os.environ.get("RESEARCH_COMPANY_SNAPSHOT", "1").strip().lower() in {"0", "false", "off", "no"}:
+        return "", ""
+    meta = meta if isinstance(meta, dict) else {}
+    summary = " ".join(str(meta.get("long_business_summary") or "").split())[:1200]
+    name = str(company_name or meta.get("company_name") or "").strip()
+    known = str(ticker or "").upper() in TICKER_RESEARCH_CONTEXT or str(ticker or "").upper() in PM_IDENTITY_PROFILES
+    if not summary and not known and (not name or name.upper() == str(ticker or "").upper()):
+        return "", ""
+    company = company_snapshot.asset_kind(ticker, meta) == "company"
+    fields = ['"what_it_does": "max 30 words: what it sells, to whom, and how it makes money"']
+    if company:
+        fields += [
+            '"moat": "max 30 words on this company\'s own durable competitive advantage, or say plainly it has no clear moat"',
+            '"competitors": ["up to 4 named direct competitors"]',
+            '"competition": "max 25 words on where competition is strongest"',
+        ]
+    else:
+        fields = ['"what_it_does": "max 30 words: what this asset or fund holds or represents"']
+    fields += ['"key_driver": "max 20 words: the main long-term business driver"',
+               '"key_risk": "max 20 words: the main long-term business risk"']
+    schema = ',\n  "company_snapshot": {\n    ' + ",\n    ".join(fields) + "\n  }"
+    grounding = f"\nProvider business summary: {summary}" if summary else ""
+    rules = f"""
+
+company_snapshot is optional and describes only the business. Never mention price, chart, technicals, valuation multiples, entry timing, or the rule action there, and use no live-value tokens. Describe this company's own moat, never a rival's. Name only well-established direct competitors. If you are not confident about a field, return null (or [] for competitors); a null is better than a guess.{grounding}"""
+    return schema, rules
+
+
 def get_decision_dossier(ticker, t_state, modifiers, meta, pm_data,
                          api_key=None, company_name=None, fast=False):
     """Generate three pieces in one Claude call:
@@ -1181,6 +1216,7 @@ def get_decision_dossier(ticker, t_state, modifiers, meta, pm_data,
                 if confirmed_earnings
                 else "No confirmed future earnings date is available; do not invent one."
             )
+            snapshot_schema, snapshot_rules = _company_snapshot_prompt(ticker, meta, company_name)
             fast_prompt = f"""You are a senior portfolio manager and trader. Refresh the on-page PM research for {ticker}{f' ({company_name})' if company_name else ''}.
 
 Return ONLY valid JSON. No markdown.
@@ -1242,6 +1278,10 @@ JSON shape:
 }}
 
 Be specific. Do not return placeholders. Every JSON field is required. Drivers and risks must each contain exactly 3 non-empty items. If the business has a special-situation angle, hidden asset, major strategic relationship, financing risk, customer concentration, or regulatory catalyst, include it."""
+            base_prompt = fast_prompt
+            if snapshot_schema:
+                closing = '"notes": "one sentence or empty"\n  }'
+                fast_prompt = fast_prompt.replace(closing, closing + snapshot_schema, 1) + snapshot_rules
 
             try:
                 parsed = None
@@ -1273,8 +1313,11 @@ Be specific. Do not return placeholders. Every JSON field is required. Drivers a
                         break
                     if attempt == 1:
                         raise ValueError("Incomplete Claude dossier: " + "; ".join(issues))
+                    # The optional snapshot must never cost a report: repair a
+                    # truncated reply without it.
+                    repair_base = base_prompt if "research_response_truncated" in issues else fast_prompt
                     prompt_for_attempt = f"""Original request, including the evidence and exact schema:
-{fast_prompt}
+{repair_base}
 
 Repair the JSON response below. Return ONLY one complete valid JSON object using that exact schema. Use only the supplied evidence; do not invent missing facts.
 
@@ -1286,9 +1329,15 @@ Do not copy any past event into the timing watchpoint. Drivers and risks must ea
 
 Previous response:
 {json.dumps(parsed, ensure_ascii=False) if parsed is not None else text[:16000]}"""
+                import company_snapshot
+                snapshot = company_snapshot.generated_block(
+                    parsed.pop("company_snapshot", None), (str(ticker or ""), str(company_name or "")))
+                if snapshot and pm_identity_mismatch(ticker, snapshot, company_name):
+                    snapshot = {}
                 if pm_identity_mismatch(ticker, parsed, company_name):
                     return _identity_guarded_dossier_payload(ticker)
                 return {
+                    **({"company_snapshot": snapshot} if snapshot else {}),
                     "dossier": parsed.get("dossier"),
                     "technical_narrative": parsed.get("technical_narrative"),
                     "pm_narrative": parsed.get("pm_narrative"),
