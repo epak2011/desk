@@ -1,15 +1,26 @@
 """Date-aligned relative strength for the technical engine.
 
 ``tactical.compute`` compares the last 60 bars of each series by position and
-slices the benchmark for the prior comparison by the stock's row count. This
-adapter places the latest benchmark close on or before each stock date next to
-that date, so both comparisons span the same dates. ``tactical.py`` is left
-unchanged for the frozen studies that hash it.
+slices the benchmark for the prior comparison by the stock's row count.
+
+As-of session convention (``date-aligned-rs-v1``):
+- Each bar belongs to the calendar date of its index in its own timezone.
+- Each stock date uses the latest benchmark close on or before that date, so a
+  weekend or holiday crypto bar uses the previous SPY session. Later benchmark
+  bars are never used.
+- Across both comparison windows, the matched benchmark session may be at most
+  five calendar days older than the stock date. That spans weekends and
+  exchange holidays and refuses a stale or gapped benchmark.
+- Missing, empty, malformed, unsorted or duplicate benchmark dates produce no
+  decision.
+
+``tactical.py`` is left unchanged for the frozen studies that hash it.
 """
 from __future__ import annotations
 
 import hashlib
 import json
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -17,14 +28,29 @@ import pandas as pd
 import tactical
 
 VERSION = "date-aligned-rs-v1"
+REPLAY_ID = "date-aligned-rs-replay-v1"
 WINDOW = 60
 PRIOR_OFFSET = 10
+MAX_STALE_DAYS = 5
+CONVENTION = ("Latest benchmark close on or before each stock date, at most "
+              f"{MAX_STALE_DAYS} calendar days older.")
+
+
+def _day(value):
+    if not isinstance(value, (str, date)):
+        raise ValueError("Price history dates must be dates.")
+    try:
+        stamp = pd.Timestamp(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(f"Malformed price history date: {value!r}") from exc
+    return stamp.tz_localize(None) if stamp is not pd.NaT and stamp.tzinfo is not None else stamp
 
 
 def _days(index) -> pd.DatetimeIndex:
     if not isinstance(index, pd.DatetimeIndex):
-        index = pd.DatetimeIndex([pd.Timestamp(value).tz_localize(None) if pd.Timestamp(value).tzinfo
-                                  else pd.Timestamp(value) for value in index])
+        index = pd.DatetimeIndex([_day(value) for value in index])
+    if index.hasnans:
+        raise ValueError("Price history has a missing date.")
     if index.tz is not None:
         index = index.tz_localize(None)
     return index.normalize()
@@ -32,17 +58,23 @@ def _days(index) -> pd.DatetimeIndex:
 
 def _positions(stock, bench):
     stock_days, bench_days = _days(stock.index), _days(bench.index)
+    if bench_days.has_duplicates:
+        raise ValueError("Benchmark history has duplicate dates.")
     if not (stock_days.is_monotonic_increasing and bench_days.is_monotonic_increasing):
         raise ValueError("Price histories must be sorted by date.")
-    return bench_days.searchsorted(stock_days, side="right") - 1
+    positions = bench_days.searchsorted(stock_days, side="right") - 1
+    first_needed = max(0, len(stock) - PRIOR_OFFSET - WINDOW)
+    needed = positions[first_needed:]
+    if len(needed) and (needed < 0).any():
+        raise ValueError("Benchmark history does not cover the relative-strength window.")
+    if len(needed) and ((stock_days[first_needed:] - bench_days[needed]).days > MAX_STALE_DAYS).any():
+        raise ValueError("Benchmark history is too stale for the relative-strength window.")
+    return positions
 
 
 def align_benchmark(stock, bench):
     """Return benchmark rows matched to each stock date without looking ahead."""
     positions = _positions(stock, bench)
-    first_needed = max(0, len(stock) - PRIOR_OFFSET - WINDOW)
-    if len(positions) and (positions[first_needed:] < 0).any():
-        raise ValueError("Benchmark history does not cover the relative-strength window.")
     # Rows before the comparison windows are never read by relative strength.
     aligned = bench.iloc[positions.clip(min=0)].copy()
     aligned.index = stock.index
@@ -65,23 +97,26 @@ def legacy_windows(stock, bench):
 
 def windows(stock, bench):
     """Dates compared by this adapter."""
-    align_benchmark(stock, bench)
     matched = _days(bench.index)[_positions(stock, bench).clip(min=0)]
     return {"current": _window(stock, matched),
             "prior": _window(stock.iloc[:-PRIOR_OFFSET], matched[:-PRIOR_OFFSET])}
 
 
 def compute(stock, bench, atr_threshold=0.015):
-    if stock is None or bench is None or len(stock) < 50 or len(bench) == 0:
+    if stock is None or bench is None or len(bench) == 0:
+        return None
+    if len(stock) < 50:
         return tactical.compute(stock, bench, atr_threshold)
     try:
-        aligned = align_benchmark(stock, bench)
+        positions = _positions(stock, bench)
     except ValueError:
         return None
+    aligned = bench.iloc[positions.clip(min=0)].copy()
+    aligned.index = stock.index
     state = tactical.compute(stock, aligned, atr_threshold)
     if state:
         state = dict(state)
-        state["market_regime"] = tactical.market_regime(bench)
+        state["market_regime"] = tactical.market_regime(bench.iloc[:positions[-1] + 1])
         state["rs_alignment_version"] = VERSION
     return state
 
@@ -95,7 +130,9 @@ def replay(histories, benchmark, **kwargs):
 
     def run(stock, bench):
         state = compute(stock, bench)
-        return tactical.apply_extension_execution_overlay(state) if state else None
+        if not state:
+            raise ValueError("Date-aligned replay could not compute a session.")
+        return tactical.apply_extension_execution_overlay(state)
 
     report = backtest_runner.replay(histories, benchmark, compute=run, **kwargs)
     name = Path(__file__).name
@@ -103,8 +140,13 @@ def replay(histories, benchmark, **kwargs):
     report["frozen_sources"][name] = source
     report["code_sha256"][name] = hashlib.sha256(source.encode()).hexdigest()
     report["rs_alignment_version"] = VERSION
-    for manifest in report["strategy_manifests"].values():
+    report["replay_id"] = REPLAY_ID
+    report["as_of_convention"] = CONVENTION
+    for version, manifest in report["strategy_manifests"].items():
         manifest.pop("strategy_id", None)
+        manifest["label"] = f"{manifest.get('label', version)} ({VERSION})"
+        manifest["replay_id"] = REPLAY_ID
+        manifest["as_of_convention"] = CONVENTION
         manifest["rs_alignment_version"] = VERSION
         manifest["source_sha256"] = report["code_sha256"]
         manifest["strategy_id"] = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()

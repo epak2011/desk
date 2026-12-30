@@ -124,3 +124,75 @@ def test_streamlit_uses_date_aligned_relative_strength():
     source = (Path(aligned.__file__).parent / "app.py").read_text()
     assert "tactical.compute(" not in source
     assert 'RULE_ENGINE_VERSION = "rules-2026.12-a"' in source
+
+
+def test_malformed_and_duplicate_benchmark_dates_are_refused():
+    stock, bench = short_history()
+    duplicate = pd.concat([bench, bench.iloc[-1:]])
+    same_day = pd.concat([bench, bench.iloc[-1:].set_axis([bench.index[-1] + pd.Timedelta(hours=3)])])
+    malformed = bench.copy()
+    malformed.index = list(bench.index[:-1].astype(str)) + ["not-a-date"]
+    missing = bench.copy()
+    missing.index = list(bench.index[:-1]) + [pd.NaT]
+    positional = bench.reset_index(drop=True)
+    unsorted = bench.iloc[::-1]
+    for bad in (duplicate, same_day, malformed, missing, positional, unsorted):
+        assert aligned.compute(stock, bad) is None
+
+
+def test_empty_or_missing_benchmark_is_refused():
+    stock, bench = short_history()
+    for bad in (None, bench.iloc[:0], pd.DataFrame()):
+        assert aligned.compute(stock, bad) is None
+    assert aligned.compute(None, bench) is None
+
+
+def test_stale_benchmark_is_not_stretched():
+    stock, bench = crypto_history()
+    assert aligned.compute(stock, bench.loc[:stock.index[-1] - pd.Timedelta(days=30)]) is None
+    gap = bench[(bench.index < stock.index[-40]) | (bench.index > stock.index[-20])]
+    assert aligned.compute(stock, gap) is None
+
+
+def test_weekend_crypto_bar_uses_prior_session():
+    days = pd.date_range(end="2026-12-27", periods=300, freq="D")  # ends on a Sunday
+    stock = frame(days, 0.003, 0.05)
+    bench = frame(pd.bdate_range(days[0] - pd.Timedelta(days=10), "2026-12-28"), 0.0005, 0.02)
+    window = aligned.windows(stock, bench)["current"]
+    assert window["stock_end"] == "2026-12-27" and window["benchmark_end"] == "2026-12-25"
+    state = aligned.compute(stock, bench)
+    assert state["rs"] == pytest.approx(expected_rs(stock, bench))
+    assert state["market_regime"] == tactical.market_regime(bench.loc[:"2026-12-25"])
+
+
+@pytest.mark.parametrize("case", [short_history, crypto_history])
+def test_future_benchmark_data_does_not_change_either_window(case):
+    stock, bench = case()
+    cut = stock.iloc[:-15]
+    known = bench.loc[:cut.index[-1]]
+    altered = bench.copy()
+    altered.loc[altered.index > cut.index[-1], "Close"] *= 3
+    for window in aligned.windows(cut, altered).values():
+        assert window["benchmark_start"] <= window["stock_start"]
+        assert window["benchmark_end"] <= window["stock_end"]
+    a, b = aligned.compute(cut, known), aligned.compute(cut, altered)
+    for key in ("rs", "rs_delta", "action", "market_regime"):
+        assert a[key] == b[key]
+    prior_end = cut.index[-11]
+    later = known.copy()
+    later.loc[later.index > prior_end, "Close"] *= 2
+    prior_rs = lambda s: s["rs"] - s["rs_delta"]
+    assert prior_rs(aligned.compute(cut, later)) == pytest.approx(prior_rs(a))
+
+
+def test_real_replay_has_separate_identity():
+    import backtest_runner
+    days = pd.bdate_range("2024-01-01", periods=300)
+    stock, bench = frame(days[60:], 0.002, 0.03), frame(days, 0.0005, 0.02)
+    kwargs = dict(start=stock.index[215], end=stock.index[222], validation_start=stock.index[219])
+    legacy = backtest_runner.replay({"DEMO": stock}, bench, **kwargs)
+    fixed = aligned.replay({"DEMO": stock}, bench, **kwargs)
+    assert fixed["replay_id"] == aligned.REPLAY_ID
+    for version, manifest in fixed["strategy_manifests"].items():
+        assert manifest["strategy_id"] != legacy["strategy_manifests"][version]["strategy_id"]
+        assert manifest["label"] != legacy["strategy_manifests"][version]["label"]
