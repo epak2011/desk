@@ -208,7 +208,7 @@ def methodology_payload() -> dict[str, Any]:
     """Canonical public explanation of the decision system and its limits."""
     return {
         "contract_version": PUBLIC_CONTRACT_VERSION,
-        "meta": response_meta(engine_version="rules-2026.12-a", freshness="live"),
+        "meta": response_meta(engine_version="rules-2026.12-b", freshness="live"),
         "title": "How Trading Desk works",
         "disclaimer": "Trading Desk is research and decision support for educational and informational purposes. It does not provide personalized investment advice, execute trades, or guarantee outcomes.",
         "actions": [
@@ -217,6 +217,7 @@ def methodology_payload() -> dict[str, Any]:
             {"key": "watch", "meaning": "The thesis may be constructive, but a named trigger or better entry is still required."},
             {"key": "hold_off", "meaning": "Evidence or timing is not ready; do not initiate or add yet."},
             {"key": "avoid", "meaning": "Current risk/reward does not justify exposure."},
+            {"key": "insufficient_history", "meaning": "The required price history is unavailable; no technical entry or exit signal is issued."},
         ],
         "sections": [
             {"title": "Decision methodology", "body": "Deterministic rules produce the action, sizing, trigger, and invalidation. AI supplies research and dissent but cannot silently replace the rules action. Every signal carries an engine version and auditable decision receipt."},
@@ -302,6 +303,7 @@ def _public_receipt(receipt: Mapping[str, Any]) -> dict[str, Any]:
         "confidence",
         "entry_size",
         "setup_stage",
+        "history",
         "top_factors",
         "primary_risk",
         "trigger",
@@ -403,6 +405,7 @@ def analyze_page_payload(
     action_labels = {
         "enter": "Enter", "enter_now": "Enter", "accumulate": "Accumulate", "watch": "Watch",
         "hold_off": "Hold Off", "avoid": "Avoid",
+        "insufficient_history": "Not enough price history",
     }
     wait_action = action in {"watch", "hold_off"}
     entry_size = first(receipt.get("entry_size"), rule.get("entry_size"))

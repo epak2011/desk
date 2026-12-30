@@ -12,8 +12,9 @@ def test_worker_receipt_records_trust_and_changes(refresh):
     previous = {"DEMO": {"decision_receipt": {"action": "hold_off", "trigger": {}}}}
     with mock.patch.object(worker, "_download_history", return_value=frame), \
             mock.patch.object(worker, "_download_benchmark", return_value=frame), \
-            mock.patch.object(worker.tactical, "compute", return_value={"action": "watch", "price": 100, "ma50": 95, "ma200": 90}), \
+            mock.patch.object(worker.current_analyze, "compute", return_value={"action": "watch", "price": 100, "ma50": 95, "ma200": 90}), \
             mock.patch.object(worker.tactical, "apply_extension_execution_overlay", side_effect=lambda s: s), \
+            mock.patch.object(worker.canonical_alerts, "price_observation_freshness", return_value={"fresh": True}), \
             mock.patch.object(worker, "_quote_meta", return_value={}), \
             mock.patch.object(worker, "_capture_entry_event", return_value=({}, {})), \
             mock.patch.object(worker, "auto_log_rule_decision", return_value=False), \

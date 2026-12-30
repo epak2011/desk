@@ -117,7 +117,7 @@ class WorkerMarketScheduleTests(unittest.TestCase):
     @patch("worker._quote_meta", return_value={"company_name": "Demo Inc."})
     @patch("worker.backend.upsert_json_table")
     @patch("worker.tactical.apply_extension_execution_overlay", side_effect=lambda state: state)
-    @patch("worker.tactical.compute", return_value={"action": "watch", "price": 100})
+    @patch("worker.current_analyze.compute", return_value={"action": "watch", "price": 100})
     @patch("worker._download_benchmark")
     @patch("worker._download_history")
     def test_research_refresh_preserves_canonical_decision_receipt(

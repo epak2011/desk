@@ -1,9 +1,9 @@
-"""Proposed missing-history state for tickers with fewer than 200 bars.
+"""Missing-history state for tickers with fewer than 200 bars.
 
 ``tactical.compute`` sets ``ma200`` to the current price when fewer than 200
 bars exist, which lets the trend-history check in ``data_trust`` pass. This
 adapter reports that the required history is missing and issues no entry or
-exit decision. It is not wired into the live worker.
+exit decision. It is composed into current_analyze for the live worker and legacy interface.
 """
 from __future__ import annotations
 

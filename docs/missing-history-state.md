@@ -4,7 +4,7 @@
 
 With 50 to 199 daily bars, `tactical.compute` sets `ma200` to the current price (`tactical.py:1426`). `tech_score_breakdown` does the same (`tactical.py:288`). `data_trust.assess_decision_data` treats a missing `ma200` as incomplete trend history and blocks the decision, so this substitute makes unavailable history look valid. No product specification authorizing the substitute was found. This is an implementation and evidence defect.
 
-## Proposed state
+## Implemented state
 
 `missing_history.compute` (`missing-history-v1`) wraps the engine:
 
@@ -14,10 +14,10 @@ With 50 to 199 daily bars, `tactical.compute` sets `ma200` to the current price 
 
 `tactical.py` is unchanged, so frozen studies keep their recorded behavior. The `engine` argument lets this wrap another versioned adapter.
 
-## Before enabling
+## Live integration and explicit limits
 
-This adapter is not connected to the live worker. Enabling it would withhold decisions for recently listed tickers. It also needs:
+`current_analyze.compute` composes this guard with `date_aligned_rs.compute` under engine version `rules-2026.12-b`. Both worker paths and the legacy Streamlit callers use it; the legacy finalizer returns immediately for insufficient history. The public receipt carries the history metadata, and the frontend labels the state “Not enough price history” with no entry/position signal. This is a missing-input repair, not a bearish call or a new economic threshold.
 
-- A frontend display for `insufficient_history`, which `actionDisplay` does not recognize.
-- A new engine version so calibration evidence stays separate.
-- A decision on whether 200 to 249 bars should also be flagged, because the 200-day slope needs 250 bars and is otherwise reported as 0.
+For 200–249 bars the original action policy remains in effect, while history metadata explicitly marks the MA200 slope unavailable. No new 250-bar entry threshold is introduced. Frozen tactical and registered forward-paper sources remain intact.
+
+Release the backward-compatible frontend display before the backend can begin producing this new action, so older clients do not encounter an unknown display key. Old stored receipts are not rewritten or silently relabeled.

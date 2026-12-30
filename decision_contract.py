@@ -127,6 +127,9 @@ def build_input_snapshot(state, *, captured_at=None):
         "action": normalize_action(state.get("action")),
         "state": state.get("state"),
         "market_regime": state.get("market_regime"),
+        "history": state.get("history") if isinstance(state.get("history"), dict) else None,
+        "price_observation": state.get("price_observation") if isinstance(state.get("price_observation"), dict) else None,
+        "benchmark_observation": state.get("benchmark_observation") if isinstance(state.get("benchmark_observation"), dict) else None,
         "source_as_of": state.get("data_as_of") or state.get("market_data_as_of") or state.get("updated_at"),
         "inputs": {field: _number(state.get(field)) for field in numeric_fields},
     }
@@ -225,6 +228,7 @@ def build_decision_receipt(ticker, state, *, engine_version, captured_at=None, p
         "trigger": {"text": trigger_text, "price": trigger_price},
         "invalidation": {"text": invalidation_text, "price": invalidation_price},
         "source": "rules_engine",
+        "history": state.get("history") if isinstance(state.get("history"), dict) else None,
         "data_trust": state.get("data_trust") if isinstance(state.get("data_trust"), dict) else {},
         "attribution": build_rule_attribution(state),
         "input_snapshot": build_input_snapshot(state, captured_at=captured_at),

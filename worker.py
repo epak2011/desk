@@ -52,6 +52,7 @@ import unsubscribe
 from pm_view import _messages_create, _dossier_contract_issues, get_decision_dossier, get_pm_view
 import tactical
 import date_aligned_rs
+import current_analyze
 import idea_discovery
 import user_state_store
 import research_event_store
@@ -71,7 +72,7 @@ SCHEDULED_SAFE_RUNTIME_SECONDS = 240
 LEGACY_IGNORED_JOB_TYPES = {"pm_memo"}
 OUTCOME_SCORE_VERSION = engine_evaluation.EVALUATION_VERSION
 OUTCOME_MIN_AGE_DAYS = 7
-RULE_ENGINE_VERSION = "rules-2026.12-a"
+RULE_ENGINE_VERSION = "rules-2026.12-b"
 CRYPTO_REGIME_MODEL_VERSION = "crypto-cycle-2026.09.08-a"
 MARKET_REGIME_SCHEMA_VERSION = 5
 
@@ -930,6 +931,7 @@ def _market_payload(ticker: str, hist, t_state: dict):
         "rs": t_state.get("rs"),
         "rsi14": t_state.get("rsi14"),
         "updated_at": datetime.now(timezone.utc).isoformat(),
+        "price_observation": canonical_alerts.describe_daily_observation(ticker, hist.index, now=datetime.now(timezone.utc)),
     }
 
 
@@ -1253,10 +1255,20 @@ def _served_decision_receipt(ticker: str, rule_payload: dict) -> dict:
     except Exception:
         prior = {}
     previous = prior.get("decision_receipt") if isinstance(prior, dict) else None
+    current = datetime.now(timezone.utc)
+    price_current = canonical_alerts.price_observation_freshness(
+        ticker, rule_payload.get("price_observation"), now=current)["fresh"]
+    trust = data_trust.assess_decision_data(rule_payload, price_age_kind="fresh" if price_current else "stale")
+    benchmark_current = canonical_alerts.price_observation_freshness(
+        "SPY", rule_payload.get("benchmark_observation"), now=current)["fresh"]
+    if not benchmark_current:
+        trust["status"] = "blocked"
+        trust["executable"] = False
+        trust["benchmark_source"] = "stale_or_unavailable"
+        trust["blocked_reasons"].append("Benchmark comparison source is not current.")
     return decision_contract.build_decision_receipt(
         ticker,
-        {**rule_payload, "trigger_summary": _trigger_summary(rule_payload),
-         "data_trust": data_trust.assess_decision_data(rule_payload)},
+        {**rule_payload, "trigger_summary": _trigger_summary(rule_payload), "data_trust": trust},
         engine_version=RULE_ENGINE_VERSION,
         previous=previous if isinstance(previous, dict) else None,
     )
@@ -1270,13 +1282,15 @@ def refresh_market_snapshot(ticker: str, bench=None) -> dict:
     bench = _flatten_yfinance(bench if bench is not None else _download_benchmark(), "SPY")
     if hist is None or hist.empty or bench is None or bench.empty:
         raise RuntimeError(f"No market history returned for {ticker}")
-    t_state = date_aligned_rs.compute(hist, bench)
+    t_state = current_analyze.compute(hist, bench)
     if not t_state:
         raise RuntimeError(f"Rule engine could not compute {ticker}")
     t_state = tactical.apply_extension_execution_overlay(t_state) or t_state
     market_payload = _market_payload(ticker, hist, t_state)
     market_payload, _ = _enrich_market_identity(ticker, market_payload)
     t_state["price"] = market_payload.get("price", t_state.get("price"))
+    t_state["price_observation"] = market_payload.get("price_observation")
+    t_state["benchmark_observation"] = canonical_alerts.describe_daily_observation("SPY", bench.index)
     rule_payload = dict(t_state)
     rule_payload["entry_event"], rule_payload["entry_experiment"] = _capture_entry_event(ticker, hist, bench)
     trigger = rule_payload.get("trigger") or {}
@@ -1310,13 +1324,15 @@ def _fresh_tactical_state(ticker: str) -> tuple[dict, dict]:
     bench = _flatten_yfinance(_download_benchmark(), "SPY")
     if hist is None or hist.empty or bench is None or bench.empty:
         raise RuntimeError(f"No market history returned for {ticker}")
-    t_state = date_aligned_rs.compute(hist, bench) or {}
+    t_state = current_analyze.compute(hist, bench) or {}
     if not t_state:
         raise RuntimeError(f"Rule engine could not compute {ticker}")
     t_state = tactical.apply_extension_execution_overlay(t_state) or t_state
     market_payload = _market_payload(ticker, hist, t_state)
     market_payload, meta = _enrich_market_identity(ticker, market_payload)
     t_state["price"] = market_payload.get("price", t_state.get("price"))
+    t_state["price_observation"] = market_payload.get("price_observation")
+    t_state["benchmark_observation"] = canonical_alerts.describe_daily_observation("SPY", bench.index)
     rule_payload = dict(t_state)
     rule_payload["entry_event"], rule_payload["entry_experiment"] = _capture_entry_event(ticker, hist, bench)
     trigger = rule_payload.get("trigger") or {}

@@ -116,11 +116,11 @@ def test_worker_uses_date_aligned_relative_strength(refresh):
         getattr(worker, refresh)("DEMO")
     output = next(c.args[3] for c in upsert.call_args_list if c.args[0] == "rule_outputs")
     assert output["rs_alignment_version"] == aligned.VERSION
-    assert output["decision_receipt"]["engine_version"] == "rules-2026.12-a"
+    assert output["decision_receipt"]["engine_version"] == "rules-2026.12-b"
 
 
 def test_streamlit_uses_date_aligned_relative_strength():
     from pathlib import Path
     source = (Path(aligned.__file__).parent / "app.py").read_text()
     assert "tactical.compute(" not in source
-    assert 'RULE_ENGINE_VERSION = "rules-2026.12-a"' in source
+    assert 'RULE_ENGINE_VERSION = "rules-2026.12-b"' in source

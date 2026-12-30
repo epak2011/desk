@@ -54,7 +54,8 @@ class WorkerNotificationTests(unittest.TestCase):
         captured = "2026-08-27T20:10:00+00:00"
         tables = {
             "rule_outputs": {"AAPL": {
-                "decision_receipt": {"action": "enter_now", "price": 200, "captured_at": captured},
+                "decision_receipt": {"action": "enter_now", "price": 200, "captured_at": captured,
+                                     "input_snapshot": {"source_as_of": captured}},
                 "trigger_monitor": {"status": "fired", "detail": "Breakout held."},
             }},
             "market_snapshots": {"AAPL": {"price": 200, "updated_at": captured}},

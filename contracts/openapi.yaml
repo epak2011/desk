@@ -403,7 +403,7 @@ components:
         engine_version: {type: string}
         action:
           type: string
-          enum: [enter_now, accumulate, watch, hold_off, avoid]
+          enum: [enter_now, accumulate, watch, hold_off, avoid, insufficient_history]
         price: {type: [number, "null"]}
         market_regime: {type: [string, "null"]}
         setup_score: {type: [number, "null"]}

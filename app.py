@@ -45,6 +45,7 @@ import engine_candidates
 import portfolio_context
 import tactical
 import date_aligned_rs
+import current_analyze
 import position_policy
 import user_state_store
 import onboarding
@@ -5201,7 +5202,7 @@ def sidebar_watchlist_snapshot(tickers):
             meta = cached_quote_meta_snapshot(tkr) or {}
         if bench is not None:
             try:
-                t_state = date_aligned_rs.compute(hist, bench) or {}
+                t_state = current_analyze.legacy_compute(hist, bench) or {}
                 earnings_days = meta.get("earnings_days") if isinstance(meta, dict) else None
                 t_state = apply_earnings_event_gate(t_state, earnings_days)
                 t_state, _ = finalize_rule_action_for_ticker(
@@ -5402,7 +5403,7 @@ def _market_snapshot_from_t_state(t_state, hist=None):
             "trigger": trigger_monitor,
         },
         "rule_trace": t_state.get("_rule_trace") or [],
-        "engine_version": RULE_ENGINE_VERSION if "RULE_ENGINE_VERSION" in globals() else "rules-2026.12-a",
+        "engine_version": RULE_ENGINE_VERSION if "RULE_ENGINE_VERSION" in globals() else "rules-2026.12-b",
         "data_trust": t_state.get("data_trust") or {},
         "price_age": price_age_label,
         "price_age_kind": price_age_kind,
@@ -7104,6 +7105,8 @@ def finalize_rule_action_for_ticker(
     """Single rules-action overlay used by Analyze, Watchlist, and Sidebar."""
     if not isinstance(t_state, dict):
         return t_state, False
+    if t_state.get("action") == "insufficient_history":
+        return t_state, False
 
     tkr = str(ticker or "").upper().strip()
     updated = dict(t_state)
@@ -8317,7 +8320,10 @@ def render_research_report(ticker):
     if bench_notice:
         st.warning(bench_notice)
 
-    t = date_aligned_rs.compute(hist, bench)
+    t = current_analyze.legacy_compute(hist, bench)
+    if t is None:
+        st.info("Not enough price history for a technical call. The required 200-day average is unavailable.")
+        return
     api_key = get_effective_api_key()
     pending_dossier_refreshes = st.session_state.setdefault("_pending_dossier_refreshes", {})
     force_dossier_refresh = (
@@ -9519,7 +9525,7 @@ EVALUATION_MIN_AGE_DAYS = 7
 TARGET_COMPARISONS = 15
 AUTO_SCORE_VERSION = engine_evaluation.EVALUATION_VERSION
 RULE_AUTOLOG_VERSION = 4
-RULE_ENGINE_VERSION = "rules-2026.12-a"
+RULE_ENGINE_VERSION = "rules-2026.12-b"
 RULE_AUTOLOG_ACTIONS = {"enter_now", "watch", "hold_off", "avoid", "accumulate"}
 
 
@@ -12827,7 +12833,7 @@ div[data-testid="element-container"]:has(.desk-cmp-header) {
                     hist_current, _name_current, _err_current = fetch_history(current_key)
                     bench_current = fetch_bench()
                     if hist_current is not None and bench_current is not None:
-                        t_current = date_aligned_rs.compute(hist_current, bench_current)
+                        t_current = current_analyze.legacy_compute(hist_current, bench_current)
                         if t_current is not None:
                             remember_sidebar_ticker_snapshot(current_key, t_current, hist_current)
                 except Exception:
@@ -16445,7 +16451,7 @@ if view == "analyze":
     if bench_notice:
         st.warning(bench_notice)
 
-    t = date_aligned_rs.compute(hist, bench)
+    t = current_analyze.legacy_compute(hist, bench)
     if t is None:
         st.error(f"Insufficient history for {ticker}.")
         st.stop()
@@ -18996,7 +19002,7 @@ def enrich_discovery_candidate(candidate, bench):
     enriched["_earnings_days"] = meta.get("earnings_days")
     if hist is not None and len(hist) >= 2 and bench is not None:
         try:
-            t_state = date_aligned_rs.compute(hist, bench)
+            t_state = current_analyze.legacy_compute(hist, bench)
             if t_state:
                 t_state = apply_earnings_event_gate(t_state, meta.get("earnings_days") if meta else None)
                 enriched["_price"] = t_state.get("price")
@@ -21787,7 +21793,7 @@ if view == "holdings":
                     continue
                 _price_label, _price_kind = format_market_data_age(hist)
                 price_age_kinds.append(_price_kind)
-                t_state = date_aligned_rs.compute(hist, bench)
+                t_state = current_analyze.legacy_compute(hist, bench)
                 if not t_state:
                     continue
                 meta = fetch_quote_meta(tkr)
@@ -23111,7 +23117,7 @@ if view == "watchlist":
                         continue
                     _price_label, _price_kind = format_market_data_age(hist)
                     price_age_kinds.append(_price_kind)
-                    t = date_aligned_rs.compute(hist, bench)
+                    t = current_analyze.legacy_compute(hist, bench)
                     if t is None:
                         continue
 
@@ -24289,7 +24295,7 @@ if view == "tracker":
             bench = fetch_bench()
             if hist is None or bench is None:
                 return None
-            t_state = date_aligned_rs.compute(hist, bench)
+            t_state = current_analyze.legacy_compute(hist, bench)
             if not t_state:
                 return None
             meta = fetch_quote_meta(ticker_value)
@@ -24337,7 +24343,7 @@ if view == "tracker":
                 return False, "Could not load enough price history."
             meta = fetch_quote_meta(ticker_value)
             remember_quote_meta(ticker_value, meta)
-            t_state = date_aligned_rs.compute(hist, bench)
+            t_state = current_analyze.legacy_compute(hist, bench)
             if t_state is None:
                 return False, "Could not compute rule-engine state."
             earnings_days = meta.get("earnings_days") if meta else None
