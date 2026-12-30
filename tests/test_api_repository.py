@@ -11,9 +11,10 @@ class ApiRepositoryTests(unittest.TestCase):
                       {"status": "blocked"}, {"price_age_kind": "stale"}]:
             with self.subTest(trust=trust):
                 rows = api_repository._attention_events(
-                    ["AAPL"], holdings={}, markets={"AAPL": {"price": 90}},
+                    ["AAPL"], holdings={}, markets={"AAPL": {"price": 90, "updated_at": datetime.now(timezone.utc).isoformat()}},
                     rules={"AAPL": {"decision_receipt": {
                         "action": "enter_now", "data_trust": trust,
+                        "captured_at": datetime.now(timezone.utc).isoformat(),
                         "invalidation": {"price": 95},
                     }, "trigger_monitor": {"status": "now"}}},
                 )
