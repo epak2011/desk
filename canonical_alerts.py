@@ -92,8 +92,9 @@ def rows(tickers, *, rules, markets, now=None):
         if market_price:
             sources.append(market.get("updated_at") or market.get("data_as_of"))
         source_as_of = _dict(receipt.get("input_snapshot")).get("source_as_of")
-        if source_as_of:
-            sources.append(source_as_of)
+        # Receipt creation time alone cannot date its fallback price.
+        # Missing source provenance fails closed until a new observed input is stored.
+        sources.append(source_as_of)
         current_data = all(freshness(ticker, source, now=current)["fresh"] for source in sources)
         profile = _dict(market.get("security_profile"))
         earnings_days = rule.get("earnings_days")

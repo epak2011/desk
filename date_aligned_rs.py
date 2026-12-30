@@ -19,6 +19,9 @@ import tactical
 VERSION = "date-aligned-rs-v1"
 WINDOW = 60
 PRIOR_OFFSET = 10
+# Daily bars can be unfinished; permit at most one NYSE session of carry.
+# This coverage guard is not a current-price freshness certification.
+MAX_CARRY_SESSIONS = 1
 
 
 def _days(index) -> pd.DatetimeIndex:
@@ -32,6 +35,8 @@ def _days(index) -> pd.DatetimeIndex:
 
 def _positions(stock, bench):
     stock_days, bench_days = _days(stock.index), _days(bench.index)
+    if stock_days.hasnans or bench_days.hasnans or not stock_days.is_unique or not bench_days.is_unique:
+        raise ValueError("Price histories must contain unique valid session dates.")
     if not (stock_days.is_monotonic_increasing and bench_days.is_monotonic_increasing):
         raise ValueError("Price histories must be sorted by date.")
     return bench_days.searchsorted(stock_days, side="right") - 1
@@ -43,6 +48,16 @@ def align_benchmark(stock, bench):
     first_needed = max(0, len(stock) - PRIOR_OFFSET - WINDOW)
     if len(positions) and (positions[first_needed:] < 0).any():
         raise ValueError("Benchmark history does not cover the relative-strength window.")
+    # A finite as-of carry permits weekends/holidays and unfinished daily bars,
+    # but cannot turn months of absent SPY observations into comparison evidence.
+    if len(stock) and len(bench):
+        stock_day, bench_day = _days(stock.index)[-1], _days(bench.index)[-1]
+        if bench_day < stock_day:
+            import exchange_calendars
+            calendar = exchange_calendars.get_calendar("XNYS")
+            missing = calendar.sessions_in_range(bench_day + pd.Timedelta(days=1), stock_day)
+            if len(missing) > MAX_CARRY_SESSIONS:
+                raise ValueError("Benchmark comparison coverage is outdated.")
     # Rows before the comparison windows are never read by relative strength.
     aligned = bench.iloc[positions.clip(min=0)].copy()
     aligned.index = stock.index
@@ -73,10 +88,14 @@ def windows(stock, bench):
 
 def compute(stock, bench, atr_threshold=0.015):
     if stock is None or bench is None or len(stock) < 50 or len(bench) == 0:
-        return tactical.compute(stock, bench, atr_threshold)
+        return None
     try:
+        cutoff = _days(stock.index)[-1]
+        bench = bench.loc[_days(bench.index) <= cutoff]
+        if len(bench) == 0:
+            return None
         aligned = align_benchmark(stock, bench)
-    except ValueError:
+    except (ValueError, KeyError, TypeError, IndexError):
         return None
     state = tactical.compute(stock, aligned, atr_threshold)
     if state:

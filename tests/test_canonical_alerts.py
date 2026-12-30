@@ -16,7 +16,8 @@ def et(text):
 
 
 def inputs(stamp, market_stamp=None, ticker="DEMO"):
-    receipt = {"action": "enter_now", "price": 100, "captured_at": stamp, "invalidation": {"price": 90}}
+    receipt = {"action": "enter_now", "price": 100, "captured_at": stamp,
+               "input_snapshot": {"source_as_of": stamp}, "invalidation": {"price": 90}}
     return ({ticker: {"decision_receipt": receipt}},
             {ticker: {"price": 100, "updated_at": stamp if market_stamp is None else market_stamp}})
 
