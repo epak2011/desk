@@ -24,14 +24,25 @@ The 250-bar figure only describes whether the slope can be measured. It adds no 
 
 `history` is published on `decision`, `analyze_page` and each watchlist item. It carries `version`, `status`, `label`, `available_bars`, `required_bars`, `missing`, `ma200_slope_status`, `ma200_slope`, `ma200_slope_required_bars`, `message`, `first_bar`, `last_bar`, `range_high` and `range_low`. Rows saved before this version have no `history` and are served as before until their next market refresh.
 
+`contracts/openapi.yaml` lists `insufficient_history` as a decision action and describes `history`. The methodology actions explain the state.
+
 ## Enforcement
 
 - The worker reapplies the guard after the execution overlay. It records no shadow evaluations, entry events or calibration log entries for these tickers.
 - The API reapplies the guard when reading saved rows, so a row whose history is insufficient cannot be served as Enter.
 - `position_assessment` returns `status = "insufficient_history"` with no assessment. Portfolio sizing stays at 0%.
 - Alerts drop price, action-change and data-blocked events for these tickers. Earnings reminders remain.
-- Paid research is skipped and older saved research is withheld, because it can contain entry or exit advice.
 - Streamlit finalizers return the guarded state, and cached or logged actions cannot replace it. Streamlit's own history loader still requires 50 bars.
+
+## Company context and research
+
+Company facts do not depend on price history. For short histories the API keeps `security_profile` and adds `analyze_page.company_context`, built only from provider metadata. The refreshed market profile takes precedence over metadata saved with an older report.
+
+- Overview: the provider's `long_business_summary`. Generated text is never used in its place.
+- Fundamentals: revenue and earnings growth, gross, operating and profit margins, trailing and forward P/E, PEG, EV/EBITDA and debt/equity, when supplied.
+- The confirmed next earnings date, estimated EPS and verified third-party analyst consensus stay in `portfolio_manager`.
+
+Generated research (thesis, drivers, risks, valuation commentary, timing, deep dive, quality tier, decision memo, technical and PM narrative, and the AI assessment) mixes company analysis with technical trade calls and cannot be separated reliably, so it stays hidden. `company_context.research_limit` explains this. No paid research is generated for these tickers.
 
 `tactical.py` and the frozen research files are unchanged.
 

@@ -19,6 +19,13 @@ REQUIRED_BARS = 200
 SLOPE_BARS = 250
 NO_TRIGGER = "No entry or exit levels until 200 daily bars are available."
 NEXT_STEP = "A decision becomes available once 200 daily bars have been collected."
+RESEARCH_LABEL = "AI research narrative withheld"
+RESEARCH_LIMIT = ("AI research reports combine company analysis with technical timing and trade calls, and those "
+                  "parts cannot be separated reliably. The narrative is hidden and no new report is generated while "
+                  "price history is short. Company facts and fundamentals do not depend on price history.")
+# Provider-supplied readings only. Growth and margins are fractions; debt_to_equity is a percent.
+FUNDAMENTAL_FIELDS = ("revenue_growth", "earnings_growth", "gross_margins", "operating_margins", "profit_margins",
+                      "trailing_pe", "forward_pe", "peg", "ev_ebitda", "debt_to_equity")
 
 CONTEXT_FIELDS = ("price", "change", "ma20", "ma50", "ma100", "rsi14", "vol_ratio", "avg_vol_20d",
                   "rs", "rs_delta", "market_regime", "rs_alignment_version")
@@ -227,3 +234,26 @@ def enforce_rule(rule):
     if receipt:
         out["decision_receipt"] = enforce_receipt({**receipt, "history": receipt.get("history") or out["history"]})
     return out
+
+
+def provider_facts(report, market):
+    """Merge provider metadata, preferring the refreshed market profile."""
+    facts = {}
+    for source in (_map(_map(report).get("meta")), _map(_map(market).get("security_profile"))):
+        facts.update({key: value for key, value in source.items() if value not in (None, "", [], {})})
+    return facts
+
+
+def company_overview(facts):
+    """Only the provider's business summary qualifies; generated prose never does."""
+    summary = _map(facts).get("long_business_summary")
+    return summary.strip() or None if isinstance(summary, str) else None
+
+
+def company_context(facts):
+    return {
+        "overview": company_overview(facts),
+        "fundamentals": {key: value for key in FUNDAMENTAL_FIELDS
+                         if not isinstance(facts.get(key), bool) and (value := _finite(facts.get(key))) is not None},
+        "research_limit": RESEARCH_LIMIT,
+    }

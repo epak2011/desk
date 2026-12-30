@@ -218,6 +218,8 @@ def methodology_payload() -> dict[str, Any]:
             {"key": "watch", "meaning": "The thesis may be constructive, but a named trigger or better entry is still required."},
             {"key": "hold_off", "meaning": "Evidence or timing is not ready; do not initiate or add yet."},
             {"key": "avoid", "meaning": "Current risk/reward does not justify exposure."},
+            {"key": "insufficient_history", "label": "Not enough price history",
+             "meaning": "Fewer than 200 daily bars are available, so no entry or exit signal is issued."},
         ],
         "sections": [
             {"title": "Decision methodology", "body": "Deterministic rules produce the action, sizing, trigger, and invalidation. AI supplies research and dissent but cannot silently replace the rules action. Every signal carries an engine version and auditable decision receipt."},
@@ -386,7 +388,7 @@ def analyze_page_payload(
     memo = memo if isinstance(memo, Mapping) else {}
     research = research if isinstance(research, Mapping) else {}
     if missing_history.is_insufficient(rule):
-        report, memo = {"meta": report.get("meta") or {}}, {}
+        report, memo = {"meta": missing_history.provider_facts(report, market)}, {}
         research = research_payload(ticker, report=report, memo=memo, market=market, rule=rule)
     receipt = rule.get("decision_receipt") if isinstance(rule.get("decision_receipt"), Mapping) else {}
     trigger = receipt.get("trigger") if isinstance(receipt.get("trigger"), Mapping) else {}
@@ -650,6 +652,8 @@ def analyze_page_payload(
         page["call_changes"] = []
         page["execution_plan"] = {"entry_label": "Entry", "entry": None, "stop": None, "target_1": None,
                                   "target_2": None, "size": None, "reward_risk": None, "trigger_fired": False}
+        page["portfolio_manager"]["quality_classifications"] = []
+        page["company_context"] = missing_history.company_context(meta)
     return page
 
 
@@ -713,8 +717,9 @@ def research_payload(
     market = market if isinstance(market, Mapping) else {}
     rule = rule if isinstance(rule, Mapping) else {}
     if missing_history.is_insufficient(rule):
-        # Older research can carry entry or exit advice for this ticker.
-        report, memo = {"meta": report.get("meta") or {}}, {}
+        # Generated research mixes company analysis with technical trade calls.
+        # Only provider metadata is carried forward.
+        report, memo = {"meta": missing_history.provider_facts(report, market)}, {}
 
     # Streamlit writes pm_memos; background full-report jobs write
     # research_reports. Choose one genuine research revision before extracting
@@ -924,8 +929,10 @@ def research_payload(
     if result["claude_assessment"].get("status") == "legacy":
         result["claude_assessment"]["generated_at"] = generated_at
     if missing_history.is_insufficient(rule):
-        result.update(retry_required=False, refresh_required=False,
-                      display_label="Research is available once there is enough price history")
+        result.update(status="unavailable", completeness="unavailable", stale_reasons=[], content_blocked=False,
+                      generated_at=None, age_days=None, retry_required=False, refresh_required=False,
+                      company_overview=missing_history.company_overview(report["meta"]),
+                      display_label=missing_history.RESEARCH_LABEL)
     return result
 
 

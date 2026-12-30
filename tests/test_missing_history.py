@@ -349,3 +349,56 @@ def test_every_live_call_site_uses_the_guard():
         source = (ROOT / name).read_text()
         assert "date_aligned_rs.compute(" not in source and "missing_history.compute(" in source
     assert "missing_history.py" in (ROOT / "Dockerfile.api").read_text()
+
+
+def test_published_contract_and_methodology_include_the_state():
+    spec = (ROOT / "contracts" / "openapi.yaml").read_text()
+    assert "enum: [enter_now, accumulate, watch, hold_off, avoid, insufficient_history]" in spec
+    schema = spec.split("    PriceHistory:")[1].split("    Decision:")[0]
+    assert all(f"        {field}:" in schema for field in missing_history.HISTORY_FIELDS)
+    actions = {row["key"]: row for row in public_contract.methodology_payload()["actions"]}
+    assert actions["insufficient_history"]["label"] == missing_history.LABEL
+
+
+def test_company_facts_survive_without_trading_instructions():
+    store = promoted_store()
+    now = datetime.now(timezone.utc)
+    store["market_snapshots"]["DEMO"]["security_profile"].update(
+        long_business_summary="Demo Corp builds warehouse robots.", sector="Technology", industry="Robotics",
+        market_cap=4.2e9, revenue_growth=0.31, earnings_growth=0.0, forward_pe=24.5, trailing_pe=30.0,
+        peg=1.8, ev_ebitda=17.2, debt_to_equity=42.0, expected_eps=1.25,
+        earnings_date=(now + timedelta(days=20)).isoformat())
+    narrative = {"_source": "claude", "thesis": "OLD-ADVICE buy", "business": "OLD-ADVICE business",
+                 "drivers": ["OLD-ADVICE"], "risks": ["OLD-ADVICE"], "valuation": "OLD-ADVICE",
+                 "timing_watchpoint": "OLD-ADVICE", "quality": {"tier": "A", "rationale": "OLD-ADVICE"},
+                 "deep_dive": {"business": "OLD-ADVICE", "valuation_metrics": "OLD-ADVICE"}}
+    report = {"_worker_generated_at": now.isoformat(), "pm": narrative,
+              "meta": {"forward_pe": 99.0, "gross_margins": 0.6},
+              "dossier": {**narrative, "dossier": "OLD-ADVICE memo", "pm_narrative": "OLD-ADVICE",
+                          "technical_narrative": "OLD-ADVICE", "bullets": {"thesis": "OLD-ADVICE"},
+                          "tactical_call": {"action": "enter_now"}}}
+    store.update(research_reports={"DEMO": report}, pm_memos={"DEMO": narrative})
+    with api(store):
+        payload = api_repository.decision("DEMO")
+    page = payload["analyze_page"]
+    context = page["company_context"]
+    assert context["overview"] == payload["research"]["company_overview"] == "Demo Corp builds warehouse robots."
+    assert context["fundamentals"] == {"revenue_growth": 0.31, "earnings_growth": 0.0, "gross_margins": 0.6,
+                                       "trailing_pe": 30.0, "forward_pe": 24.5, "peg": 1.8, "ev_ebitda": 17.2,
+                                       "debt_to_equity": 42.0}
+    assert context["research_limit"] == missing_history.RESEARCH_LIMIT
+    assert payload["security_profile"]["sector"] == "Technology"
+    assert payload["security_profile"]["forward_pe"] == 24.5
+    assert page["portfolio_manager"]["next_earnings"]["expected_eps"] == 1.25
+    assert payload["research"]["status"] == "unavailable" and not payload["research"]["refresh_required"]
+    assert "OLD-ADVICE" not in json.dumps(payload)
+    assert payload["executable"] is False and page["hero"]["action"] == "insufficient_history"
+    assert page["hero"]["entry_trigger"]["price"] is None and page["hero"]["size_now"] is None
+    assert page["decision_evidence"]["setup_quality"]["score"] is None
+    assert all(page["execution_plan"][k] is None for k in ("entry", "stop", "target_1", "target_2", "size"))
+
+    del store["market_snapshots"]["DEMO"]["security_profile"]["long_business_summary"]
+    with api(store):
+        payload = api_repository.decision("DEMO")
+    assert payload["analyze_page"]["company_context"]["overview"] is None
+    assert payload["research"]["company_overview"] is None and "OLD-ADVICE" not in json.dumps(payload)

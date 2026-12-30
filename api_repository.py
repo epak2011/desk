@@ -125,7 +125,9 @@ def decision(ticker: str) -> dict[str, Any]:
     memo = (backend_layer.read_json_table("pm_memos", ticker) or {}).get(ticker) or {}
     market = (backend_layer.read_json_table("market_snapshots", ticker) or {}).get(ticker) or {}
     research = public_contract.research_payload(ticker, report=report, memo=memo, market=market, rule=rule)
-    security_profile = public_contract.security_profile_payload(ticker, report=report, market=market)
+    profile_source = ({"meta": missing_history.provider_facts(report, market)}
+                      if missing_history.is_insufficient(rule) else report)
+    security_profile = public_contract.security_profile_payload(ticker, report=profile_source, market=market)
     analyze_page = public_contract.analyze_page_payload(
         ticker, rule=rule, market=market, report=report, memo=memo, research=research,
     )
