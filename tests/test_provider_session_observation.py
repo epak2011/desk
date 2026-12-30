@@ -60,6 +60,7 @@ def test_current_stock_does_not_make_stale_benchmark_current():
     assert out["benchmark_source_bar"] == bar("2026-12-28", now)
     assert out["data_trust"]["executable"] is False
     assert out["data_trust"]["blocked_reasons"] == ["Benchmark comparison source is not current."]
+    assert out["data_trust"]["issues"] == out["data_trust"]["blocked_reasons"]
 
 
 def test_missing_provenance_is_not_executable():

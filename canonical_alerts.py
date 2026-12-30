@@ -174,8 +174,9 @@ def block_stale_sources(trust, ticker, bar, benchmark_bar, *, now=None):
         trust = {**trust, "benchmark_source": "stale_or_unavailable"}
     if not reasons:
         return trust
-    return {**trust, "status": "blocked", "executable": False,
-            "blocked_reasons": [*(trust.get("blocked_reasons") or []), *reasons]}
+    blocked = [*(trust.get("blocked_reasons") or []), *reasons]
+    # The app's blocked banner reads ``issues``.
+    return {**trust, "status": "blocked", "executable": False, "blocked_reasons": blocked, "issues": blocked}
 
 
 def sources_blocked(trust):
