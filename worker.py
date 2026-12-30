@@ -918,12 +918,12 @@ def _flatten_yfinance(hist, ticker: str):
     return hist.dropna()
 
 
-def _market_payload(ticker: str, hist, t_state: dict):
+def _market_payload(ticker: str, hist, t_state: dict, retrieved_at: str | None = None):
     close = hist["Close"]
     last = float(close.iloc[-1])
     prev = float(close.iloc[-2]) if len(close) > 1 else last
     change_pct = ((last / prev) - 1) * 100 if prev else 0.0
-    retrieved_at = datetime.now(timezone.utc).isoformat()
+    retrieved_at = retrieved_at or datetime.now(timezone.utc).isoformat()
     return {
         "ticker": ticker,
         "price": last,
@@ -1288,6 +1288,7 @@ def refresh_market_snapshot(ticker: str, bench=None) -> dict:
     if not ticker:
         raise ValueError("ticker is required")
     hist = _flatten_yfinance(_download_history(ticker), ticker)
+    retrieved_at = datetime.now(timezone.utc).isoformat()
     bench = _flatten_yfinance(bench if bench is not None else _download_benchmark(), "SPY")
     if hist is None or hist.empty or bench is None or bench.empty:
         raise RuntimeError(f"No market history returned for {ticker}")
@@ -1295,7 +1296,7 @@ def refresh_market_snapshot(ticker: str, bench=None) -> dict:
     if not t_state:
         raise RuntimeError(f"Rule engine could not compute {ticker}")
     t_state = missing_history.enforce(tactical.apply_extension_execution_overlay(t_state) or t_state)
-    market_payload = _market_payload(ticker, hist, t_state)
+    market_payload = _market_payload(ticker, hist, t_state, retrieved_at)
     market_payload, _ = _enrich_market_identity(ticker, market_payload)
     t_state["price"] = market_payload.get("price", t_state.get("price"))
     rule_payload = dict(t_state)
@@ -1331,6 +1332,7 @@ def _fresh_tactical_state(ticker: str) -> tuple[dict, dict]:
     """Recompute the rule state so PM work is tied to current market data."""
     ticker = str(ticker or "").upper().strip()
     hist = _flatten_yfinance(_download_history(ticker), ticker)
+    retrieved_at = datetime.now(timezone.utc).isoformat()
     bench = _flatten_yfinance(_download_benchmark(), "SPY")
     if hist is None or hist.empty or bench is None or bench.empty:
         raise RuntimeError(f"No market history returned for {ticker}")
@@ -1338,7 +1340,7 @@ def _fresh_tactical_state(ticker: str) -> tuple[dict, dict]:
     if not t_state:
         raise RuntimeError(f"Rule engine could not compute {ticker}")
     t_state = missing_history.enforce(tactical.apply_extension_execution_overlay(t_state) or t_state)
-    market_payload = _market_payload(ticker, hist, t_state)
+    market_payload = _market_payload(ticker, hist, t_state, retrieved_at)
     market_payload, meta = _enrich_market_identity(ticker, market_payload)
     t_state["price"] = market_payload.get("price", t_state.get("price"))
     rule_payload = dict(t_state)
@@ -2110,6 +2112,31 @@ def run_once(worker_name: str = "worker", job_types: list[str] | None = None) ->
         return True, False
 
 
+def _run_notifications() -> None:
+    try:
+        digest_queue = queue_daily_user_digests()
+        if digest_queue.get("enabled"):
+            print(
+                "notification digest queue: "
+                f"users={digest_queue['users']} queued={digest_queue['queued']} empty={digest_queue['empty']}"
+            )
+        else:
+            print("notification digest generation disabled")
+    except Exception as exc:
+        _gha_warning(f"Notification digest generation skipped: {exc}")
+    try:
+        delivery = drain_notification_outbox(limit=10)
+        if delivery.get("enabled"):
+            print(
+                "notification delivery: "
+                f"claimed={delivery['claimed']} sent={delivery['sent']} failed={delivery['failed']}"
+            )
+        else:
+            print("notification delivery disabled")
+    except Exception as exc:
+        _gha_warning(f"Notification outbox drain skipped: {exc}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--once", action="store_true", help="Process one queued job and exit.")
@@ -2163,28 +2190,8 @@ def main() -> int:
         except Exception as exc:
             _gha_warning(f"Backend maintenance queue skipped: {exc}")
             maintenance_failed = True
-        try:
-            digest_queue = queue_daily_user_digests()
-            if digest_queue.get("enabled"):
-                print(
-                    "notification digest queue: "
-                    f"users={digest_queue['users']} queued={digest_queue['queued']} empty={digest_queue['empty']}"
-                )
-            else:
-                print("notification digest generation disabled")
-        except Exception as exc:
-            _gha_warning(f"Notification digest generation skipped: {exc}")
-        try:
-            delivery = drain_notification_outbox(limit=10)
-            if delivery.get("enabled"):
-                print(
-                    "notification delivery: "
-                    f"claimed={delivery['claimed']} sent={delivery['sent']} failed={delivery['failed']}"
-                )
-            else:
-                print("notification delivery disabled")
-        except Exception as exc:
-            _gha_warning(f"Notification outbox drain skipped: {exc}")
+        if not args.drain:
+            _run_notifications()
         if _api_key():
             try:
                 retried_reports = backend.retry_failed_jobs(
@@ -2253,6 +2260,9 @@ def main() -> int:
                 failed += 1
             processed += 1
         print(f"drained {processed} job(s), {failed} failed job(s)")
+        if args.maintenance:
+            # Build digests after this run's market scan so they see current prices.
+            _run_notifications()
         return 1 if failed or maintenance_failed else 0
     if args.once or not args.loop:
         _did_work, ok = run_once(worker_name=args.worker_name, job_types=allowed_job_types)

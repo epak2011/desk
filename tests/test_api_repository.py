@@ -3,22 +3,20 @@ from datetime import datetime, timezone
 from unittest import mock
 
 import api_repository
-import canonical_alerts
 
 
 class ApiRepositoryTests(unittest.TestCase):
     def test_attention_rejects_expired_or_blocked_price_events(self):
+        now = datetime(2026, 12, 29, 16, 0, tzinfo=timezone.utc)
+        bar = {"date": "2026-12-29", "retrieved_at": now.isoformat()}
         for trust in [{"freshness": "expired"}, {"executable": False},
                       {"status": "blocked"}, {"price_age_kind": "stale"}]:
             with self.subTest(trust=trust):
                 rows = api_repository._attention_events(
-                    ["AAPL"], holdings={}, markets={"AAPL": {"price": 90, "source_bar": {
-                        "date": canonical_alerts._expected_session(datetime.now(timezone.utc)).isoformat(),
-                        "retrieved_at": datetime.now(timezone.utc).isoformat()}}},
+                    ["AAPL"], holdings={}, now=now, markets={"AAPL": {"price": 90, "source_bar": bar}},
                     rules={"AAPL": {"decision_receipt": {
                         "action": "enter_now", "data_trust": trust,
-                        "captured_at": datetime.now(timezone.utc).isoformat(),
-                        "input_snapshot": {"source_as_of": datetime.now(timezone.utc).isoformat()},
+                        "captured_at": now.isoformat(), "source_bar": bar,
                         "invalidation": {"price": 95},
                     }, "trigger_monitor": {"status": "now"}}},
                 )

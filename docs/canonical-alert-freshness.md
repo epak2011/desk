@@ -18,7 +18,12 @@ The worker downloads daily bars, which carry only a session date. It stores that
 - `retrieved_at` must pass the age rules above.
 - An equity bar must come from the NYSE session in progress, or from the latest completed session when the market is closed.
 - A crypto bar must come from the UTC day on which it was retrieved.
-- An exact, timezone-aware `input_snapshot.source_as_of` is accepted for a receipt that has no `source_bar`.
+- An exact, timezone-aware `input_snapshot.source_as_of` is accepted for a receipt that has no `source_bar`. When a receipt has both, both must be current.
+- `retrieved_at` is recorded as soon as the download returns.
+
+## Scheduled runs
+
+The scheduled worker (`--maintenance --drain`) builds and sends digests after it has processed that run's jobs, including the watchlist market scan. On weekends and evenings the worker runs hourly, so a digest built before the scan could find crypto prices just past the 60-minute limit and lock in an incomplete digest for the day.
 
 ## Rows that need fresh collection
 
