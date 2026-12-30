@@ -35,4 +35,4 @@ The 250-bar figure only describes whether the slope can be measured. It adds no 
 
 ## Release order
 
-Release the companion frontend change first. It accepts responses with or without `history`. Then release this backend change after #70 and #72, which it builds on.
+Release the companion frontend change (https://github.com/epak2011/tradingdeskinvestments/pull/54) first. It accepts responses with or without `history`. Then release this backend change after #70 and #72, which it builds on.
