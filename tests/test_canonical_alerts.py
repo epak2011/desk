@@ -203,7 +203,8 @@ def download_and_refresh(refresh, last_day):
             mock.patch.object(worker.backend, "read_json_table", return_value={}), \
             mock.patch.object(worker.backend, "upsert_json_table") as upsert:
         getattr(worker, refresh)("DEMO")
-    saved = {c.args[0]: {"DEMO": c.args[3]} for c in upsert.call_args_list}
+    import json
+    saved = {c.args[0]: {"DEMO": json.loads(worker.backend.json_dumps(c.args[3]))} for c in upsert.call_args_list}
     return saved["rule_outputs"], saved["market_snapshots"]
 
 
@@ -230,3 +231,35 @@ def test_stale_downloaded_history_stays_stale_end_to_end(refresh):
 def test_missing_bar_label_is_not_replaced():
     import pandas as pd
     assert worker._bar_date(5) is None and worker._bar_date(pd.NaT) is None
+
+
+def test_every_present_provenance_field_must_pass():
+    now = et("2026-12-29T11:00")
+    rules, _ = inputs(now.isoformat())
+    receipt = rules["DEMO"]["decision_receipt"]
+    receipt["input_snapshot"] = {"source_as_of": (now - timedelta(hours=3)).isoformat()}
+    assert "trigger_fired" not in kinds(rules, {}, now)
+    receipt["input_snapshot"] = {}
+    receipt["source_bar"] = {"date": now.isoformat(), "retrieved_at": now.isoformat()}
+    assert "trigger_fired" not in kinds(rules, {}, now)
+
+
+@pytest.mark.parametrize("flags, order", [
+    (["--maintenance", "--drain"], ["job", "digest", "deliver"]),
+    (["--maintenance", "--once"], ["digest", "deliver", "job"]),
+])
+def test_scheduled_digest_follows_market_scan(monkeypatch, flags, order):
+    calls = []
+    monkeypatch.setattr("sys.argv", ["worker.py", *flags])
+    monkeypatch.setattr(worker, "_api_key", lambda: "")
+    monkeypatch.setattr(worker.backend, "has_database", lambda: True)
+    for name in ("ensure_backend_schema", "recover_stale_running_jobs", "retire_job_type"):
+        monkeypatch.setattr(worker.backend, name, lambda **kwargs: 0)
+    for name in ("queue_scheduled_backend_maintenance", "queue_stale_watchlist_market_scan",
+                 "queue_stale_research_refresh", "score_due_rule_outcomes"):
+        monkeypatch.setattr(worker, name, lambda **kwargs: {})
+    monkeypatch.setattr(worker, "run_once", lambda **kwargs: calls.append("job") or (False, True))
+    monkeypatch.setattr(worker, "queue_daily_user_digests", lambda: calls.append("digest") or {})
+    monkeypatch.setattr(worker, "drain_notification_outbox", lambda **kwargs: calls.append("deliver") or {})
+    assert worker.main() == 0
+    assert calls == order

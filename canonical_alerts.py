@@ -123,19 +123,25 @@ def _dict(value):
     return value if isinstance(value, dict) else {}
 
 
+def _bar_source(bar):
+    day = bar.get("date")
+    return (day if bar_date(day) is not None else None), bar.get("retrieved_at")
+
+
 def _sources(receipt, market):
     """Map each required provenance field to (value, retrieval time)."""
     captured = receipt.get("captured_at")
     exact = _dict(receipt.get("input_snapshot")).get("source_as_of")
     bar = _dict(receipt.get("source_bar"))
     sources = {"decision_receipt.captured_at": (captured, None)}
-    if exact and not bar:
+    # Receipt creation time alone cannot date its fallback price.
+    # Missing source provenance fails closed until a new observed input is stored.
+    if exact:
         sources["decision_receipt.input_snapshot.source_as_of"] = (exact, captured)
-    else:
-        sources["decision_receipt.source_bar.date"] = (bar.get("date"), bar.get("retrieved_at"))
+    if bar or not exact:
+        sources["decision_receipt.source_bar.date"] = _bar_source(bar)
     if market.get("price") or market.get("last"):
-        bar = _dict(market.get("source_bar"))
-        sources["market_snapshots.source_bar.date"] = (bar.get("date"), bar.get("retrieved_at"))
+        sources["market_snapshots.source_bar.date"] = _bar_source(_dict(market.get("source_bar")))
     return sources
 
 
