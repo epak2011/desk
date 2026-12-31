@@ -220,3 +220,11 @@ def test_current_provider_facts_win_over_older_report_metadata():
     snap=result['company_snapshot']
     assert snap['fundamentals']['revenue_growth']==0.4
     assert snap['moat'] is None and snap['competitors']==[]
+
+
+def test_unmarked_legacy_report_growth_units_are_not_guessed():
+    old=report();old.pop('_worker_generated_at');old['meta'].update(revenue_growth=25,earnings_growth=30)
+    result=pc.research_payload('ACME',report=old)['company_snapshot']['fundamentals']
+    assert 'revenue_growth' not in result and 'earnings_growth' not in result
+    result=pc.research_payload('ACME',report=old,market={'security_profile':{'revenue_growth':0.25,'earnings_growth':0.3}})['company_snapshot']['fundamentals']
+    assert result['revenue_growth']==0.25 and result['earnings_growth']==0.3

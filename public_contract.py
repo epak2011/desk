@@ -873,9 +873,16 @@ def research_payload(
     }
     import company_snapshot
     snapshot_facts = {}
-    for facts_source in (report.get("meta"), market.get("security_profile")):
+    for origin, facts_source in (("report", report.get("meta")), ("market", market.get("security_profile"))):
         if isinstance(facts_source, Mapping):
-            snapshot_facts.update({k: v for k, v in facts_source.items() if v not in (None, "", [], {})})
+            for key, value in facts_source.items():
+                # Hosted worker quote metadata uses growth fractions; legacy
+                # Streamlit report metadata used percent points. Never guess
+                # which unit an unmarked historical report used.
+                if origin == "report" and key in ("revenue_growth", "earnings_growth") and not report.get("_worker_generated_at"):
+                    continue
+                if value not in (None, "", [], {}):
+                    snapshot_facts[key] = value
     if not snapshot_facts.get("company_name") and market.get("company_name"):
         snapshot_facts["company_name"] = market.get("company_name")
     result["company_snapshot"] = company_snapshot.build(
