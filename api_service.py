@@ -22,6 +22,8 @@ import fund_simulator
 import pullback_research
 import valuation_research
 import annual_january
+import research_refresh
+import january_ledger
 import january_comparison
 import momentum_research
 import academic_stock_research
@@ -353,6 +355,24 @@ def strategy_2026_ytd(request: Request):
         _http_error(request, 503, "research_unavailable", str(exc))
 
 
+@app.get("/v1/strategies/data-status")
+def strategy_data_status():
+    return research_refresh.status()
+
+
+@app.get("/v1/strategies/january-current")
+def january_current(request: Request, start_year: int=2026, end: str|None=None, ledger: bool=False):
+    try:
+        if not 2026<=start_year<=2100:
+            raise ValueError("Choose a supported January start year")
+        if end:
+            from datetime import date
+            date.fromisoformat(end)
+        return january_ledger.current(start_year,end,ledger)
+    except (ValueError,KeyError,TypeError):
+        _http_error(request,422,"research_not_available","Choose a verified January start year and end date within the available research history.")
+
+
 @app.get("/v1/strategies/january-selection")
 def annual_january_selection():
     return annual_january.public_status()
@@ -465,7 +485,7 @@ def fund_strategies(request: Request):
 @app.post("/v1/strategies/funds/compare-current")
 def compare_current_fund_scenario(request: Request, scenario: fund_simulator.FundRequest):
     try:
-        return fund_simulator.simulate(scenario, completed_years_only=True)
+        return fund_simulator.simulate_current(scenario)
     except (ValueError, strategy_research.ResearchUnavailable) as exc:
         _http_error(request, 422 if isinstance(exc, ValueError) else 503, "invalid_research_scenario" if isinstance(exc, ValueError) else "research_unavailable", str(exc))
 

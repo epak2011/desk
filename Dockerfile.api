@@ -10,7 +10,7 @@ RUN pip install --no-cache-dir -r requirements-api.txt
 
 COPY api_auth.py api_repository.py api_service.py operator_access.py rules_updates.py ./
 COPY attention_engine.py backend_layer.py public_contract.py user_state_store.py unsubscribe.py ./
-COPY annual_january.py ./
+COPY annual_january.py research_refresh.py january_ledger.py ./
 COPY portfolio_context.py market_freshness.py ./
 COPY position_policy.py ./
 COPY position_management.py ./
