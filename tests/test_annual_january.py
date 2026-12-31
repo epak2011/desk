@@ -128,6 +128,7 @@ def test_scheduler_preformation_never_reads_database_or_sources(monkeypatch,caps
     class Clock:
         @staticmethod
         def now(_): return datetime(2026,12,30,18,tzinfo=timezone.utc)
+        fromisoformat=staticmethod(datetime.fromisoformat)
     def forbidden(*args): raise AssertionError('No preformation collection')
     monkeypatch.setattr(runner,'datetime',Clock)
     monkeypatch.setattr(runner.annual,'load',forbidden)
