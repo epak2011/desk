@@ -88,6 +88,7 @@ def save(payload):
     with backend.db_connection() as conn:
         with conn.cursor() as cur:
             cur.execute("CREATE TABLE IF NOT EXISTS strategy_annual_selections (protocol TEXT NOT NULL, selection_year INTEGER NOT NULL, payload JSONB NOT NULL, published_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY(protocol, selection_year))")
+            cur.execute("ALTER TABLE strategy_annual_selections ENABLE ROW LEVEL SECURITY")
             cur.execute("INSERT INTO strategy_annual_selections (protocol, selection_year, payload) VALUES (%s,%s,%s::jsonb) ON CONFLICT DO NOTHING", (PROTOCOL, payload["year"], json.dumps(payload, allow_nan=False)))
         conn.commit()
 
@@ -148,5 +149,6 @@ def save_universe(year, universe):
     with backend.db_connection() as conn:
         with conn.cursor() as cur:
             cur.execute("CREATE TABLE IF NOT EXISTS strategy_annual_universes (protocol TEXT NOT NULL, selection_year INTEGER NOT NULL, payload JSONB NOT NULL, PRIMARY KEY(protocol, selection_year))")
+            cur.execute("ALTER TABLE strategy_annual_universes ENABLE ROW LEVEL SECURITY")
             cur.execute("INSERT INTO strategy_annual_universes (protocol, selection_year, payload) VALUES (%s,%s,%s::jsonb) ON CONFLICT DO NOTHING", (PROTOCOL, year, json.dumps(universe, allow_nan=False)))
         conn.commit()
