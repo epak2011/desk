@@ -618,14 +618,14 @@ def _foreign_owner(clause: str, own: set[str]) -> bool:
     # A named subject need not be possessive: "Microsoft has a moat" still
     # describes Microsoft, even inside another company's saved research.
     body = re.sub(r"^[^:]{1,80}:\s+", "", clause)
-    subject = re.match(r"^([A-Z][\w&-]+(?: [A-Z][\w&-]+){0,3})\s+(?:also\s+)?(?:has|have|enjoys?|benefits?|retains?|commands?|possesses?|creates?|maintains?|is|are)\b", body)
-    if subject and not any(word.lower() in own for word in subject.group(1).split()):
-        return True
-    # Coordinated subjects such as "Visa and Mastercard enjoy ..." name no company of ours.
-    pair = re.match(r"^([A-Z][\w&-]+(?: [A-Z][\w&-]+)*) and ([A-Z][\w&-]+(?: [A-Z][\w&-]+)*)\s+"
-                    r"(?:also\s+)?(?:has|have|enjoys?|benefits?|retains?|commands?|possesses?|creates?|maintains?|are)\b", body)
-    if pair and not any(word.lower() in own for word in pair.group(0).split()[:-1]):
-        return True
+    subject = re.match(r"^(.{1,140}?)\s+(?:also\s+)?(?:has|have|enjoys?|benefits?|retains?|commands?|possesses?|creates?|maintains?|is|are)\b", body)
+    if subject:
+        names = subject.group(1)
+        # Accept proper-name subjects and lists, including Oxford commas and &.
+        # Generic unnamed clauses remain eligible for the existing source checks.
+        named_subject = re.fullmatch(r"[A-Z][\w&.-]*(?:,?\s+(?:(?:and|or|nor|&)\s+)?[A-Z][\w&.-]*)*", names)
+        if named_subject and not any(word.lower() in own for word in re.findall(r"[\w&-]+", names)):
+            return True
     return False
 
 

@@ -232,3 +232,12 @@ def test_unmarked_legacy_report_growth_units_are_not_guessed():
     assert 'revenue_growth' not in result and 'earnings_growth' not in result
     result=pc.research_payload('ACME',report=old,market={'security_profile':{'revenue_growth':0.25,'earnings_growth':0.3}})['company_snapshot']['fundamentals']
     assert result['revenue_growth']==0.25 and result['earnings_growth']==0.3
+
+
+def test_foreign_owner_lists_include_oxford_commas_and_ampersands():
+    own=cs._own_tokens('ACME','Acme Robotics')
+    for text in ('Visa, Mastercard, and American Express enjoy strong network effects.',
+                 'Shopify & Wix have high switching costs.'):
+        assert cs.moat_excerpt([text],own) is None
+        assert not cs.generated_block({'moat':text},('ACME','Acme Robotics')).get('moat')
+    assert cs.moat_excerpt(['Acme Robotics has high switching costs.'],own)

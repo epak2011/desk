@@ -21,3 +21,7 @@ A saved report gets the generated block at its next regular refresh. `worker.que
 No extra model call is made and saved reports are not regenerated early. The block adds roughly 300-600 input tokens and 150-220 output tokens per report. At Claude Haiku 4.5 list prices ($1 / $5 per million tokens) that is about $0.002 per report, or under $0.50 a month at the default limit of six reports a day. Set `RESEARCH_COMPANY_SNAPSHOT=0` on the worker to turn generation off.
 
 The block is optional: missing or invalid fields never trigger a repair, fields with chart or timing language are dropped, an identity-guard hit drops only the block, and a truncated reply is repaired without it. Token limits are unchanged.
+
+## Review safeguards
+
+Current market-profile facts take precedence over older report metadata. The hosted worker uses growth fractions, while historical Streamlit reports sometimes stored percent points; unmarked legacy growth values are omitted rather than guessed. Company descriptions retain the provider's quantifiers and product/service categories. Named rival subjects, including coordinated name lists, cannot supply the requested company's moat.
