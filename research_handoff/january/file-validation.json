@@ -1,0 +1,149 @@
+{
+  "checks": "Digests, gzip decode, unique ordered curve dates, nonnegative values; credential-prefix scan. Not a new financial audit.",
+  "curves": [
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top5-2022-2022-close.csv.gz",
+      "rows": 251,
+      "start": "2022-01-03",
+      "end": "2022-12-30"
+    },
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top5-2023-2023-close.csv.gz",
+      "rows": 250,
+      "start": "2023-01-03",
+      "end": "2023-12-29"
+    },
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top3-2024-2024-close.csv.gz",
+      "rows": 252,
+      "start": "2024-01-02",
+      "end": "2024-12-31"
+    },
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top3-2025-2025-close.csv.gz",
+      "rows": 250,
+      "start": "2025-01-02",
+      "end": "2025-12-31"
+    },
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top1-2022-2022-close.csv.gz",
+      "rows": 251,
+      "start": "2022-01-03",
+      "end": "2022-12-30"
+    },
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top1-2023-2023-close.csv.gz",
+      "rows": 250,
+      "start": "2023-01-03",
+      "end": "2023-12-29"
+    },
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top5-2025-2025-close.csv.gz",
+      "rows": 250,
+      "start": "2025-01-02",
+      "end": "2025-12-31"
+    },
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top5-2024-2024-close.csv.gz",
+      "rows": 252,
+      "start": "2024-01-02",
+      "end": "2024-12-31"
+    },
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top1-2025-2025-close.csv.gz",
+      "rows": 250,
+      "start": "2025-01-02",
+      "end": "2025-12-31"
+    },
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top1-2024-2024-close.csv.gz",
+      "rows": 252,
+      "start": "2024-01-02",
+      "end": "2024-12-31"
+    },
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top3-2023-2023-close.csv.gz",
+      "rows": 250,
+      "start": "2023-01-03",
+      "end": "2023-12-29"
+    },
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top3-2022-2022-close.csv.gz",
+      "rows": 251,
+      "start": "2022-01-03",
+      "end": "2022-12-30"
+    },
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top5-2000-2025-close.csv.gz",
+      "rows": 6539,
+      "start": "2000-01-03",
+      "end": "2025-12-31"
+    },
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top1-2020-2020-close.csv.gz",
+      "rows": 253,
+      "start": "2020-01-02",
+      "end": "2020-12-31"
+    },
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top1-2021-2021-close.csv.gz",
+      "rows": 252,
+      "start": "2021-01-04",
+      "end": "2021-12-31"
+    },
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top1-2000-2025-close.csv.gz",
+      "rows": 6539,
+      "start": "2000-01-03",
+      "end": "2025-12-31"
+    },
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top5-2020-2020-close.csv.gz",
+      "rows": 253,
+      "start": "2020-01-02",
+      "end": "2020-12-31"
+    },
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top5-2021-2021-close.csv.gz",
+      "rows": 252,
+      "start": "2021-01-04",
+      "end": "2021-12-31"
+    },
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top3-2021-2021-close.csv.gz",
+      "rows": 252,
+      "start": "2021-01-04",
+      "end": "2021-12-31"
+    },
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top3-2020-2020-close.csv.gz",
+      "rows": 253,
+      "start": "2020-01-02",
+      "end": "2020-12-31"
+    },
+    {
+      "file": "saved_studies/january-baskets-2000s/daily-top3-2000-2025-close.csv.gz",
+      "rows": 6539,
+      "start": "2000-01-03",
+      "end": "2025-12-31"
+    },
+    {
+      "file": "saved_studies/january-baskets-longer/daily-top5-2020-2025-close.csv.gz",
+      "rows": 1508,
+      "start": "2020-01-02",
+      "end": "2025-12-31"
+    },
+    {
+      "file": "saved_studies/january-baskets-longer/daily-top1-2020-2025-close.csv.gz",
+      "rows": 1508,
+      "start": "2020-01-02",
+      "end": "2025-12-31"
+    },
+    {
+      "file": "saved_studies/january-top-three/daily-2020-2025.csv.gz",
+      "rows": 1508,
+      "start": "2020-01-02",
+      "end": "2025-12-31"
+    }
+  ]
+}
