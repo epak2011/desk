@@ -44,6 +44,7 @@ import macro_reconciliation
 import engine_candidates
 import portfolio_context
 import tactical
+import missing_history
 import position_policy
 import user_state_store
 import onboarding
@@ -5200,7 +5201,7 @@ def sidebar_watchlist_snapshot(tickers):
             meta = cached_quote_meta_snapshot(tkr) or {}
         if bench is not None:
             try:
-                t_state = tactical.compute(hist, bench) or {}
+                t_state = missing_history.compute(hist, bench) or {}
                 earnings_days = meta.get("earnings_days") if isinstance(meta, dict) else None
                 t_state = apply_earnings_event_gate(t_state, earnings_days)
                 t_state, _ = finalize_rule_action_for_ticker(
@@ -5286,6 +5287,10 @@ def build_trigger_monitor(t_state):
     """Small trigger read model shared by Analyze, Watchlist, and sidebar."""
     if not isinstance(t_state, dict):
         return {}
+    if t_state.get("action") == "insufficient_history":
+        return {"level": None, "fired": False, "sessions_ago": None, "status": "none", "label": "—",
+                "distance_pct": None, "detail": "Not enough price history.",
+                "updated_at": datetime.now().isoformat(timespec="seconds")}
 
     price = _num_or_none(t_state.get("price") or t_state.get("last"))
     action = normalize_action_key(t_state.get("action")) or t_state.get("action")
@@ -5401,7 +5406,8 @@ def _market_snapshot_from_t_state(t_state, hist=None):
             "trigger": trigger_monitor,
         },
         "rule_trace": t_state.get("_rule_trace") or [],
-        "engine_version": RULE_ENGINE_VERSION if "RULE_ENGINE_VERSION" in globals() else "rules-2026.08-d",
+        "history": t_state.get("history"),
+        "engine_version": RULE_ENGINE_VERSION if "RULE_ENGINE_VERSION" in globals() else "rules-2026.12-b",
         "data_trust": t_state.get("data_trust") or {},
         "price_age": price_age_label,
         "price_age_kind": price_age_kind,
@@ -5497,6 +5503,10 @@ def _market_snapshot_from_backend_payloads(market_payload, rule_payload):
     action = normalize_action_key(rule_payload.get("action") or market_payload.get("action"))
     if action:
         merged_state["action"] = action
+    if (rule_payload.get("history") or {}).get("status") == "insufficient":
+        import missing_history as guard
+        merged_state = guard.enforce({**merged_state, "action": guard.ACTION})
+        action = guard.ACTION
 
     updated_at = (
         market_payload.get("updated_at")
@@ -5536,6 +5546,7 @@ def _market_snapshot_from_backend_payloads(market_payload, rule_payload):
             "trigger": trigger_monitor,
         },
         "rule_trace": merged_state.get("_rule_trace") or merged_state.get("rule_trace") or [],
+        "history": merged_state.get("history"),
         "price_age": price_age_label,
         "price_age_kind": price_age_kind,
         "updated_at": updated_at,
@@ -5589,6 +5600,12 @@ def merge_ticker_snapshot(ticker, *, market=None, meta=None, pm_entry=None, fina
     now = datetime.now().isoformat(timespec="seconds")
     if isinstance(market, dict) and market:
         updated["market"] = {**(updated.get("market") or {}), **_slim_dict(market)}
+        if market.get("action") == "insufficient_history":
+            updated["market"] = _slim_dict(market)
+            for key in ("final_action", "final_action_updated_at", "decision_receipt", "decision_receipt_updated_at"):
+                updated.pop(key, None)
+            st.session_state.store.setdefault("final_action_cache", {}).pop(tkr, None)
+            st.session_state.store.setdefault("watchlist_sidebar_cache", {})[tkr] = dict(updated["market"])
         updated["market_updated_at"] = now
     if isinstance(meta, dict) and meta:
         updated["meta"] = {**(updated.get("meta") or {}), **_slim_dict(meta)}
@@ -5615,6 +5632,11 @@ def merge_ticker_snapshot(ticker, *, market=None, meta=None, pm_entry=None, fina
             "has_memo": bool(tactical_call) or has_view_memo,
         }
         updated["pm_updated_at"] = now
+    if (updated.get("market") or {}).get("action") == "insufficient_history":
+        final_action = None
+        if isinstance(decision_receipt, dict) and decision_receipt:
+            import missing_history as guard
+            decision_receipt = guard.attach(decision_receipt, updated["market"])
     if isinstance(final_action, dict) and final_action:
         updated["final_action"] = _slim_dict(final_action)
         updated["final_action_updated_at"] = now
@@ -5664,6 +5686,9 @@ def ticker_snapshot(ticker):
     legacy_final = st.session_state.store.get("final_action_cache", {}).get(tkr, {})
     if isinstance(legacy_final, dict):
         final_action = {**legacy_final, **final_action}
+    if market.get("action") == "insufficient_history":
+        final_action = {}
+        pm = {**pm, "action": None, "confidence": None}
     return {
         **snap,
         "ticker": tkr,
@@ -5678,6 +5703,8 @@ def ticker_snapshot(ticker):
 def current_final_action(snapshot):
     """Return saved final action only when it is not older than market data."""
     if not isinstance(snapshot, dict):
+        return {}
+    if isinstance(snapshot.get("market"), dict) and snapshot["market"].get("action") == "insufficient_history":
         return {}
     final_action = snapshot.get("final_action") or {}
     if not isinstance(final_action, dict) or not final_action.get("action"):
@@ -5709,6 +5736,9 @@ def canonical_action_for_ticker(ticker, snapshot=None):
         return ""
     if tkr == str(st.session_state.get("current_ticker", "")).upper():
         current_t = st.session_state.get("_current_tactical")
+        if (isinstance(current_t, dict) and str(current_t.get("ticker", "")).upper() == tkr
+                and current_t.get("action") == "insufficient_history"):
+            return ""
         if (
             isinstance(current_t, dict)
             and str(current_t.get("ticker", "")).upper() == tkr
@@ -5716,6 +5746,8 @@ def canonical_action_for_ticker(ticker, snapshot=None):
         ):
             return normalize_action_key(current_t.get("action")) or ""
     snapshot = snapshot or ticker_snapshot(tkr)
+    if isinstance(snapshot.get("market"), dict) and snapshot["market"].get("action") == "insufficient_history":
+        return ""
     final_cached = current_final_action(snapshot) or {}
     final_action = normalize_action_key(final_cached.get("action"))
     if final_action and final_cached.get("source") != "claude":
@@ -5727,11 +5759,30 @@ def canonical_action_for_ticker(ticker, snapshot=None):
     return ""
 
 
+def render_missing_history(ticker, t_state, hist=None):
+    """Show available price context when no decision can be issued."""
+    remember_sidebar_ticker_snapshot(ticker, t_state, hist)
+    history = t_state.get("history") or {}
+    st.subheader(f"{ticker}: {missing_history.LABEL}")
+    st.info(history.get("message") or "Fewer than 200 daily bars are available.")
+    st.metric("Price", f"${t_state['price']:,.2f}")
+    bits = []
+    if history.get("first_bar"):
+        bits.append(f"History since {history['first_bar']}")
+    if history.get("range_low") is not None and history.get("range_high") is not None:
+        bits.append(f"Range ${history['range_low']:,.2f} to ${history['range_high']:,.2f}")
+    for key, label in (("ma20", "20-day average"), ("ma50", "50-day average"), ("ma100", "100-day average")):
+        if t_state.get(key) is not None:
+            bits.append(f"{label} ${t_state[key]:,.2f}")
+    st.caption(" · ".join(bits))
+
+
 def remember_sidebar_ticker_snapshot(ticker, t_state, hist=None, *, persist=False):
     """Keep sidebar/watchlist/analyze aligned from one canonical rule action."""
     tkr = str(ticker or "").upper().strip()
     if not tkr or not isinstance(t_state, dict):
         return
+    t_state = missing_history.enforce(t_state)
     _price_age_label, price_age_kind = format_market_data_age(hist)
     market_source = str((getattr(hist, "attrs", {}) or {}).get("source") or "live") if hist is not None else "unavailable"
     trusted_state = {
@@ -5762,6 +5813,7 @@ def remember_sidebar_ticker_snapshot(ticker, t_state, hist=None, *, persist=Fals
         engine_version=RULE_ENGINE_VERSION,
         previous=prior_receipt,
     )
+    receipt = missing_history.attach(receipt, t_state)
     cache = st.session_state.store.setdefault("watchlist_sidebar_cache", {})
     cache[tkr] = market_payload
     if final_payload:
@@ -5876,6 +5928,8 @@ def sidebar_action_hint(ticker, snapshot=None):
     action = canonical_action_for_ticker(tkr, canonical)
     if action:
         return action
+    if (canonical.get("market") or {}).get("action") == "insufficient_history":
+        return "insufficient_history"
 
     snapshot = snapshot or {}
 
@@ -6883,6 +6937,10 @@ def format_earnings(meta):
 
 def apply_earnings_event_gate(t_state, earnings_days):
     """Treat near-term earnings as a final safety overlay on fresh entries."""
+    if isinstance(t_state, dict) and (t_state.get("action") == "insufficient_history"
+                                      or (t_state.get("history") or {}).get("status") == "insufficient"):
+        import missing_history as guard
+        return guard.enforce(t_state)
     if t_state is None or earnings_days is None:
         return t_state
     action = t_state.get("action")
@@ -6909,6 +6967,10 @@ def apply_decision_matrix_overlay(t_state, quality_tier="", earnings_days=None):
     still be technically actionable, but the matrix caps size; a Quality A
     stock still has to earn an entry through the tape.
     """
+    if isinstance(t_state, dict) and (t_state.get("action") == "insufficient_history"
+                                      or (t_state.get("history") or {}).get("status") == "insufficient"):
+        import missing_history as guard
+        return guard.enforce(t_state)
     if not isinstance(t_state, dict):
         return t_state
 
@@ -7101,6 +7163,10 @@ def finalize_rule_action_for_ticker(
     remember_trigger=True,
 ):
     """Single rules-action overlay used by Analyze, Watchlist, and Sidebar."""
+    if isinstance(t_state, dict) and (t_state.get("action") == "insufficient_history"
+                                      or (t_state.get("history") or {}).get("status") == "insufficient"):
+        import missing_history as guard
+        return guard.enforce(t_state), False
     if not isinstance(t_state, dict):
         return t_state, False
 
@@ -8316,7 +8382,10 @@ def render_research_report(ticker):
     if bench_notice:
         st.warning(bench_notice)
 
-    t = tactical.compute(hist, bench)
+    t = missing_history.compute(hist, bench)
+    if missing_history.is_insufficient(t):
+        render_missing_history(ticker, t, hist)
+        st.stop()
     api_key = get_effective_api_key()
     pending_dossier_refreshes = st.session_state.setdefault("_pending_dossier_refreshes", {})
     force_dossier_refresh = (
@@ -9398,6 +9467,8 @@ def invalidation_text(t):
 
 
 def position_management_read(entry, t):
+    if isinstance(t, dict) and t.get("action") == "insufficient_history":
+        return None
     from position_management import position_management_read as shared_read
     return shared_read(entry, t)
 
@@ -9518,7 +9589,7 @@ EVALUATION_MIN_AGE_DAYS = 7
 TARGET_COMPARISONS = 15
 AUTO_SCORE_VERSION = engine_evaluation.EVALUATION_VERSION
 RULE_AUTOLOG_VERSION = 4
-RULE_ENGINE_VERSION = "rules-2026.08-d"
+RULE_ENGINE_VERSION = "rules-2026.12-b"
 RULE_AUTOLOG_ACTIONS = {"enter_now", "watch", "hold_off", "avoid", "accumulate"}
 
 
@@ -10232,6 +10303,8 @@ def build_trigger_monitor_rows(tickers):
             continue
         canonical = ticker_snapshot(tkr)
         market = canonical.get("market") or {}
+        if market.get("action") == "insufficient_history":
+            continue
         final_action = current_final_action(canonical)
         action = canonical_action_for_ticker(tkr, canonical) or "watch"
         trigger_monitor = market.get("trigger_monitor")
@@ -10295,6 +10368,11 @@ def current_attention_events(logic_alerts=None):
     trigger_rows = build_trigger_monitor_rows(tickers)
     contract_mismatches = []
     enriched = []
+    for ticker in tickers:
+        snapshot = ticker_snapshot(ticker)
+        if (snapshot.get("market") or {}).get("action") == "insufficient_history":
+            enriched.append({"ticker": ticker, "insufficient_history": True,
+                             "earnings_days": (snapshot.get("meta") or {}).get("earnings_days")})
     for row in trigger_rows:
         ticker = row["ticker"]
         snapshot = ticker_snapshot(ticker)
@@ -12826,7 +12904,7 @@ div[data-testid="element-container"]:has(.desk-cmp-header) {
                     hist_current, _name_current, _err_current = fetch_history(current_key)
                     bench_current = fetch_bench()
                     if hist_current is not None and bench_current is not None:
-                        t_current = tactical.compute(hist_current, bench_current)
+                        t_current = missing_history.compute(hist_current, bench_current)
                         if t_current is not None:
                             remember_sidebar_ticker_snapshot(current_key, t_current, hist_current)
                 except Exception:
@@ -12881,6 +12959,9 @@ div[data-testid="element-container"]:has(.desk-cmp-header) {
             if action == "position":
                 marker_emoji = "🟢"
                 marker_title = "Owned position"
+            elif action == "insufficient_history":
+                marker_emoji = "⏳"
+                marker_title = missing_history.LABEL
             else:
                 sty = STATE_STYLES.get(action or "")
                 marker_emoji = (sty or {}).get("emoji", "")
@@ -16444,10 +16525,16 @@ if view == "analyze":
     if bench_notice:
         st.warning(bench_notice)
 
-    t = tactical.compute(hist, bench)
+    t = missing_history.compute(hist, bench)
     if t is None:
         st.error(f"Insufficient history for {ticker}.")
         st.stop()
+    if missing_history.is_insufficient(t):
+        st.session_state["_current_tactical"] = {**t, "ticker": ticker.upper()}
+        render_missing_history(ticker, t, hist)
+        st.stop()
+    if (t.get("history") or {}).get("ma200_slope_status") == "unavailable":
+        st.caption(t["history"]["message"])
     try:
         t = {
             **t,
@@ -16752,6 +16839,7 @@ if view == "analyze":
         engine_version=RULE_ENGINE_VERSION,
         previous=prior_receipt,
     )
+    current_receipt = missing_history.attach(current_receipt, t)
     snapshot_final = (
         snapshot_entry.get("final_action")
         if isinstance(snapshot_entry, dict)
@@ -18995,7 +19083,7 @@ def enrich_discovery_candidate(candidate, bench):
     enriched["_earnings_days"] = meta.get("earnings_days")
     if hist is not None and len(hist) >= 2 and bench is not None:
         try:
-            t_state = tactical.compute(hist, bench)
+            t_state = missing_history.compute(hist, bench)
             if t_state:
                 t_state = apply_earnings_event_gate(t_state, meta.get("earnings_days") if meta else None)
                 enriched["_price"] = t_state.get("price")
@@ -19044,6 +19132,8 @@ def cached_discovery_candidate(candidate):
     enriched["_price"] = market.get("last")
     enriched["_change"] = market.get("change_pct")
     enriched["_action"] = normalize_action_key(market.get("action"))
+    if market.get("action") == "insufficient_history":
+        enriched["_action"] = "insufficient_history"
     enriched["_state"] = market.get("state")
     enriched["_rs"] = market.get("rs")
     enriched["_cached_metrics"] = True
@@ -21610,6 +21700,8 @@ div[data-testid="stForm"] label {
             action = cand.get("_action")
             action_style = STATE_STYLES.get(action or "", {})
             action_label = action_style.get("label", "Not scored")
+            if action == "insufficient_history":
+                action_label = missing_history.LABEL
             action_emoji = action_style.get("emoji", "•")
             price = cand.get("_price")
             chg = cand.get("_change")
@@ -21786,8 +21878,11 @@ if view == "holdings":
                     continue
                 _price_label, _price_kind = format_market_data_age(hist)
                 price_age_kinds.append(_price_kind)
-                t_state = tactical.compute(hist, bench)
+                t_state = missing_history.compute(hist, bench)
                 if not t_state:
+                    continue
+                if missing_history.is_insufficient(t_state):
+                    st.info(f"{tkr}: {missing_history.LABEL}. {t_state['history']['message']}")
                     continue
                 meta = fetch_quote_meta(tkr)
                 remember_quote_meta(tkr, meta)
@@ -23091,8 +23186,12 @@ if view == "watchlist":
         rows = []
         price_age_kinds = []
         meta_sparse = 0
+        short_history = []
         if fast_watchlist:
             for tkr in st.session_state.store["watchlist"]:
+                if missing_history.is_insufficient(ticker_snapshot(tkr).get("market")):
+                    short_history.append(str(tkr).upper())
+                    continue
                 row = _cached_watchlist_row(tkr)
                 rows.append(row)
                 cached_age_kind = (
@@ -23110,8 +23209,12 @@ if view == "watchlist":
                         continue
                     _price_label, _price_kind = format_market_data_age(hist)
                     price_age_kinds.append(_price_kind)
-                    t = tactical.compute(hist, bench)
+                    t = missing_history.compute(hist, bench)
                     if t is None:
+                        continue
+                    if missing_history.is_insufficient(t):
+                        remember_sidebar_ticker_snapshot(tkr, t, hist)
+                        short_history.append(str(tkr).upper())
                         continue
 
                     # Quality tier from dossier cache (if available)
@@ -23223,6 +23326,9 @@ if view == "watchlist":
                         "_t": t,
                     })
 
+        if short_history:
+            st.info(f"{missing_history.LABEL} for a decision: {', '.join(short_history)}. "
+                    "A decision needs 200 daily bars.")
         auto_log_rule_decisions_from_rows(rows)
 
         def _watch_queue_bucket(row):
@@ -24288,8 +24394,8 @@ if view == "tracker":
             bench = fetch_bench()
             if hist is None or bench is None:
                 return None
-            t_state = tactical.compute(hist, bench)
-            if not t_state:
+            t_state = missing_history.compute(hist, bench)
+            if not t_state or missing_history.is_insufficient(t_state):
                 return None
             meta = fetch_quote_meta(ticker_value)
             remember_quote_meta(ticker_value, meta)
@@ -24336,9 +24442,11 @@ if view == "tracker":
                 return False, "Could not load enough price history."
             meta = fetch_quote_meta(ticker_value)
             remember_quote_meta(ticker_value, meta)
-            t_state = tactical.compute(hist, bench)
+            t_state = missing_history.compute(hist, bench)
             if t_state is None:
                 return False, "Could not compute rule-engine state."
+            if missing_history.is_insufficient(t_state):
+                return False, t_state["history"]["message"]
             earnings_days = meta.get("earnings_days") if meta else None
             t_state = apply_earnings_event_gate(t_state, earnings_days)
             modifiers = tactical.decision_modifiers(

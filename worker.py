@@ -34,7 +34,7 @@ import yfinance as yf
 import certifi
 
 import backend_layer as backend
-import attention_engine
+import canonical_alerts
 import decision_contract
 import engine_candidates
 import data_trust
@@ -51,6 +51,7 @@ import notification_engine
 import unsubscribe
 from pm_view import _messages_create, _dossier_contract_issues, get_decision_dossier, get_pm_view
 import tactical
+import missing_history
 import idea_discovery
 import user_state_store
 import research_event_store
@@ -70,7 +71,7 @@ SCHEDULED_SAFE_RUNTIME_SECONDS = 240
 LEGACY_IGNORED_JOB_TYPES = {"pm_memo"}
 OUTCOME_SCORE_VERSION = engine_evaluation.EVALUATION_VERSION
 OUTCOME_MIN_AGE_DAYS = 7
-RULE_ENGINE_VERSION = "rules-2026.08-d"
+RULE_ENGINE_VERSION = "rules-2026.12-b"
 CRYPTO_REGIME_MODEL_VERSION = "crypto-cycle-2026.09.08-a"
 MARKET_REGIME_SCHEMA_VERSION = 5
 
@@ -814,6 +815,7 @@ def queue_daily_user_digests(*, now: datetime | None = None) -> dict:
     users = backend.notification_users()
     queued = 0
     empty = 0
+    needs_collection = {}
     for user in users:
         user_id = str(user.get("user_id") or "")
         state = user.get("state") if isinstance(user.get("state"), dict) else {}
@@ -821,29 +823,15 @@ def queue_daily_user_digests(*, now: datetime | None = None) -> dict:
         recipient = str(preferences.get("email") or "").strip().lower()
         tickers = [str(t).upper().strip() for t in state.get("watchlist", []) if str(t or "").strip()]
         holdings = (state.get("holdings") or {}).keys() if isinstance(state.get("holdings"), dict) else []
-        snapshots = state.get("ticker_snapshots") if isinstance(state.get("ticker_snapshots"), dict) else {}
-        rows = []
-        for ticker in tickers:
-            snapshot = snapshots.get(ticker) if isinstance(snapshots.get(ticker), dict) else {}
-            market = snapshot.get("market") if isinstance(snapshot.get("market"), dict) else {}
-            meta = snapshot.get("meta") if isinstance(snapshot.get("meta"), dict) else {}
-            receipt = snapshot.get("decision_receipt") if isinstance(snapshot.get("decision_receipt"), dict) else {}
-            trigger = market.get("trigger_monitor") if isinstance(market.get("trigger_monitor"), dict) else {}
-            invalidation = receipt.get("invalidation") if isinstance(receipt.get("invalidation"), dict) else {}
-            rows.append({
-                "ticker": ticker,
-                "action": _normalize_action_key(market.get("action") or receipt.get("action")),
-                "price": market.get("last") or market.get("price"),
-                "receipt": receipt,
-                "invalidation_price": invalidation.get("price") or market.get("stop"),
-                "trigger_status": trigger.get("status"),
-                "trigger_detail": trigger.get("detail") or trigger.get("label"),
-                "distance_pct": trigger.get("distance_pct"),
-                "earnings_days": meta.get("earnings_days"),
-            })
-        events = attention_engine.build_attention_events(
-            rows,
+        rules = backend.read_json_table_many("rule_outputs", tickers)
+        markets = backend.read_json_table_many("market_snapshots", tickers)
+        needs_collection.update(canonical_alerts.needs_collection(tickers, rules=rules, markets=markets))
+        events = canonical_alerts.events(
+            tickers,
+            rules=rules,
+            markets=markets,
             holdings=holdings,
+            now=current,
             logic_alerts=logic_alerts,
         )
         digest = notification_engine.build_digest(user_id, events, day=eastern.date())
@@ -861,7 +849,11 @@ def queue_daily_user_digests(*, now: datetime | None = None) -> dict:
             html=message_html,
         )
         queued += 1 if inserted else 0
-    return {"enabled": True, "users": len(users), "queued": queued, "empty": empty}
+    if needs_collection:
+        print(f"notification digest: {len(needs_collection)} saved ticker(s) lack observation times: "
+              + ", ".join(sorted(needs_collection)))
+    return {"enabled": True, "users": len(users), "queued": queued, "empty": empty,
+            "needs_collection": needs_collection}
 
 
 def queue_market_briefings(snapshot: dict, *, now: datetime | None = None, catchup: bool = False) -> dict:
@@ -911,7 +903,10 @@ def _download_history(ticker: str):
 
 
 def _download_benchmark():
-    return yf.download("SPY", period="2y", interval="1d", auto_adjust=True, progress=False, threads=False, timeout=10)
+    bench = yf.download("SPY", period="2y", interval="1d", auto_adjust=True, progress=False, threads=False, timeout=10)
+    if bench is not None:
+        bench.attrs["retrieved_at"] = datetime.now(timezone.utc).isoformat()
+    return bench
 
 
 def _flatten_yfinance(hist, ticker: str):
@@ -926,11 +921,12 @@ def _flatten_yfinance(hist, ticker: str):
     return hist.dropna()
 
 
-def _market_payload(ticker: str, hist, t_state: dict):
+def _market_payload(ticker: str, hist, t_state: dict, retrieved_at: str | None = None):
     close = hist["Close"]
     last = float(close.iloc[-1])
     prev = float(close.iloc[-2]) if len(close) > 1 else last
     change_pct = ((last / prev) - 1) * 100 if prev else 0.0
+    retrieved_at = retrieved_at or datetime.now(timezone.utc).isoformat()
     return {
         "ticker": ticker,
         "price": last,
@@ -945,8 +941,16 @@ def _market_payload(ticker: str, hist, t_state: dict):
         "ma200": t_state.get("ma200"),
         "rs": t_state.get("rs"),
         "rsi14": t_state.get("rsi14"),
-        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": retrieved_at,
+        "source_bar": {"date": _bar_date(close.index[-1]), "retrieved_at": retrieved_at},
     }
+
+
+def _bar_date(label):
+    """Keep a daily bar's own session label; never substitute the capture time."""
+    if not isinstance(label, date) or label != label:
+        return None
+    return (label.date() if isinstance(label, datetime) else label).isoformat()
 
 
 RULE_AUTOLOG_VERSION = 1
@@ -1039,6 +1043,8 @@ def _trigger_summary(t_state: dict) -> str:
 
 def _shadow_evaluations(t_state: dict) -> list[dict]:
     """Record candidate behavior without allowing it to replace the live action."""
+    if missing_history.is_insufficient(t_state):
+        return []
     return engine_candidates.shadow_evaluations(t_state)
 
 
@@ -1262,20 +1268,33 @@ def _capture_entry_event(ticker, hist, bench):
             "reason": journal.get("reason", "No observed crossing yet.")}), status
 
 
-def _served_decision_receipt(ticker: str, rule_payload: dict) -> dict:
+def _benchmark_bar(bench) -> dict:
+    return {"date": _bar_date(bench.index[-1]),
+            "retrieved_at": bench.attrs.get("retrieved_at") or datetime.now(timezone.utc).isoformat()}
+
+
+def _served_decision_receipt(ticker: str, rule_payload: dict, source_bar: dict | None = None,
+                             benchmark_bar: dict | None = None) -> dict:
     """Build the receipt the API serves, with data trust and changes since the last one."""
     try:
         prior = (backend.read_json_table("rule_outputs", ticker) or {}).get(ticker) or {}
     except Exception:
         prior = {}
     previous = prior.get("decision_receipt") if isinstance(prior, dict) else None
-    return decision_contract.build_decision_receipt(
+    source_bar = dict(source_bar or {"date": None, "retrieved_at": None})
+    benchmark_bar = dict(benchmark_bar or {"date": None, "retrieved_at": None})
+    trust = canonical_alerts.block_stale_sources(
+        data_trust.assess_decision_data(rule_payload), ticker, source_bar, benchmark_bar,
+        now=datetime.now(timezone.utc))
+    receipt = decision_contract.build_decision_receipt(
         ticker,
-        {**rule_payload, "trigger_summary": _trigger_summary(rule_payload),
-         "data_trust": data_trust.assess_decision_data(rule_payload)},
+        {**rule_payload, "trigger_summary": _trigger_summary(rule_payload), "data_trust": trust},
         engine_version=RULE_ENGINE_VERSION,
         previous=previous if isinstance(previous, dict) else None,
     )
+    receipt["source_bar"] = source_bar
+    receipt["benchmark_source_bar"] = benchmark_bar
+    return missing_history.attach(receipt, rule_payload)
 
 
 def refresh_market_snapshot(ticker: str, bench=None) -> dict:
@@ -1283,33 +1302,39 @@ def refresh_market_snapshot(ticker: str, bench=None) -> dict:
     if not ticker:
         raise ValueError("ticker is required")
     hist = _flatten_yfinance(_download_history(ticker), ticker)
+    retrieved_at = datetime.now(timezone.utc).isoformat()
     bench = _flatten_yfinance(bench if bench is not None else _download_benchmark(), "SPY")
     if hist is None or hist.empty or bench is None or bench.empty:
         raise RuntimeError(f"No market history returned for {ticker}")
-    t_state = tactical.compute(hist, bench)
+    t_state = missing_history.compute(hist, bench)
     if not t_state:
         raise RuntimeError(f"Rule engine could not compute {ticker}")
-    t_state = tactical.apply_extension_execution_overlay(t_state) or t_state
-    market_payload = _market_payload(ticker, hist, t_state)
+    t_state = missing_history.enforce(tactical.apply_extension_execution_overlay(t_state) or t_state)
+    market_payload = _market_payload(ticker, hist, t_state, retrieved_at)
     market_payload, _ = _enrich_market_identity(ticker, market_payload)
     t_state["price"] = market_payload.get("price", t_state.get("price"))
     rule_payload = dict(t_state)
-    rule_payload["entry_event"], rule_payload["entry_experiment"] = _capture_entry_event(ticker, hist, bench)
+    insufficient = missing_history.is_insufficient(rule_payload)
+    if not insufficient:
+        rule_payload["entry_event"], rule_payload["entry_experiment"] = _capture_entry_event(ticker, hist, bench)
     trigger = rule_payload.get("trigger") or {}
-    if isinstance(trigger, dict):
+    if isinstance(trigger, dict) and not insufficient:
         rule_payload["trigger_summary"] = trigger.get("summary")
-    receipt = _served_decision_receipt(ticker, rule_payload)
+    receipt = _served_decision_receipt(ticker, rule_payload, market_payload.get("source_bar"),
+                                     _benchmark_bar(bench))
     consistency = decision_contract.receipt_consistency(ticker, {
         "receipt": receipt,
         "rule_output": {**rule_payload, "rule_engine_version": RULE_ENGINE_VERSION},
     })
     rule_payload["decision_receipt"] = receipt
-    rule_payload["decision_attribution"] = decision_contract.build_rule_attribution(rule_payload)
+    rule_payload["decision_attribution"] = (receipt["attribution"] if insufficient
+                                            else decision_contract.build_rule_attribution(rule_payload))
     rule_payload["decision_consistency"] = {"ok": not consistency, "mismatches": consistency}
     rule_payload["shadow_evaluations"] = _shadow_evaluations(rule_payload)
     backend.upsert_json_table("market_snapshots", "ticker", ticker, market_payload, source="yahoo")
     backend.upsert_json_table("rule_outputs", "ticker", ticker, rule_payload, source="rules")
-    logged = auto_log_rule_decision(ticker, rule_payload, source="worker_market_scan")
+    logged = (not canonical_alerts.sources_blocked(receipt.get("data_trust"))
+              and auto_log_rule_decision(ticker, rule_payload, source="worker_market_scan"))
     return {
         "ticker": ticker,
         "price": market_payload.get("price"),
@@ -1323,28 +1348,33 @@ def _fresh_tactical_state(ticker: str) -> tuple[dict, dict]:
     """Recompute the rule state so PM work is tied to current market data."""
     ticker = str(ticker or "").upper().strip()
     hist = _flatten_yfinance(_download_history(ticker), ticker)
+    retrieved_at = datetime.now(timezone.utc).isoformat()
     bench = _flatten_yfinance(_download_benchmark(), "SPY")
     if hist is None or hist.empty or bench is None or bench.empty:
         raise RuntimeError(f"No market history returned for {ticker}")
-    t_state = tactical.compute(hist, bench) or {}
+    t_state = missing_history.compute(hist, bench) or {}
     if not t_state:
         raise RuntimeError(f"Rule engine could not compute {ticker}")
-    t_state = tactical.apply_extension_execution_overlay(t_state) or t_state
-    market_payload = _market_payload(ticker, hist, t_state)
+    t_state = missing_history.enforce(tactical.apply_extension_execution_overlay(t_state) or t_state)
+    market_payload = _market_payload(ticker, hist, t_state, retrieved_at)
     market_payload, meta = _enrich_market_identity(ticker, market_payload)
     t_state["price"] = market_payload.get("price", t_state.get("price"))
     rule_payload = dict(t_state)
-    rule_payload["entry_event"], rule_payload["entry_experiment"] = _capture_entry_event(ticker, hist, bench)
+    insufficient = missing_history.is_insufficient(rule_payload)
+    if not insufficient:
+        rule_payload["entry_event"], rule_payload["entry_experiment"] = _capture_entry_event(ticker, hist, bench)
     trigger = rule_payload.get("trigger") or {}
-    if isinstance(trigger, dict):
+    if isinstance(trigger, dict) and not insufficient:
         rule_payload["trigger_summary"] = trigger.get("summary")
-    receipt = _served_decision_receipt(ticker, rule_payload)
+    receipt = _served_decision_receipt(ticker, rule_payload, market_payload.get("source_bar"),
+                                     _benchmark_bar(bench))
     consistency = decision_contract.receipt_consistency(ticker, {
         "receipt": receipt,
         "rule_output": {**rule_payload, "rule_engine_version": RULE_ENGINE_VERSION},
     })
     rule_payload["decision_receipt"] = receipt
-    rule_payload["decision_attribution"] = decision_contract.build_rule_attribution(rule_payload)
+    rule_payload["decision_attribution"] = (receipt["attribution"] if insufficient
+                                            else decision_contract.build_rule_attribution(rule_payload))
     rule_payload["decision_consistency"] = {"ok": not consistency, "mismatches": consistency}
     rule_payload["shadow_evaluations"] = _shadow_evaluations(rule_payload)
     backend.upsert_json_table("market_snapshots", "ticker", ticker, market_payload, source="yahoo")
@@ -1362,6 +1392,8 @@ def refresh_full_report(ticker: str) -> dict:
     if not budget["allowed"]:
         return {"skipped": True, "reason": budget["reason"], "ticker": ticker}
     t_state, meta = _fresh_tactical_state(ticker)
+    if t_state.get("action") == "insufficient_history":
+        return {"skipped": True, "reason": "insufficient_history", "ticker": ticker}
     company_name = meta.get("company_name") or ticker
     pm = get_pm_view(ticker, t_state, api_key=api_key, company_name=company_name)
     dossier = get_decision_dossier(
@@ -1554,6 +1586,8 @@ def queue_stale_research_refresh(max_age_days: int = 7, limit: int = 3) -> dict:
         profile = market.get("security_profile") if isinstance(market.get("security_profile"), dict) else {}
         rule = rules.get(ticker) or {}
         current_action = ((rule.get("decision_receipt") or {}).get("action") if isinstance(rule.get("decision_receipt"), dict) else None) or rule.get("action")
+        if current_action == "insufficient_history":
+            continue
         change_reasons = []
         if report.get("_rule_action") and current_action and str(report.get("_rule_action")).lower() != str(current_action).lower():
             change_reasons.append("decision_changed")
@@ -2095,6 +2129,31 @@ def run_once(worker_name: str = "worker", job_types: list[str] | None = None) ->
         return True, False
 
 
+def _run_notifications() -> None:
+    try:
+        digest_queue = queue_daily_user_digests()
+        if digest_queue.get("enabled"):
+            print(
+                "notification digest queue: "
+                f"users={digest_queue['users']} queued={digest_queue['queued']} empty={digest_queue['empty']}"
+            )
+        else:
+            print("notification digest generation disabled")
+    except Exception as exc:
+        _gha_warning(f"Notification digest generation skipped: {exc}")
+    try:
+        delivery = drain_notification_outbox(limit=10)
+        if delivery.get("enabled"):
+            print(
+                "notification delivery: "
+                f"claimed={delivery['claimed']} sent={delivery['sent']} failed={delivery['failed']}"
+            )
+        else:
+            print("notification delivery disabled")
+    except Exception as exc:
+        _gha_warning(f"Notification outbox drain skipped: {exc}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--once", action="store_true", help="Process one queued job and exit.")
@@ -2148,28 +2207,8 @@ def main() -> int:
         except Exception as exc:
             _gha_warning(f"Backend maintenance queue skipped: {exc}")
             maintenance_failed = True
-        try:
-            digest_queue = queue_daily_user_digests()
-            if digest_queue.get("enabled"):
-                print(
-                    "notification digest queue: "
-                    f"users={digest_queue['users']} queued={digest_queue['queued']} empty={digest_queue['empty']}"
-                )
-            else:
-                print("notification digest generation disabled")
-        except Exception as exc:
-            _gha_warning(f"Notification digest generation skipped: {exc}")
-        try:
-            delivery = drain_notification_outbox(limit=10)
-            if delivery.get("enabled"):
-                print(
-                    "notification delivery: "
-                    f"claimed={delivery['claimed']} sent={delivery['sent']} failed={delivery['failed']}"
-                )
-            else:
-                print("notification delivery disabled")
-        except Exception as exc:
-            _gha_warning(f"Notification outbox drain skipped: {exc}")
+        if not args.drain:
+            _run_notifications()
         if _api_key():
             try:
                 retried_reports = backend.retry_failed_jobs(
@@ -2238,6 +2277,9 @@ def main() -> int:
                 failed += 1
             processed += 1
         print(f"drained {processed} job(s), {failed} failed job(s)")
+        if args.maintenance:
+            # Build digests after this run's market scan so they see current prices.
+            _run_notifications()
         return 1 if failed or maintenance_failed else 0
     if args.once or not args.loop:
         _did_work, ok = run_once(worker_name=args.worker_name, job_types=allowed_job_types)

@@ -91,6 +91,11 @@ def build_attention_events(rows, *, holdings=None, logic_alerts=None, contract_m
         invalidation = _number(row.get("invalidation_price"))
         receipt = row.get("receipt") if isinstance(row.get("receipt"), dict) else {}
         trust = receipt.get("data_trust") if isinstance(receipt.get("data_trust"), dict) else {}
+        history = receipt.get("history") if isinstance(receipt.get("history"), dict) else {}
+        if row.get("insufficient_history") or action == "insufficient_history" or history.get("status") == "insufficient":
+            # An expected limit of a young listing: no price events and no critical data alert.
+            action, receipt, trust = "insufficient_history", {}, {}
+            row = {"earnings_days": row.get("earnings_days"), "market_fresh": False}
         if str(trust.get("status") or "").strip().lower() == "blocked":
             events.append(_event(
                 "data_blocked", ticker, "critical", "Decision data is not executable",

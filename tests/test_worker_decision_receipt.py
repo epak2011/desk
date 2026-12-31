@@ -1,14 +1,16 @@
+from datetime import datetime, timezone
 from unittest import mock
 
 import pandas as pd
 import pytest
 
+import canonical_alerts
 import worker
 
 
 @pytest.mark.parametrize("refresh", ["refresh_market_snapshot", "_fresh_tactical_state"])
 def test_worker_receipt_records_trust_and_changes(refresh):
-    frame = pd.DataFrame({"Close": [98.0, 99.0, 100.0]}, index=pd.bdate_range("2025-01-01", periods=3))
+    frame = pd.DataFrame({"Close": [98.0] * 198 + [99.0, 100.0]}, index=pd.bdate_range(end=canonical_alerts._expected_session(datetime.now(timezone.utc)), periods=200))
     previous = {"DEMO": {"decision_receipt": {"action": "hold_off", "trigger": {}}}}
     with mock.patch.object(worker, "_download_history", return_value=frame), \
             mock.patch.object(worker, "_download_benchmark", return_value=frame), \
