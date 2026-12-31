@@ -15,6 +15,7 @@ COPY portfolio_context.py market_freshness.py ./
 COPY position_policy.py ./
 COPY position_management.py ./
 COPY trigger_presentation.py ./
+COPY company_snapshot.py ./
 COPY research_protocol.py research_event_store.py ./
 COPY market_news.py macro_reconciliation.py market_outlook_explanation.py market_briefing_sources.py legacy_email_template.py email_brand.py market_briefing_research.py ./
 COPY engine_evaluation.py outcome_store.py ./

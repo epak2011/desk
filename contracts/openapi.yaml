@@ -434,6 +434,22 @@ components:
         ticker: {type: string}
         company_name: {type: [string, "null"]}
         company_overview: {type: [string, "null"]}
+        company_snapshot:
+          type: object
+          description: Concise business-only snapshot. Generated fields are empty unless research is current.
+          properties:
+            kind: {type: string, enum: [company, fund, crypto]}
+            what_it_does: {type: [string, "null"], description: Generated summary, or a plainer restatement of the provider description.}
+            what_it_does_source: {type: [string, "null"], enum: [research, provider, null]}
+            full_description: {type: [string, "null"]}
+            moat: {type: [string, "null"]}
+            moat_source: {type: [string, "null"], enum: [research, research_excerpt, null]}
+            competitors: {type: array, items: {type: string}}
+            competition: {type: [string, "null"]}
+            competition_source: {type: [string, "null"], enum: [research, research_excerpt, null]}
+            fundamentals: {type: object, additionalProperties: {type: number}}
+            research_status: {type: string, enum: [ready, stale, unavailable]}
+            research_generated_at: {type: [string, "null"]}
         thesis: {type: [string, "null"]}
         drivers: {type: array, items: {type: string}}
         risks: {type: array, items: {type: string}}
