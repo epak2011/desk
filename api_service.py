@@ -21,6 +21,7 @@ import tqqq_timing
 import fund_simulator
 import pullback_research
 import valuation_research
+import annual_january
 import january_comparison
 import momentum_research
 import academic_stock_research
@@ -350,6 +351,11 @@ def strategy_2026_ytd(request: Request):
         return strategy_coverage.snapshot()
     except strategy_research.ResearchUnavailable as exc:
         _http_error(request, 503, "research_unavailable", str(exc))
+
+
+@app.get("/v1/strategies/january-selection")
+def annual_january_selection():
+    return annual_january.public_status()
 
 
 @app.get("/v1/strategies/january-winners")
