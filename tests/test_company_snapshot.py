@@ -201,7 +201,11 @@ def test_foreign_named_subject_is_not_the_requested_company_moat():
                  'Microsoft Azure also has a durable software moat.'):
         assert cs.moat_excerpt([text],own) is None
         assert not cs.generated_block({'moat':text},('ACME','Acme Robotics, Inc.')).get('moat')
+    for text in ('Visa and Mastercard enjoy strong network effects.', 'Shopify and Wix enjoy high switching costs.'):
+        assert cs.moat_excerpt([text],own) is None
+        assert not cs.generated_block({'moat':text},('ACME','Acme Robotics, Inc.')).get('moat')
     assert cs.moat_excerpt(['Acme has a durable moat from high switching costs.'],own)
+    assert cs.moat_excerpt(['Acme and its partners have high switching costs.'],own)
 
 
 def test_plain_description_does_not_strengthen_or_narrow_provider_facts():

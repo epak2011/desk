@@ -621,6 +621,11 @@ def _foreign_owner(clause: str, own: set[str]) -> bool:
     subject = re.match(r"^([A-Z][\w&-]+(?: [A-Z][\w&-]+){0,3})\s+(?:also\s+)?(?:has|have|enjoys?|benefits?|retains?|commands?|possesses?|creates?|maintains?|is|are)\b", body)
     if subject and not any(word.lower() in own for word in subject.group(1).split()):
         return True
+    # Coordinated subjects such as "Visa and Mastercard enjoy ..." name no company of ours.
+    pair = re.match(r"^([A-Z][\w&-]+(?: [A-Z][\w&-]+)*) and ([A-Z][\w&-]+(?: [A-Z][\w&-]+)*)\s+"
+                    r"(?:also\s+)?(?:has|have|enjoys?|benefits?|retains?|commands?|possesses?|creates?|maintains?|are)\b", body)
+    if pair and not any(word.lower() in own for word in pair.group(0).split()[:-1]):
+        return True
     return False
 
 
