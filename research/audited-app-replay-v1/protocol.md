@@ -30,7 +30,10 @@ fundamental stock-selection performance or literal past app operation.
 ## Certified cache reuse
 
 Frozen tactical.py and decision_contract.py hashes must match the earlier saved
-app tape, and each provider input/tape hash must verify. A saved state is reusable
+app tape, and each provider input/tape hash must verify. A resumed stock result
+may be reused only after the current provider CSV, SPY, QQQ and manifest hashes
+are recomputed and match both the manifest and the hashes stored on that result.
+A missing or changed input hash fails the resume and does not return the old curve. A saved state is reusable
 only for a completed date with at least 200 stock bars in the worker's two-year
 window and EXACTLY matching stock and SPY session indexes. In that case, date
 alignment is an identity operation and the history guard only adds metadata.
