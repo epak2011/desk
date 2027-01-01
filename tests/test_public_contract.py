@@ -60,7 +60,7 @@ class PublicContractTests(unittest.TestCase):
 
     def test_methodology_publishes_actions_and_disclaimer(self):
         payload = methodology_payload()
-        self.assertEqual({row["key"] for row in payload["actions"]}, {"enter", "accumulate", "watch", "hold_off", "avoid"})
+        self.assertEqual({row["key"] for row in payload["actions"]}, {"enter", "accumulate", "watch", "hold_off", "avoid", "insufficient_history"})
         self.assertIn("does not provide personalized investment advice", payload["disclaimer"])
 
     def test_analyze_page_payload_is_complete_and_ready_to_render(self):

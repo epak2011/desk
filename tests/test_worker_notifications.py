@@ -49,25 +49,35 @@ class WorkerNotificationTests(unittest.TestCase):
                 "notification_preferences": {
                     "email": "user@example.com", "daily_digest": True, "delivery_enabled": True,
                 },
-                "ticker_snapshots": {
-                    "AAPL": {
-                        "market": {
-                            "last": 200, "action": "enter_now",
-                            "trigger_monitor": {"status": "fired", "detail": "Breakout held."},
-                        },
-                        "meta": {},
-                        "decision_receipt": {},
-                    }
-                },
             },
         }]
-        result = worker.queue_daily_user_digests(
-            now=datetime(2026, 8, 27, 22, 0, tzinfo=timezone.utc)
-        )
+        captured = "2026-08-27T20:10:00+00:00"
+        bar = {"date": "2026-08-27", "retrieved_at": captured}
+        tables = {
+            "rule_outputs": {"AAPL": {
+                "decision_receipt": {"action": "enter_now", "price": 200, "captured_at": captured,
+                                     "source_bar": bar},
+                "trigger_monitor": {"status": "fired", "detail": "Breakout held."},
+            }},
+            "market_snapshots": {"AAPL": {"price": 200, "source_bar": bar}},
+        }
+        with patch("worker.backend.read_json_table_many", side_effect=lambda table, keys: tables[table]):
+            result = worker.queue_daily_user_digests(
+                now=datetime(2026, 8, 27, 22, 0, tzinfo=timezone.utc)
+            )
         self.assertEqual(result["queued"], 1)
         kwargs = enqueue.call_args.kwargs
         self.assertEqual(kwargs["recipient"], "user@example.com")
         self.assertIn("Unsubscribe", kwargs["html"])
+
+        del tables["rule_outputs"]["AAPL"]["decision_receipt"]["source_bar"]
+        enqueue.reset_mock()
+        with patch("worker.backend.read_json_table_many", side_effect=lambda table, keys: tables[table]):
+            result = worker.queue_daily_user_digests(
+                now=datetime(2026, 8, 27, 22, 0, tzinfo=timezone.utc)
+            )
+        self.assertEqual(result["queued"], 0)
+        enqueue.assert_not_called()
 
 
 if __name__ == "__main__":

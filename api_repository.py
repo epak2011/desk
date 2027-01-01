@@ -9,7 +9,8 @@ import re
 from datetime import datetime, timezone
 from typing import Any, Iterable
 
-import attention_engine
+import canonical_alerts
+import missing_history
 import backend_layer
 import portfolio_context
 import public_contract
@@ -114,7 +115,7 @@ def app_manifest() -> dict[str, Any]:
 
 def decision(ticker: str) -> dict[str, Any]:
     ticker = normalize_ticker(ticker)
-    rule = (backend_layer.read_json_table("rule_outputs", ticker) or {}).get(ticker) or {}
+    rule = missing_history.enforce_rule((backend_layer.read_json_table("rule_outputs", ticker) or {}).get(ticker) or {})
     if not rule:
         raise NotFoundError(f"No saved decision is available for {ticker}.")
     receipt = rule.get("decision_receipt") if isinstance(rule.get("decision_receipt"), dict) else {}
@@ -124,7 +125,9 @@ def decision(ticker: str) -> dict[str, Any]:
     memo = (backend_layer.read_json_table("pm_memos", ticker) or {}).get(ticker) or {}
     market = (backend_layer.read_json_table("market_snapshots", ticker) or {}).get(ticker) or {}
     research = public_contract.research_payload(ticker, report=report, memo=memo, market=market, rule=rule)
-    security_profile = public_contract.security_profile_payload(ticker, report=report, market=market)
+    profile_source = ({"meta": missing_history.provider_facts(report, market)}
+                      if missing_history.is_insufficient(rule) else report)
+    security_profile = public_contract.security_profile_payload(ticker, report=profile_source, market=market)
     analyze_page = public_contract.analyze_page_payload(
         ticker, rule=rule, market=market, report=report, memo=memo, research=research,
     )
@@ -148,6 +151,9 @@ def position_assessment(ticker: str, user_id: str) -> dict[str, Any]:
     market = (backend_layer.read_json_table("market_snapshots", ticker) or {}).get(ticker) or {}
     receipt = rule.get("decision_receipt") or {}
     trust = receipt.get("data_trust") or {}
+    if missing_history.is_insufficient(rule):
+        result["status"] = missing_history.ACTION
+        return result
     if not receipt or trust.get("executable") is False or trust.get("freshness") in {"stale", "expired"}:
         result["status"] = "refresh_required"
         return result
@@ -199,6 +205,10 @@ def request_research(ticker: str, user_id: str) -> dict[str, Any]:
 def _decision_is_current(ticker: str, receipt: dict[str, Any]) -> bool:
     """Reuse a saved decision only while it is current for the market session."""
     import market_freshness
+    # A recently captured receipt may still contain stale provider bars.
+    # Explicit refresh must collect prices again, not pin that failure overnight.
+    if canonical_alerts.sources_blocked(receipt.get("data_trust")):
+        return False
     issued = market_freshness.parse_timestamp(receipt.get("captured_at"))
     if issued is None or issued.tzinfo is None or issued > datetime.now(timezone.utc):
         return False
@@ -398,7 +408,7 @@ def _watchlist_items(
     market_rows = market_rows if market_rows is not None else backend_layer.read_json_table_many("market_snapshots", clean)
     items = []
     for ticker in clean:
-        rule = rule_rows.get(ticker) or {}
+        rule = missing_history.enforce_rule(rule_rows.get(ticker) or {})
         market = market_rows.get(ticker) or {}
         receipt = rule.get("decision_receipt") if isinstance(rule.get("decision_receipt"), dict) else {}
         trigger = receipt.get("trigger") if isinstance(receipt.get("trigger"), dict) else {}
@@ -423,6 +433,8 @@ def _watchlist_items(
             "position_quantity": quantity,
             "position_value": _position_value(quantity, price),
             "data_trust": receipt.get("data_trust") or rule.get("data_trust") or {},
+            **({"history": missing_history.public_history(receipt.get("history") or rule.get("history"))}
+               if receipt.get("history") or rule.get("history") else {}),
         })
     return items
 
@@ -456,58 +468,15 @@ def set_watchlist_ticker(user_id: str, ticker: str, *, present: bool) -> dict[st
     return watchlist(user_id)
 
 
-def _utc_stamp(value):
-    try:
-        stamp = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-    except (TypeError, ValueError):
-        return None
-    return stamp if stamp.tzinfo else stamp.replace(tzinfo=timezone.utc)
-
-
 def _attention_events(
     tickers: Iterable[str],
     *,
     rules: dict[str, Any],
     markets: dict[str, Any],
     holdings: dict[str, Any],
+    now: datetime | None = None,
 ) -> list[dict[str, Any]]:
-    rows = []
-    for ticker in tickers:
-        rule = rules.get(ticker) or {}
-        market = markets.get(ticker) or {}
-        receipt = rule.get("decision_receipt") if isinstance(rule.get("decision_receipt"), dict) else {}
-        invalidation = receipt.get("invalidation") if isinstance(receipt.get("invalidation"), dict) else {}
-        monitor = rule.get("trigger_monitor") if isinstance(rule.get("trigger_monitor"), dict) else {}
-        trigger = rule.get("trigger") if isinstance(rule.get("trigger"), dict) else {}
-        if not monitor and (rule.get("trigger_fired") or trigger.get("fired")):
-            monitor = {"status": "fired", "detail": rule.get("trigger_fired_reason") or trigger.get("fired_reason"),
-                       "sessions_ago": trigger.get("sessions_ago")}
-        now = datetime.now(timezone.utc)
-        issued = _utc_stamp(receipt.get("captured_at"))
-        age_days = (now - issued).total_seconds() / 86400 if issued else None
-        trust = receipt.get("data_trust") or {}
-        profile = market.get("security_profile") if isinstance(market.get("security_profile"), dict) else {}
-        earnings = _utc_stamp(profile.get("earnings_date"))
-        earnings_days = rule.get("earnings_days")
-        if earnings_days is None and earnings is not None:
-            earnings_days = (earnings.date() - now.date()).days
-        rows.append({
-            "ticker": ticker,
-            "receipt_age_days": age_days,
-            "action": receipt.get("action") or rule.get("action"),
-            "price": market.get("price") or market.get("last") or receipt.get("price"),
-            "invalidation_price": invalidation.get("price"),
-            "receipt": receipt,
-            "market_fresh": attention_engine.price_data_usable(
-                trust, market_fresh=age_days is not None and 0 <= age_days <= 4,
-            ),
-            "trigger_status": monitor.get("status"),
-            "trigger_detail": monitor.get("detail") or (receipt.get("trigger") or {}).get("text"),
-            "distance_pct": monitor.get("distance_pct"),
-            "trigger_sessions_ago": rule.get("trigger_sessions_ago", monitor.get("sessions_ago")),
-            "earnings_days": earnings_days,
-        })
-    events = attention_engine.build_attention_events(rows, holdings=holdings.keys())
+    events = canonical_alerts.events(tickers, rules=rules, markets=markets, holdings=holdings.keys(), now=now)
     return [{**event, "event_id": event.get("event_id") or event.get("id")} for event in events]
 
 
@@ -557,7 +526,7 @@ def portfolio(user_id: str) -> dict[str, Any]:
     sector_exposure: dict[str, float] = {}
     concentration_flags = []
     for ticker in tickers:
-        rule = rules.get(ticker) or {}
+        rule = missing_history.enforce_rule(rules.get(ticker) or {})
         receipt = rule.get("decision_receipt") if isinstance(rule.get("decision_receipt"), dict) else {}
         invalidation = receipt.get("invalidation") if isinstance(receipt.get("invalidation"), dict) else {}
         ticker_state = {
@@ -577,6 +546,9 @@ def portfolio(user_id: str) -> dict[str, Any]:
             risk_per_trade=risk_per_trade,
             max_position_pct=max_position_pct,
         )
+        if missing_history.is_insufficient(rule):
+            recommendation = {**recommendation, "label": missing_history.LABEL,
+                              "reason": rule["history"]["message"]}
         position_decisions.append({"ticker": ticker, **recommendation})
         if recommendation.get("concentration_flag"):
             concentration_flags.append(ticker)
@@ -751,7 +723,7 @@ def system_health(user_id: str) -> dict[str, Any]:
         age = _age_minutes(market.get("updated_at") or market.get("ts") or market.get("market_updated_at"))
         if age is not None and age > 1440:
             issues.append({"ticker": ticker, "kind": "market_stale", "severity": "medium", "age_minutes": age})
-        issue = research_reliability.research_issue(research)
+        issue = None if missing_history.is_insufficient(rule) else research_reliability.research_issue(research)
         if issue:
             issues.append({"ticker": ticker, **issue})
     jobs = []

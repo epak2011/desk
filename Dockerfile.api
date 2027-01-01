@@ -9,7 +9,7 @@ COPY requirements-api.txt ./
 RUN pip install --no-cache-dir -r requirements-api.txt
 
 COPY api_auth.py api_repository.py api_service.py operator_access.py rules_updates.py ./
-COPY attention_engine.py backend_layer.py public_contract.py user_state_store.py unsubscribe.py ./
+COPY canonical_alerts.py attention_engine.py backend_layer.py public_contract.py user_state_store.py unsubscribe.py ./
 COPY annual_january.py research_refresh.py january_ledger.py ./
 COPY portfolio_context.py market_freshness.py ./
 COPY position_policy.py ./
@@ -32,7 +32,7 @@ COPY scripts/run_validation.py ./scripts/
 COPY claude_assessment.py ./
 # Read-only source evidence for the immutable experiment health check. These
 # worker/engine modules are hashed, not imported by the API runtime.
-COPY tactical.py engine_candidates.py decision_contract.py worker.py ./
+COPY tactical.py engine_candidates.py decision_contract.py worker.py live_rules.py date_aligned_rs.py missing_history.py ./
 COPY experiments/ ./experiments/
 
 RUN useradd --create-home --uid 10001 apiuser

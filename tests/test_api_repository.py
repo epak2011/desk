@@ -7,13 +7,16 @@ import api_repository
 
 class ApiRepositoryTests(unittest.TestCase):
     def test_attention_rejects_expired_or_blocked_price_events(self):
+        now = datetime(2026, 12, 29, 16, 0, tzinfo=timezone.utc)
+        bar = {"date": "2026-12-29", "retrieved_at": now.isoformat()}
         for trust in [{"freshness": "expired"}, {"executable": False},
                       {"status": "blocked"}, {"price_age_kind": "stale"}]:
             with self.subTest(trust=trust):
                 rows = api_repository._attention_events(
-                    ["AAPL"], holdings={}, markets={"AAPL": {"price": 90}},
+                    ["AAPL"], holdings={}, now=now, markets={"AAPL": {"price": 90, "source_bar": bar}},
                     rules={"AAPL": {"decision_receipt": {
                         "action": "enter_now", "data_trust": trust,
+                        "captured_at": now.isoformat(), "source_bar": bar,
                         "invalidation": {"price": 95},
                     }, "trigger_monitor": {"status": "now"}}},
                 )

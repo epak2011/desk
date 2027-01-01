@@ -393,6 +393,24 @@ components:
         as_of: {type: [string, "null"], format: date-time}
         freshness: {type: string}
         issues: {type: array, items: {type: string}}
+    PriceHistory:
+      type: object
+      additionalProperties: true
+      properties:
+        version: {type: [string, "null"]}
+        status: {type: string, enum: [complete, insufficient]}
+        label: {type: [string, "null"]}
+        available_bars: {type: [integer, "null"]}
+        required_bars: {type: [integer, "null"]}
+        missing: {type: [array, "null"], items: {type: string}}
+        ma200_slope_status: {type: [string, "null"], enum: [available, unavailable, null]}
+        ma200_slope: {type: [number, "null"]}
+        ma200_slope_required_bars: {type: [integer, "null"]}
+        message: {type: [string, "null"]}
+        first_bar: {type: [string, "null"], format: date}
+        last_bar: {type: [string, "null"], format: date}
+        range_high: {type: [number, "null"]}
+        range_low: {type: [number, "null"]}
     Decision:
       type: object
       required: [receipt_id, ticker, engine_version, action, trigger, invalidation]
@@ -403,7 +421,7 @@ components:
         engine_version: {type: string}
         action:
           type: string
-          enum: [enter_now, accumulate, watch, hold_off, avoid]
+          enum: [enter_now, accumulate, watch, hold_off, avoid, insufficient_history]
         price: {type: [number, "null"]}
         market_regime: {type: [string, "null"]}
         setup_score: {type: [number, "null"]}
@@ -415,6 +433,7 @@ components:
         trigger: {$ref: "#/components/schemas/PriceLevel"}
         invalidation: {$ref: "#/components/schemas/PriceLevel"}
         data_trust: {$ref: "#/components/schemas/DataTrust"}
+        history: {$ref: "#/components/schemas/PriceHistory"}
         change_summary: {type: array, items: {type: string}}
     DecisionResponse:
       type: object
@@ -484,6 +503,7 @@ components:
         invalidation_price: {type: [number, "null"]}
         attention_priority: {type: [string, "null"]}
         data_trust: {$ref: "#/components/schemas/DataTrust"}
+        history: {$ref: "#/components/schemas/PriceHistory"}
     WatchlistResponse:
       type: object
       required: [contract_version, meta, items, count]

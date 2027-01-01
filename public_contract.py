@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from typing import Any, Iterable, Mapping
 
 import market_news
+import missing_history
 
 
 PUBLIC_CONTRACT_VERSION = 2
@@ -208,7 +209,7 @@ def methodology_payload() -> dict[str, Any]:
     """Canonical public explanation of the decision system and its limits."""
     return {
         "contract_version": PUBLIC_CONTRACT_VERSION,
-        "meta": response_meta(engine_version="rules-2026.08-d", freshness="live"),
+        "meta": response_meta(engine_version="rules-2026.12-b", freshness="live"),
         "title": "How Trading Desk works",
         "disclaimer": "Trading Desk is research and decision support for educational and informational purposes. It does not provide personalized investment advice, execute trades, or guarantee outcomes.",
         "actions": [
@@ -217,10 +218,12 @@ def methodology_payload() -> dict[str, Any]:
             {"key": "watch", "meaning": "The thesis may be constructive, but a named trigger or better entry is still required."},
             {"key": "hold_off", "meaning": "Evidence or timing is not ready; do not initiate or add yet."},
             {"key": "avoid", "meaning": "Current risk/reward does not justify exposure."},
+            {"key": "insufficient_history", "label": "Not enough price history",
+             "meaning": "Fewer than 200 daily bars are available, so no entry or exit signal is issued."},
         ],
         "sections": [
             {"title": "Decision methodology", "body": "Deterministic rules produce the action, sizing, trigger, and invalidation. AI supplies research and dissent but cannot silently replace the rules action. Every signal carries an engine version and auditable decision receipt."},
-            {"title": "Market data", "body": "Prices and indicators may be delayed, incomplete, adjusted, or temporarily unavailable. Data trust and freshness travel with the decision; blocked decisions should not be executed."},
+            {"title": "Market data", "body": "Prices and indicators may be delayed, incomplete, adjusted, or temporarily unavailable. Data trust and freshness travel with the decision; blocked decisions should not be executed. With fewer than 200 daily bars, Trading Desk shows Not enough price history and issues no decision."},
             {"title": "Performance evidence", "body": "Directional calls use independent cohorts and 5-, 14-, and 30-session paths. Watch and Hold Off are evaluated as patience systems. Small samples are calibration evidence, not proof of future performance."},
             {"title": "Research boundary", "body": "Company research can explain, challenge, or add context to a call. It never changes the canonical action unless the deterministic engine itself changes."},
             {"title": "Privacy", "body": "Private accounts can store watchlists, holdings, notes, settings, research, and decision history. Public demo activity is not saved."},
@@ -311,7 +314,10 @@ def _public_receipt(receipt: Mapping[str, Any]) -> dict[str, Any]:
         "source",
         "change_summary",
     )
-    return {key: receipt.get(key) for key in allowed if key in receipt}
+    public = {key: receipt.get(key) for key in allowed if key in receipt}
+    if receipt.get("history"):
+        public["history"] = missing_history.public_history(receipt["history"])
+    return public
 
 
 def _decision_freshness(captured_at: Any, stored: Any) -> str:
@@ -334,6 +340,7 @@ def decision_payload(
     analyze_page: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Return the single canonical decision response consumed by any UI."""
+    receipt = missing_history.enforce_receipt(receipt)
     trust = receipt.get("data_trust") or {}
     input_snapshot = receipt.get("input_snapshot") or {}
     executable = bool(trust.get("executable", True)) if isinstance(trust, Mapping) else True
@@ -375,11 +382,14 @@ def analyze_page_payload(
     research: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Return a complete, ready-to-render Analyze page without UI inference."""
-    rule = rule if isinstance(rule, Mapping) else {}
+    rule = missing_history.enforce_rule(rule if isinstance(rule, Mapping) else {})
     market = market if isinstance(market, Mapping) else {}
     report = report if isinstance(report, Mapping) else {}
     memo = memo if isinstance(memo, Mapping) else {}
     research = research if isinstance(research, Mapping) else {}
+    if missing_history.is_insufficient(rule):
+        report, memo = {"meta": missing_history.provider_facts(report, market)}, {}
+        research = research_payload(ticker, report=report, memo=memo, market=market, rule=rule)
     receipt = rule.get("decision_receipt") if isinstance(rule.get("decision_receipt"), Mapping) else {}
     trigger = receipt.get("trigger") if isinstance(receipt.get("trigger"), Mapping) else {}
     invalidation = receipt.get("invalidation") if isinstance(receipt.get("invalidation"), Mapping) else {}
@@ -402,7 +412,7 @@ def analyze_page_payload(
 
     action_labels = {
         "enter": "Enter", "enter_now": "Enter", "accumulate": "Accumulate", "watch": "Watch",
-        "hold_off": "Hold Off", "avoid": "Avoid",
+        "hold_off": "Hold Off", "avoid": "Avoid", missing_history.ACTION: missing_history.LABEL,
     }
     wait_action = action in {"watch", "hold_off"}
     entry_size = first(receipt.get("entry_size"), rule.get("entry_size"))
@@ -503,6 +513,21 @@ def analyze_page_payload(
         technical_row("location", "Location", "Lower half", "Still in the lower half of the 52-week range.")
     else:
         technical_row("location", "Location", "Near lows", "Near the bottom of the 52-week range.")
+    history = missing_history.public_history(receipt.get("history") or rule.get("history"))
+    insufficient = missing_history.is_insufficient(rule)
+    if insufficient:
+        technical[0] = {"key": "trend", "label": "Trend", "status": "Unavailable",
+                        "detail": "The 200-day average needs 200 daily bars."}
+        low, high = number(history.get("range_low")), number(history.get("range_high"))
+        technical[-1] = ({"key": "location", "label": "Location", "status": "Partial range",
+                          "detail": f"Closes since {history.get('first_bar') or 'the first available bar'} "
+                                    f"range from ${low:,.2f} to ${high:,.2f}."}
+                         if low is not None and high is not None else
+                         {"key": "location", "label": "Location", "status": "Unavailable",
+                          "detail": "A 52-week range is not available yet."})
+    elif history and history.get("ma200_slope_status") == "unavailable":
+        technical_row("ma200_slope", "200-day slope", "Unavailable",
+                      "The slope of the 200-day average needs 250 daily bars.")
 
     meta = report.get("meta") if isinstance(report.get("meta"), Mapping) else {}
     quality = research.get("quality") if isinstance(research.get("quality"), Mapping) else {}
@@ -535,7 +560,7 @@ def analyze_page_payload(
             "reasons": list(research.get("stale_reasons") or []),
         },
     }
-    return {
+    page = {
         "schema_version": 1,
         "ticker": str(ticker or "").upper(),
         "hero": {
@@ -609,6 +634,27 @@ def analyze_page_payload(
         },
         "section_freshness": section_freshness,
     }
+    if history:
+        page["history"] = history
+    if insufficient:
+        message = history["message"]
+        page["hero"] = {
+            "action": missing_history.ACTION, "action_label": missing_history.LABEL,
+            "size_now": None, "entry_label": "Entry trigger",
+            "entry_trigger": {"text": missing_history.NO_TRIGGER, "price": None},
+            "trigger_status": "undefined", "entry_blocking_reason": message, "active_constraint": message,
+            "what_changes_the_call": {"text": missing_history.NEXT_STEP, "price": None},
+        }
+        page["decision_evidence"].update(setup_quality={"score": None, "components": []}, confidence="Unavailable",
+                                         reward_risk=None, setup_stage=missing_history.LABEL,
+                                         checks=[], passed_count=0, total_count=0)
+        page["why_action"] = {"title": "Why there is no decision", "items": [message]}
+        page["call_changes"] = []
+        page["execution_plan"] = {"entry_label": "Entry", "entry": None, "stop": None, "target_1": None,
+                                  "target_2": None, "size": None, "reward_risk": None, "trigger_fired": False}
+        page["portfolio_manager"]["quality_classifications"] = []
+        page["company_context"] = missing_history.company_context(meta)
+    return page
 
 
 def security_profile_payload(
@@ -670,6 +716,10 @@ def research_payload(
     memo = memo if isinstance(memo, Mapping) else {}
     market = market if isinstance(market, Mapping) else {}
     rule = rule if isinstance(rule, Mapping) else {}
+    if missing_history.is_insufficient(rule):
+        # Generated research mixes company analysis with technical trade calls.
+        # Only provider metadata is carried forward.
+        report, memo = {"meta": missing_history.provider_facts(report, market)}, {}
 
     # Streamlit writes pm_memos; background full-report jobs write
     # research_reports. Choose one genuine research revision before extracting
@@ -897,6 +947,11 @@ def research_payload(
         rule_action=rule.get("action"), blocked=blocked or rules_only)
     if result["claude_assessment"].get("status") == "legacy":
         result["claude_assessment"]["generated_at"] = generated_at
+    if missing_history.is_insufficient(rule):
+        result.update(status="unavailable", completeness="unavailable", stale_reasons=[], content_blocked=False,
+                      generated_at=None, age_days=None, retry_required=False, refresh_required=False,
+                      company_overview=missing_history.company_overview(report["meta"]),
+                      display_label=missing_history.RESEARCH_LABEL)
     return result
 
 
@@ -1167,6 +1222,7 @@ def watchlist_payload(
         "position_value",
         "attention_priority",
         "data_trust",
+        "history",
     )
     event_fields = ("event_id", "kind", "priority", "title", "detail", "action")
     events_by_ticker: dict[str, list[dict[str, Any]]] = {}
