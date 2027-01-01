@@ -51,6 +51,8 @@ def main():
     p=argparse.ArgumentParser();p.add_argument("--data",type=Path,required=True);p.add_argument("--output",type=Path,required=True);a=p.parse_args()
     if a.output.exists():raise ValueError("Choose a new evidence path")
     files=sorted(x for x in a.data.glob("*.csv") if x.stem not in {"SPY","QQQ","SGOV"})
+    source_names=["scripts/audit_hosted_rule_parity.py","live_rules.py","current_rules_replay.py","missing_history.py","date_aligned_rs.py","tactical.py"]
+    source_hashes={n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest() for n in source_names}
     rows=[]
     with ProcessPoolExecutor(max_workers=4) as pool:
         for i,result in enumerate(pool.map(inspect,[(x,a.data/"SPY.csv") for x in files])):
@@ -63,7 +65,7 @@ def main():
             "parity_mismatches":sum(not r["technical_call_parity"] for r in checked),
             "action_changes":sum(r["action_changed"] for r in checked),
             "input_sha256":{x.name:hashlib.sha256(x.read_bytes()).hexdigest() for x in files+[a.data/"SPY.csv"]},
-            "source_sha256":{n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest() for n in ["scripts/audit_hosted_rule_parity.py","live_rules.py","current_rules_replay.py","missing_history.py","date_aligned_rs.py","tactical.py"]},
+            "source_sha256":source_hashes,
             "limitations":["No historical AI or source-availability reconstruction","Calls at selected dates, not full daily paths or return comparisons","Missing sessions explicitly counted","Archived studies remain unchanged"],"rows":rows}
     a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
     print(json.dumps({k:report[k] for k in ["symbols","compared","unavailable","parity_mismatches","action_changes"]}),flush=True)
