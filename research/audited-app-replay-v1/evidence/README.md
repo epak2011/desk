@@ -1,0 +1,28 @@
+# Completed run evidence — independent review in progress
+
+This is the completed fresh-pass run calculated by frozen commit **56e052b**.
+The original calculation branch remains unchanged. The evidence branch adds
+independent checks and reporting qualifications, never retuned trading rules.
+
+- 504 requested, 502 valid price histories, 2 explicit exclusions.
+- 487 common-start accounts; 15 later-start accounts kept separate.
+- 4,388 native-source checkpoints. Every eligible reused tape verifies its stock
+  provider, original tape and pure tactical/receipt source hashes.
+- The full log shows zero cached-result resumptions. Post-run stock/SPY/QQQ and
+  manifest checks verify the actual files still match the recorded fresh pass.
+- Independent saved-fill reconstruction verifies 2,008 account paths and
+  2,905,320 daily cash/share/equity marks.
+- Annual flags are corrected against the actual NYSE year, not the archive's
+  final observation. **2026 is partial through November 5.** This changes flags
+  only; original CSVs are retained locally, with before/after hashes here.
+
+Grok's resume-hash issue remains a real blocker to future resumed runs. These
+fresh-pass proofs do not repair that bug or claim arbitrary resumes are safe.
+The independent Grok audit is still in progress; no investment conclusion is
+certified by merely running this code.
+
+All result tables and journals cover every included stock. Four full daily
+account files are included for direct review (AAPL, PLTR, COIN and RDDT).
+All 502 full daily files and the interactive dashboard are retained in the local
+`outputs/audited-app-replay-v1` evidence folder; no original study was overwritten.
+No credentials or personal holdings are in this evidence package.

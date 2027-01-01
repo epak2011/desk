@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "fresh_first_pass": true,
+  "cached_result_resumptions": 0,
+  "stock_files_verified": 502,
+  "provider_manifest_sha256": "9190b5362293bd6d30e652b16c333e15c9307eab50f3177a433b4d0502dcc183",
+  "SPY_sha256": "53d59b1b790454513111238325d5c2b92917fa1aa469ad294db79c77004b95a3",
+  "QQQ_sha256": "c4fa0ea3b45b3dbb6126ead0fb2457446dc64b341cacbc213bc51b277b4dc49c",
+  "mismatches": [],
+  "run_log_sha256": "0165f3809e095e51ec93c076eac9b72b112ef2a89699e1638987e26565a7547a",
+  "limits": "Post-run hashes and execution log establish this local fresh-pass provenance; they do not repair the resumed-run bypass or prove arbitrary future resumes safe."
+}

@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "version": "nyse-annual-period-qualification-v1",
+  "scope": "Reporting metadata only; return numbers, account curves, trades and outcome counts unchanged",
+  "rows_corrected": 4990,
+  "reason": "The archived SPY calendar ends November 5, 2026; its final observed bar is not the final NYSE session of 2026.",
+  "originals": "original-generated-report",
+  "files": {
+    "annual-continuous-results.csv": {
+      "before": "29ca2d5f2cd70c29d8c1b506d138b59c1a568030a0d397cb840a8cc21d6a0b7b",
+      "after": "097659db51f1637d8d27e19a95305072815f82f1b1d41931b00315506df55832"
+    },
+    "annual-comparisons.csv": {
+      "before": "a3619371bad148c339608f1fe4554463c0f63e24de4af47ac2a251fea84756e3",
+      "after": "85d3eec8e632433fc8c86982775713c8692224c2369cc39fbf5405a086f3c8d5"
+    },
+    "annual-summary.csv": {
+      "before": "41e50f6ebb564174e19eb4b673a0fc2df516cbb52a0fc7354f3acd3c3790738a",
+      "after": "555972a740c42ab66d1668304887c2871cd18ae9a78e1e6ee8bbc23b16c80fd2"
+    }
+  },
+  "source_sha256": "797a3869557c2388ebf056fbcf3b07307bf06df66f2d30b4752552eb3044167a"
+}
