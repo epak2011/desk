@@ -75,6 +75,7 @@ def worker(task):
                 if old_report.get('source_sha256')!=sha(source):raise ValueError('Old state provider vintage mismatch')
                 old_hash=old_report['identity']['work/trading-desk/tactical.py']
                 if old_hash!=sha(ROOT/'tactical.py'):raise ValueError('Legacy core is not byte-identical')
+                if old_report['identity'].get('work/trading-desk/decision_contract.py')!=sha(ROOT/'decision_contract.py'):raise ValueError('Legacy receipt contract is not byte-identical')
                 tape=prior/'tapes-app50'/(ticker+'.jsonl.gz');tape_hash=sha(tape)
                 if tape_hash!=old_report['tape_sha256']:raise ValueError('Old state tape checksum mismatch')
                 with gzip.open(tape,'rt') as stream:old_states={r['session']:r['state'] for r in map(json.loads,stream)}
