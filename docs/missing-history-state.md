@@ -49,3 +49,17 @@ Generated research (thesis, drivers, risks, valuation commentary, timing, deep d
 ## Release order
 
 Release the companion frontend change (https://github.com/epak2011/tradingdeskinvestments/pull/54) first. It accepts responses with or without `history`. Then release this backend change after #70 and #72, which it builds on.
+
+## Shared hosted computation and explicit refresh
+
+`live_rules.compute` is the worker's single deterministic pipeline: the history
+and date-alignment guard, the existing execution overlay, and the history guard
+again. `current_rules_replay.compute` calls the same pipeline on each decision's
+two-calendar-year window. Its separate replay identity and frozen sources keep
+new results separate from the archived positional-RS studies. This establishes
+technical-call parity, not historical AI, provider availability, discretionary
+execution, or investment outperformance.
+
+A source-stale receipt is never made executable by a retry. An explicit Refresh
+queues only a new `market_snapshot` collection even if the blocked receipt was
+captured recently. Incomplete history alone does not create a retry loop.

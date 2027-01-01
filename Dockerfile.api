@@ -32,7 +32,7 @@ COPY scripts/run_validation.py ./scripts/
 COPY claude_assessment.py ./
 # Read-only source evidence for the immutable experiment health check. These
 # worker/engine modules are hashed, not imported by the API runtime.
-COPY tactical.py engine_candidates.py decision_contract.py worker.py date_aligned_rs.py missing_history.py ./
+COPY tactical.py engine_candidates.py decision_contract.py worker.py live_rules.py date_aligned_rs.py missing_history.py ./
 COPY experiments/ ./experiments/
 
 RUN useradd --create-home --uid 10001 apiuser

@@ -205,6 +205,10 @@ def request_research(ticker: str, user_id: str) -> dict[str, Any]:
 def _decision_is_current(ticker: str, receipt: dict[str, Any]) -> bool:
     """Reuse a saved decision only while it is current for the market session."""
     import market_freshness
+    # A recently captured receipt may still contain stale provider bars.
+    # Explicit refresh must collect prices again, not pin that failure overnight.
+    if canonical_alerts.sources_blocked(receipt.get("data_trust")):
+        return False
     issued = market_freshness.parse_timestamp(receipt.get("captured_at"))
     if issued is None or issued.tzinfo is None or issued > datetime.now(timezone.utc):
         return False

@@ -52,6 +52,7 @@ import unsubscribe
 from pm_view import _messages_create, _dossier_contract_issues, get_decision_dossier, get_pm_view
 import tactical
 import missing_history
+import live_rules
 import idea_discovery
 import user_state_store
 import research_event_store
@@ -1306,10 +1307,9 @@ def refresh_market_snapshot(ticker: str, bench=None) -> dict:
     bench = _flatten_yfinance(bench if bench is not None else _download_benchmark(), "SPY")
     if hist is None or hist.empty or bench is None or bench.empty:
         raise RuntimeError(f"No market history returned for {ticker}")
-    t_state = missing_history.compute(hist, bench)
+    t_state = live_rules.compute(hist, bench)
     if not t_state:
         raise RuntimeError(f"Rule engine could not compute {ticker}")
-    t_state = missing_history.enforce(tactical.apply_extension_execution_overlay(t_state) or t_state)
     market_payload = _market_payload(ticker, hist, t_state, retrieved_at)
     market_payload, _ = _enrich_market_identity(ticker, market_payload)
     t_state["price"] = market_payload.get("price", t_state.get("price"))
@@ -1352,10 +1352,9 @@ def _fresh_tactical_state(ticker: str) -> tuple[dict, dict]:
     bench = _flatten_yfinance(_download_benchmark(), "SPY")
     if hist is None or hist.empty or bench is None or bench.empty:
         raise RuntimeError(f"No market history returned for {ticker}")
-    t_state = missing_history.compute(hist, bench) or {}
+    t_state = live_rules.compute(hist, bench) or {}
     if not t_state:
         raise RuntimeError(f"Rule engine could not compute {ticker}")
-    t_state = missing_history.enforce(tactical.apply_extension_execution_overlay(t_state) or t_state)
     market_payload = _market_payload(ticker, hist, t_state, retrieved_at)
     market_payload, meta = _enrich_market_identity(ticker, market_payload)
     t_state["price"] = market_payload.get("price", t_state.get("price"))

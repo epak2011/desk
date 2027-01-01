@@ -347,7 +347,9 @@ def test_legacy_hydration_keeps_guard():
 def test_every_live_call_site_uses_the_guard():
     for name in ("app.py", "worker.py"):
         source = (ROOT / name).read_text()
-        assert "date_aligned_rs.compute(" not in source and "missing_history.compute(" in source
+        assert "date_aligned_rs.compute(" not in source
+        assert ("live_rules.compute(" if name == "worker.py" else "missing_history.compute(") in source
+    assert "missing_history.compute(" in (ROOT / "live_rules.py").read_text()
     assert "missing_history.py" in (ROOT / "Dockerfile.api").read_text()
 
 
