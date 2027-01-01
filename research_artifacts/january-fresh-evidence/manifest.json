@@ -1,0 +1,175 @@
+{
+  "source_pull_request": "https://github.com/epak2011/desk/pull/35",
+  "source_commit": "7ea7dc4b7c5feea4887f7f3d91eb2897b9f8bf88",
+  "note": "Fresh January-close daily curves copied from the evidence branch. SPY is the spy_value embedded on these curves. Supplemental SPY and QQQ files are not included and are not used.",
+  "files": [
+    {
+      "account": "top1",
+      "window": "2020-2025",
+      "file": "daily-top1-2020-2025-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-baskets-longer/daily-top1-2020-2025-close.csv.gz",
+      "sha256": "e525a3c9ea116b02fb5573564e54a1917c7ecca9132e1e64152b656c38143ea3",
+      "bytes": 32869
+    },
+    {
+      "account": "top3",
+      "window": "2020-2025",
+      "file": "daily-top3-2020-2025-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-top-three/daily-2020-2025.csv.gz",
+      "sha256": "5e514f7d0d873a13f3d6bea59876b70e9fae0ba7f1b22b928d9f184ef1947542",
+      "bytes": 33125
+    },
+    {
+      "account": "top5",
+      "window": "2020-2025",
+      "file": "daily-top5-2020-2025-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-baskets-longer/daily-top5-2020-2025-close.csv.gz",
+      "sha256": "4f1e9de09a119bdf56988bf7d88a207929e5a3a69f5fc69531cb8322bd4581b4",
+      "bytes": 33137
+    },
+    {
+      "account": "top1",
+      "window": "2020-2020",
+      "file": "daily-top1-2020-2020-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-baskets-2000s/daily-top1-2020-2020-close.csv.gz",
+      "sha256": "f09662516aee4c9ce0435de881050ce0f2d7654bbd754c919acd932dd162ecce",
+      "bytes": 5439
+    },
+    {
+      "account": "top1",
+      "window": "2021-2021",
+      "file": "daily-top1-2021-2021-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-baskets-2000s/daily-top1-2021-2021-close.csv.gz",
+      "sha256": "c9213167f85b0cdde94bf744f3609e4371f46a590df7403c5c11078af89ae7fe",
+      "bytes": 5637
+    },
+    {
+      "account": "top1",
+      "window": "2022-2022",
+      "file": "daily-top1-2022-2022-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-baskets-2000s/daily-top1-2022-2022-close.csv.gz",
+      "sha256": "7786d1bd2ce6ec1d725abf65205e3c4c096995af96f2fbcae4d9db3a1208278e",
+      "bytes": 5556
+    },
+    {
+      "account": "top1",
+      "window": "2023-2023",
+      "file": "daily-top1-2023-2023-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-baskets-2000s/daily-top1-2023-2023-close.csv.gz",
+      "sha256": "ce1c1c4c73fa7b835e0cdbb29b700035f335a84fdfc3665385037752d8e35658",
+      "bytes": 5497
+    },
+    {
+      "account": "top1",
+      "window": "2024-2024",
+      "file": "daily-top1-2024-2024-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-baskets-2000s/daily-top1-2024-2024-close.csv.gz",
+      "sha256": "2e271d207d57f3c78ccacb1fb54d2de5cf277725c54697bd799861b8551ed9a4",
+      "bytes": 5656
+    },
+    {
+      "account": "top1",
+      "window": "2025-2025",
+      "file": "daily-top1-2025-2025-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-baskets-2000s/daily-top1-2025-2025-close.csv.gz",
+      "sha256": "88683a808004a48ac50b57ddfa1ef17907c8764e06ba27adaf919452cf13b7fa",
+      "bytes": 5579
+    },
+    {
+      "account": "top3",
+      "window": "2020-2020",
+      "file": "daily-top3-2020-2020-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-baskets-2000s/daily-top3-2020-2020-close.csv.gz",
+      "sha256": "bc8aa463c9b2a00efb2293b239ee560b0bd06c3def28d09ccf2df845e32cb445",
+      "bytes": 5669
+    },
+    {
+      "account": "top3",
+      "window": "2021-2021",
+      "file": "daily-top3-2021-2021-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-baskets-2000s/daily-top3-2021-2021-close.csv.gz",
+      "sha256": "af394c19902c4d614219490c1223b7e7dd5c76997518b52ea6a69f7cf2dd960e",
+      "bytes": 5642
+    },
+    {
+      "account": "top3",
+      "window": "2022-2022",
+      "file": "daily-top3-2022-2022-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-baskets-2000s/daily-top3-2022-2022-close.csv.gz",
+      "sha256": "9022ca9a9f663e6526fa8c56969a6679f0a44680dad9557a5b62f1e6022da087",
+      "bytes": 5591
+    },
+    {
+      "account": "top3",
+      "window": "2023-2023",
+      "file": "daily-top3-2023-2023-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-baskets-2000s/daily-top3-2023-2023-close.csv.gz",
+      "sha256": "39ea969bc78d7183a6b8e5da038ac636bd8a8fc5f439b80d6e88783c06780c87",
+      "bytes": 5568
+    },
+    {
+      "account": "top3",
+      "window": "2024-2024",
+      "file": "daily-top3-2024-2024-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-baskets-2000s/daily-top3-2024-2024-close.csv.gz",
+      "sha256": "d7d75eebca5b08567e28541ea7fc2c75b922ef3fe0c724d21541f4511bafb457",
+      "bytes": 5635
+    },
+    {
+      "account": "top3",
+      "window": "2025-2025",
+      "file": "daily-top3-2025-2025-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-baskets-2000s/daily-top3-2025-2025-close.csv.gz",
+      "sha256": "26d66672cf73d0241c5147377a49c79d9da09299c8ddf4d58c529923ab025910",
+      "bytes": 5560
+    },
+    {
+      "account": "top5",
+      "window": "2020-2020",
+      "file": "daily-top5-2020-2020-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-baskets-2000s/daily-top5-2020-2020-close.csv.gz",
+      "sha256": "2441130c017242db33faba3ba4b90bb1f5452d703ebc0d1b5b8f07dc61d69875",
+      "bytes": 5680
+    },
+    {
+      "account": "top5",
+      "window": "2021-2021",
+      "file": "daily-top5-2021-2021-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-baskets-2000s/daily-top5-2021-2021-close.csv.gz",
+      "sha256": "ace72acf900b89befbef4ad140dcd63e7d1158a57340828e0699c52d6f360c61",
+      "bytes": 5655
+    },
+    {
+      "account": "top5",
+      "window": "2022-2022",
+      "file": "daily-top5-2022-2022-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-baskets-2000s/daily-top5-2022-2022-close.csv.gz",
+      "sha256": "8b980a506b5adb6fde9be800eec7667baf1dda1a7bfdc7fe8f08c36dd044e010",
+      "bytes": 5538
+    },
+    {
+      "account": "top5",
+      "window": "2023-2023",
+      "file": "daily-top5-2023-2023-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-baskets-2000s/daily-top5-2023-2023-close.csv.gz",
+      "sha256": "fd190651c07eb034f07a4fce36b3e0f60e895c1c591a669e480b3149ac90e9e4",
+      "bytes": 5546
+    },
+    {
+      "account": "top5",
+      "window": "2024-2024",
+      "file": "daily-top5-2024-2024-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-baskets-2000s/daily-top5-2024-2024-close.csv.gz",
+      "sha256": "542d92d4f8b8eb9c057033689ba79286879b9368100d2943f6e3e8589e152aa9",
+      "bytes": 5619
+    },
+    {
+      "account": "top5",
+      "window": "2025-2025",
+      "file": "daily-top5-2025-2025-close.csv.gz",
+      "source_path": "research_handoff/january/saved_studies/january-baskets-2000s/daily-top5-2025-2025-close.csv.gz",
+      "sha256": "074b5140af9cd0d2d0a3deea700a419d0287b2c2940147fb479464cb629090eb",
+      "bytes": 5549
+    }
+  ]
+}
