@@ -10,6 +10,7 @@ sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
 import live_rules, missing_history, date_aligned_rs, tactical
 import validation_backtest as adapter
 from ledger import new_book, receipt, plan, advance, plan_full_technical
+from report import nyse_partial_year
 MODES=["APP_FIXED","UNAMBIGUOUS_CONTROL","ENTRY_HOLD","TECHNICAL_FULL"]
 POLICY="audited-app-fixed-zero-cash-v1"
 START=pd.Timestamp("2021-01-04");END=pd.Timestamp("2026-11-05")
@@ -149,7 +150,7 @@ def worker(task):
                 ix=np.where(dates.year==year)[0]
                 if not len(ix):continue
                 lo,hi=int(ix[0]),int(ix[-1]);before=values[lo-1] if lo else 100000.
-                annual.append({'ticker':ticker,'mode':mode,'year':year,'start':str(dates[lo].date()),'end':str(dates[hi].date()),'partial_year':dates[lo]!=cal[cal.year==year][0] or dates[hi]!=cal[cal.year==year][-1], 'return_pct':(values[hi]/before-1)*100})
+                annual.append({'ticker':ticker,'mode':mode,'year':year,'start':str(dates[lo].date()),'end':str(dates[hi].date()),'partial_year':nyse_partial_year(dates[lo],dates[hi]), 'return_pct':(values[hi]/before-1)*100})
         result={'identity':identity,'ticker':ticker,'status':'included','policy':POLICY,'paper_interpretation_not_actual_fills':True,'source_sha256':input_hashes['source_sha256'],'spy_sha256':input_hashes['spy_sha256'],'qqq_sha256':input_hashes['qqq_sha256'],'source_manifest_sha256':input_hashes['source_manifest_sha256'],'prior_tape_sha256':tape_hash,'start':str(start.date()),'end':str(dates[-1].date()),'sessions':len(dates),'common_2021_start':start==START,'source_checks':checks,'reused_calls':reused,'recomputed_calls':recomputed,'action_changes_from_prior_tape':action_changes,'rows':rows,'annual':annual,'dates':[str(d.date()) for d in dates],'curves':curves,'traces':traces,'fills':{m:books[m]['fills'] for m in MODES},'raises':{m:books[m]['raises'] for m in MODES},'cancels':{m:books[m]['cancels'] for m in MODES},'pending_final_close':{m:books[m]['pending'] for m in MODES}}
     except Exception as exc:
         # Numerical/coverage failures are quarantined, not converted into returns.

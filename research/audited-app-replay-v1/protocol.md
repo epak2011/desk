@@ -16,7 +16,9 @@ The previous completed close seeds the first sample opening decision. Nominal
 share units, splits and dividends follow validated provider reconstruction;
 end balances mark open positions at the final close, not a fictitious sale.
 Continuous calendar-year marks carry existing cash/positions; they are not
-fresh annual resets. At most one trim per position; raises cannot lower stops.
+fresh annual resets. A calendar year is partial unless the observation covers
+the first and last NYSE session of that year. The archive's final bar is not
+treated as a completed year. At most one trim per position; raises cannot lower stops.
 Discretionary conventions are research assumptions, not actual user fills.
 
 Use the same archived November S&P500-proxy universe and provider vintage as

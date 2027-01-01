@@ -5,10 +5,22 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import plotly.io as pio
+import exchange_calendars
 
 MODE_LABELS={'APP_FIXED':'App instructions — fixed interpretation','UNAMBIGUOUS_CONTROL':'App sizing — unambiguous exits only','ENTRY_HOLD':'App-sized entry, then hold','TECHNICAL_FULL':'Fully invested technical control'}
 
 def verdict(gap):return 'better' if gap>.01 else 'worse' if gap<-.01 else 'same'
+
+def nyse_partial_year(start,end):
+    """A year is complete only when it covers the first and last NYSE session.
+
+    The archived SPY calendar can end before the NYSE year ends. Comparing an
+    observation with that archive's last bar would mark a truncated year complete.
+    """
+    first,last=pd.Timestamp(start),pd.Timestamp(end)
+    if first.year!=last.year:raise ValueError('Annual observation crosses calendar years')
+    sessions=exchange_calendars.get_calendar('XNYS').sessions_in_range(f'{first.year}-01-01',f'{first.year}-12-31')
+    return bool(first.normalize()!=pd.Timestamp(sessions[0]).tz_localize(None) or last.normalize()!=pd.Timestamp(sessions[-1]).tz_localize(None))
 
 def build(out):
     out=Path(out);manifest=json.loads((out/'manifest.json').read_text())
@@ -20,7 +32,9 @@ def build(out):
         if record['identity']!=manifest['source_identity']:raise ValueError('Mismatched frozen source identity')
         coverage.append({k:record.get(k) for k in ['ticker','status','reason','phase','start','end','sessions','common_2021_start','reused_calls','recomputed_calls','action_changes_from_prior_tape']})
         if record['status']!='included':continue
-        records.append(record);rows+=record['rows'];annual+=record['annual']
+        records.append(record);rows+=record['rows']
+        record['annual']=[{**row,'partial_year':nyse_partial_year(row['start'],row['end'])} for row in record['annual']]
+        annual+=record['annual']
         for field,table in [('fills',trades),('raises',raises),('cancels',cancels)]:
             for mode,items in record[field].items():table.extend({'ticker':ticker,'mode':mode,**item} for item in items)
         dates=pd.DatetimeIndex(record['dates']);monthly=np.r_[np.where(dates.to_period('M')[:-1]!=dates.to_period('M')[1:])[0],len(dates)-1]
