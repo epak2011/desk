@@ -26,3 +26,13 @@ account files are included for direct review (AAPL, PLTR, COIN and RDDT).
 All 502 full daily files and the interactive dashboard are retained in the local
 `outputs/audited-app-replay-v1` evidence folder; no original study was overwritten.
 No credentials or personal holdings are in this evidence package.
+
+## Real-data review inputs
+
+`review-inputs.zip` supplies exact archived provider data, checksums, prior tape
+metadata and prior tapes for AAPL, PLTR, COIN and RDDT, plus SPY and QQQ. Extract
+to a temporary directory and use frozen `56e052b` or the separately versioned
+hardening candidate to run `--tickers AAPL,PLTR,COIN,RDDT` with those paths and a
+**new** output directory. Never overwrite the completed 504-name evidence.
+This enables actual cached-call/source parity review without inventing market
+data or claiming a complete independent 504-name rerun.
