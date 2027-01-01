@@ -45,3 +45,10 @@ def test_report_is_explicitly_versioned_and_freezes_current_pipeline(monkeypatch
     assert set(replay.SOURCES) <= set(report["code_sha256"])
     assert report["strategy_manifests"]["original"]["strategy_id"] != "old"
     assert "not exact historical app execution" in report["app_parity"]["execution"]
+
+
+def test_crypto_and_spy_use_their_own_calendar_dates_not_absolute_midnight():
+    stock_dates = pd.date_range(end="2026-11-04",periods=400,tz="UTC")
+    bench_dates = pd.bdate_range(end="2026-11-04",periods=350,tz="America/New_York")
+    stock,bench=frame(stock_dates,.002,.03),frame(bench_dates,.0005,.02)
+    assert replay.compute(stock,bench) == live_rules.compute(stock,bench)

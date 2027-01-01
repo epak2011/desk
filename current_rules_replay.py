@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import pandas as pd
 import live_rules
+import date_aligned_rs
 
 REPLAY_ID = "current-hosted-technical-replay-v1"
 SOURCES = ("current_rules_replay.py", "live_rules.py", "date_aligned_rs.py", "missing_history.py")
@@ -13,9 +14,14 @@ def compute(stock, benchmark):
     """Match the worker's two-year input window using only known daily bars."""
     if stock is None or stock.empty or benchmark is None or benchmark.empty:
         return None
-    end = stock.index[-1]
+    # Use each exchange's calendar date, matching date_aligned_rs; comparing
+    # UTC crypto midnight with New York midnight would drop the same-day SPY bar.
+    stock_days = date_aligned_rs._days(stock.index)
+    bench_days = date_aligned_rs._days(benchmark.index)
+    end = stock_days[-1]
     start = end - pd.DateOffset(years=2)
-    return live_rules.compute(stock.loc[start:end], benchmark.loc[start:end])
+    return live_rules.compute(stock[(stock_days >= start) & (stock_days <= end)],
+                              benchmark[(bench_days >= start) & (bench_days <= end)])
 
 
 def replay(histories, benchmark, **kwargs):
