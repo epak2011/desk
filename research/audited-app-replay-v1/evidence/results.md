@@ -23,4 +23,4 @@ APP_FIXED includes agreed numeric sizing, one-third trim once per position and b
 | Fully invested technical control | SPY | 103/487 (21.1%) | 0/487 (0.0%) | 384/487 (78.9%) | -75.91 |
 | Fully invested technical control | QQQ | 100/487 (20.5%) | 0/487 (0.0%) | 387/487 (79.5%) | -80.20 |
 
-These are retrospective results under explicit execution conventions, not actual user transactions or evidence that winners can be picked ahead of time. No new live strategy or trading rules are activated. Grok has acknowledged and started its independent review in the desktop app. Findings are still pending; this is not a passed review.
+These are retrospective results under explicit execution conventions, not actual user transactions or evidence that winners can be picked ahead of time. No new live strategy or trading rules are activated. Grok accepted the frozen fresh-run outcomes within the declared scope. Independent signal regeneration covered four real stocks. Full local hash/accounting verification used Grok-authored code operated by Codex. See grok-review-status.json for limits.
