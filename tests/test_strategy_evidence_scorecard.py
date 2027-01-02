@@ -26,4 +26,6 @@ def test_sources_panels_and_no_false_fresh_accounts(tmp_path):
             if p['start_year']<2011:
                 assert r['daily_drawdown_pct'] is None
     assert 'TQQQ' in report['panels'][1]['unavailable']
+    assert 'faber' in report['panels'][1]['unavailable']
+    assert report['panels'][2]['start_year']==2001
     assert any(r['id']=='top1' for r in report['panels'][2]['results'])

@@ -1,9 +1,9 @@
 {
   "scope": "Consolidation of already inspected histories; no untouched holdout claim",
   "files": {
-    "scorecard.json": "ddbe6505dea8ed3c375366606d632e7578bca85340c2922410b5d1f706c2666d",
-    "independent-raw-verification.json": "325e0bdaadcc59d9d4edefa164b715c6346a97c9c703ce49ff3ae4baad0da87d",
-    "review.md": "78d088db19af6e338b4d6c7a2b16df89e1c10f407752eec610cb385583b2a232",
-    "scorecard.csv": "5dbc3f0e4bd9d54f4538005307ac357b711eef05fe3e2e34a3bd0ce8b3d3a046"
+    "scorecard.json": "607202ca122e0c585010a65c8d683bc1a45fd7d9d973693ea5ac6075af6b6b96",
+    "independent-raw-verification.json": "7dce482ca127f998363180448f48a5e20e41ec474f6e4462e726baaa523770a3",
+    "review.md": "4132d385f0057051ca7358ed723a376adb535b1c9a79afbce704a75ff00d7263",
+    "scorecard.csv": "9a07062e18c21d039b0e60107bd9d69632c8312601a21d9e5700c2e21e8c9dc9"
   }
 }

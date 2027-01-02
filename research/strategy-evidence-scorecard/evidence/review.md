@@ -10,6 +10,8 @@ Only date-matched daily drawdowns are shown; unavailable daily/monthly paths rem
 
 Pullback and TQQQ entry-timing studies use overlapping fixed-horizon cohorts; their win rates are kept separate from annual portfolio win rates. Never-trigger cash is a real result, not an exclusion.
 
+January 2000 starts at its first January close and is not mixed with December-based annual controls. The five ETF adaptations start at the first January 2008 open, so their first full calendar year is 2009; original source-matched 2008 studies remain separate.
+
 No candidate passes an untouched-history promotion gate from this archive. Independent arithmetic validation cannot establish a predictive edge.
 
 ## 2011–2025
@@ -60,32 +62,27 @@ Unavailable, not backfilled:
 | Small value | 10.90% | 10.93% | 9.02% | 8/18 | 7/18 | 7/18 | -33.75% |
 | High quality | 16.43% | 12.69% | 11.38% | 8/18 | 4/18 | 3/18 | -30.07% |
 | Conservative investment | 16.82% | 13.78% | 11.51% | 10/18 | 5/18 | 5/18 | -43.90% |
-| Diversified trend following | 3.50% | 4.23% | 4.02% | 3/18 | 2/18 | 2/18 | -6.01% |
-| Dual momentum allocation | 8.43% | 8.15% | 7.53% | 2/18 | 3/18 | 2/18 | -16.52% |
-| Sector momentum rotation | 9.74% | 9.30% | 8.18% | 7/18 | 5/18 | 5/18 | -34.10% |
-| Volatility-managed equity | 7.93% | 6.86% | 6.53% | 3/18 | 4/18 | 3/18 | -8.21% |
-| Equal risk contribution | 5.15% | 4.17% | 3.97% | 4/18 | 3/18 | 3/18 | -12.99% |
 
-Unavailable, not backfilled: TQQQ, SPXL
+Unavailable, not backfilled: TQQQ, SPXL, faber, dual, sector, volatility, risk_parity
 
-## 2000–2025
+## 2001–2025
 
 | Strategy | Median year | Mean year | Geometric annual | Ahead of SPY | Ahead of QQQ | Ahead of both | Worst year |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Momentum winners | 8.72% | 11.88% | 9.56% | 14/26 | 10/26 | 8/26 | -39.47% |
-| Broader momentum blend | 12.82% | 10.42% | 8.85% | 14/26 | 13/26 | 9/26 | -38.92% |
-| Momentum + quality | 11.29% | 10.69% | 9.16% | 17/26 | 9/26 | 6/26 | -34.69% |
-| Momentum + market | 12.04% | 10.95% | 9.15% | 14/26 | 11/26 | 7/26 | -37.80% |
-| Momentum with trend gate | 5.53% | 8.17% | 6.45% | 14/26 | 9/26 | 8/26 | -26.65% |
-| SPY | 14.26% | 9.58% | 7.99% | Reference | 10/26 | Reference | -36.79% |
-| QQQ | 18.57% | 12.47% | 8.31% | 16/26 | Reference | Reference | -41.73% |
-| January Top 1 | 14.74% | 25.51% | 13.30% | 14/26 | 14/26 | 13/26 | -68.38% |
-| January Top 3 | 17.92% | 22.38% | 16.69% | 16/26 | 16/26 | 15/26 | -56.33% |
-| January Top 5 | 17.11% | 17.48% | 12.16% | 16/26 | 16/26 | 16/26 | -62.14% |
-| US market research portfolio | 14.49% | 9.97% | 8.28% | 16/26 | 9/26 | 6/26 | -36.66% |
-| Deep value | 16.36% | 12.07% | 9.06% | 13/26 | 13/26 | 13/26 | -47.65% |
-| Small value | 12.48% | 12.89% | 10.90% | 15/26 | 14/26 | 14/26 | -33.75% |
-| High quality | 12.05% | 9.50% | 8.23% | 12/26 | 9/26 | 6/26 | -30.07% |
-| Conservative investment | 15.12% | 12.14% | 10.17% | 15/26 | 10/26 | 9/26 | -43.90% |
+| Momentum winners | 9.69% | 13.25% | 11.08% | 14/25 | 9/25 | 8/25 | -39.47% |
+| Broader momentum blend | 12.98% | 11.44% | 9.93% | 14/25 | 12/25 | 9/25 | -38.92% |
+| Momentum + quality | 12.19% | 11.82% | 10.38% | 17/25 | 8/25 | 6/25 | -34.69% |
+| Momentum + market | 12.34% | 12.04% | 10.30% | 14/25 | 10/25 | 7/25 | -37.80% |
+| Momentum with trend gate | 5.70% | 9.57% | 8.05% | 14/25 | 8/25 | 8/25 | -23.35% |
+| SPY | 15.06% | 10.36% | 8.76% | Reference | 9/25 | Reference | -36.79% |
+| QQQ | 19.03% | 14.41% | 10.62% | 16/25 | Reference | Reference | -41.73% |
+| January Top 1 | 19.76% | 28.11% | 16.19% | 14/25 | 14/25 | 13/25 | -68.38% |
+| January Top 3 | 19.51% | 23.22% | 17.34% | 15/25 | 15/25 | 14/25 | -56.33% |
+| January Top 5 | 18.74% | 18.18% | 12.68% | 15/25 | 15/25 | 15/25 | -62.14% |
+| US market research portfolio | 15.40% | 10.83% | 9.16% | 16/25 | 8/25 | 6/25 | -36.66% |
+| Deep value | 18.20% | 12.14% | 9.01% | 12/25 | 12/25 | 12/25 | -47.65% |
+| Small value | 12.44% | 12.44% | 10.39% | 14/25 | 13/25 | 13/25 | -33.75% |
+| High quality | 13.75% | 10.45% | 9.24% | 12/25 | 8/25 | 6/25 | -30.07% |
+| Conservative investment | 15.59% | 12.60% | 10.57% | 14/25 | 9/25 | 8/25 | -43.90% |
 
 Unavailable, not backfilled: TQQQ, SPXL, faber, dual, sector, volatility, risk_parity

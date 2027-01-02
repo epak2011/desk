@@ -7,6 +7,7 @@
   "observation_note": "All periods have already been inspected. Eras, overlapping rolling windows and best-year removal are descriptive stability checks, not untouched holdout validation.",
   "drawdown_note": "Only date-matched daily drawdowns are shown; unavailable daily/monthly paths remain unavailable. Annual worst year is not maximum drawdown.",
   "timing_note": "Pullback and TQQQ entry-timing studies use overlapping fixed-horizon cohorts; their win rates are kept separate from annual portfolio win rates. Never-trigger cash is a real result, not an exclusion.",
+  "coverage_note": "January 2000 starts at its first January close and is not mixed with December-based annual controls. The five ETF adaptations start at the first January 2008 open, so their first full calendar year is 2009; original source-matched 2008 studies remain separate.",
   "sources": {
     "momentum-review-v1": "5a188467bafa5b540f05c66f71f090260d0f33d56e9bbfe79090b639b570e461",
     "academic-stock-v2": "37981465af7187721e63456a9d3346df4e3b1405dd44415428212cc870a835ac",
@@ -5643,810 +5644,20 @@
               }
             }
           ]
-        },
-        {
-          "name": "Diversified trend following",
-          "family": "Published ETF adaptations",
-          "source": "published-suite-v1",
-          "source_sha256": "ea183ae6e47530a33f4c384ec2426fa8c7e1e9720edd13e1759128422f3ec602",
-          "execution": "Month-end signals; next first-session open; zero-yield cash; ETF adaptation, not exact paper replication",
-          "id": "faber",
-          "start_year": 2008,
-          "end_year": 2025,
-          "years": 18,
-          "geometric_annual_return_pct": 4.019495046729027,
-          "median_year_pct": 3.4959232162770304,
-          "mean_year_pct": 4.225332077809263,
-          "best_year_pct": 22.566214489089308,
-          "worst_year_pct": -6.005147411144951,
-          "positive_years": 13,
-          "spy": {
-            "better": 3,
-            "same": 0,
-            "worse": 15,
-            "observations": 18
-          },
-          "qqq": {
-            "better": 2,
-            "same": 0,
-            "worse": 16,
-            "observations": 18
-          },
-          "ahead_of_both_years": 2,
-          "median_gap_spy_pp": -10.408249279198511,
-          "median_gap_qqq_pp": -14.886341895499655,
-          "without_best_year_geometric_pct": 3.0203948116399815,
-          "annual": [
-            {
-              "year": 2008,
-              "return_pct": -4.400899795130919
-            },
-            {
-              "year": 2009,
-              "return_pct": 12.55320131129547
-            },
-            {
-              "year": 2010,
-              "return_pct": 3.1952856437833077
-            },
-            {
-              "year": 2011,
-              "return_pct": -0.06423285470104068
-            },
-            {
-              "year": 2012,
-              "return_pct": 0.2831801520986055
-            },
-            {
-              "year": 2013,
-              "return_pct": 7.715000684271667
-            },
-            {
-              "year": 2014,
-              "return_pct": 7.077502189582496
-            },
-            {
-              "year": 2015,
-              "return_pct": -3.38819455890782
-            },
-            {
-              "year": 2016,
-              "return_pct": 3.796560788770753
-            },
-            {
-              "year": 2017,
-              "return_pct": 9.053707794430998
-            },
-            {
-              "year": 2018,
-              "return_pct": -2.343309566000684
-            },
-            {
-              "year": 2019,
-              "return_pct": 6.277053867737581
-            },
-            {
-              "year": 2020,
-              "return_pct": 3.1187331801250995
-            },
-            {
-              "year": 2021,
-              "return_pct": 22.566214489089308
-            },
-            {
-              "year": 2022,
-              "return_pct": -6.005147411144951
-            },
-            {
-              "year": 2023,
-              "return_pct": 2.407275415054455
-            },
-            {
-              "year": 2024,
-              "return_pct": 5.45070169956825
-            },
-            {
-              "year": 2025,
-              "return_pct": 8.763344370644145
-            }
-          ],
-          "daily_drawdown_pct": null,
-          "monthly_drawdown_pct": null,
-          "fresh_account_ending_balance": null,
-          "eligible_for_live_implementation": false,
-          "rolling_five_years": {
-            "SPY": {
-              "better": 1,
-              "same": 0,
-              "worse": 13,
-              "observations": 14
-            },
-            "QQQ": {
-              "better": 0,
-              "same": 0,
-              "worse": 14,
-              "observations": 14
-            }
-          },
-          "historical_eras": [
-            {
-              "start": 2008,
-              "end": 2017,
-              "spy": {
-                "better": 1,
-                "same": 0,
-                "worse": 9,
-                "observations": 10
-              },
-              "qqq": {
-                "better": 1,
-                "same": 0,
-                "worse": 9,
-                "observations": 10
-              }
-            },
-            {
-              "start": 2018,
-              "end": 2025,
-              "spy": {
-                "better": 2,
-                "same": 0,
-                "worse": 6,
-                "observations": 8
-              },
-              "qqq": {
-                "better": 1,
-                "same": 0,
-                "worse": 7,
-                "observations": 8
-              }
-            }
-          ]
-        },
-        {
-          "name": "Dual momentum allocation",
-          "family": "Published ETF adaptations",
-          "source": "published-suite-v1",
-          "source_sha256": "ea183ae6e47530a33f4c384ec2426fa8c7e1e9720edd13e1759128422f3ec602",
-          "execution": "Month-end signals; next first-session open; zero-yield cash; ETF adaptation, not exact paper replication",
-          "id": "dual",
-          "start_year": 2008,
-          "end_year": 2025,
-          "years": 18,
-          "geometric_annual_return_pct": 7.527323986985102,
-          "median_year_pct": 8.432745170206669,
-          "mean_year_pct": 8.15391758343419,
-          "best_year_pct": 28.72877118519348,
-          "worst_year_pct": -16.516063340313025,
-          "positive_years": 14,
-          "spy": {
-            "better": 2,
-            "same": 3,
-            "worse": 13,
-            "observations": 18
-          },
-          "qqq": {
-            "better": 3,
-            "same": 0,
-            "worse": 15,
-            "observations": 18
-          },
-          "ahead_of_both_years": 2,
-          "median_gap_spy_pp": -4.024776630057403,
-          "median_gap_qqq_pp": -8.039585129145156,
-          "without_best_year_geometric_pct": 6.395039401546332,
-          "annual": [
-            {
-              "year": 2008,
-              "return_pct": -2.8042755739845826
-            },
-            {
-              "year": 2009,
-              "return_pct": 7.555604408891137
-            },
-            {
-              "year": 2010,
-              "return_pct": 5.473279097458161
-            },
-            {
-              "year": 2011,
-              "return_pct": 0.2468702989104843
-            },
-            {
-              "year": 2012,
-              "return_pct": 9.3098859315222
-            },
-            {
-              "year": 2013,
-              "return_pct": 16.702865435318337
-            },
-            {
-              "year": 2014,
-              "return_pct": 13.46379711767247
-            },
-            {
-              "year": 2015,
-              "return_pct": -6.815710906818639
-            },
-            {
-              "year": 2016,
-              "return_pct": 6.7820743915576465
-            },
-            {
-              "year": 2017,
-              "return_pct": 19.657104149331083
-            },
-            {
-              "year": 2018,
-              "return_pct": -7.4027137575117035
-            },
-            {
-              "year": 2019,
-              "return_pct": 15.914332526372622
-            },
-            {
-              "year": 2020,
-              "return_pct": 4.476942641242432
-            },
-            {
-              "year": 2021,
-              "return_pct": 28.72877118519348
-            },
-            {
-              "year": 2022,
-              "return_pct": -16.516063340313025
-            },
-            {
-              "year": 2023,
-              "return_pct": 9.705954210018097
-            },
-            {
-              "year": 2024,
-              "return_pct": 24.88648946849832
-            },
-            {
-              "year": 2025,
-              "return_pct": 17.40530921845691
-            }
-          ],
-          "daily_drawdown_pct": null,
-          "monthly_drawdown_pct": null,
-          "fresh_account_ending_balance": null,
-          "eligible_for_live_implementation": false,
-          "rolling_five_years": {
-            "SPY": {
-              "better": 1,
-              "same": 0,
-              "worse": 13,
-              "observations": 14
-            },
-            "QQQ": {
-              "better": 0,
-              "same": 0,
-              "worse": 14,
-              "observations": 14
-            }
-          },
-          "historical_eras": [
-            {
-              "start": 2008,
-              "end": 2017,
-              "spy": {
-                "better": 1,
-                "same": 1,
-                "worse": 8,
-                "observations": 10
-              },
-              "qqq": {
-                "better": 1,
-                "same": 0,
-                "worse": 9,
-                "observations": 10
-              }
-            },
-            {
-              "start": 2018,
-              "end": 2025,
-              "spy": {
-                "better": 1,
-                "same": 2,
-                "worse": 5,
-                "observations": 8
-              },
-              "qqq": {
-                "better": 2,
-                "same": 0,
-                "worse": 6,
-                "observations": 8
-              }
-            }
-          ]
-        },
-        {
-          "name": "Sector momentum rotation",
-          "family": "Published ETF adaptations",
-          "source": "published-suite-v1",
-          "source_sha256": "ea183ae6e47530a33f4c384ec2426fa8c7e1e9720edd13e1759128422f3ec602",
-          "execution": "Month-end signals; next first-session open; zero-yield cash; ETF adaptation, not exact paper replication",
-          "id": "sector",
-          "start_year": 2008,
-          "end_year": 2025,
-          "years": 18,
-          "geometric_annual_return_pct": 8.183592208490698,
-          "median_year_pct": 9.738414659504869,
-          "mean_year_pct": 9.295592403937869,
-          "best_year_pct": 37.21373695370529,
-          "worst_year_pct": -34.0977786290818,
-          "positive_years": 15,
-          "spy": {
-            "better": 7,
-            "same": 0,
-            "worse": 11,
-            "observations": 18
-          },
-          "qqq": {
-            "better": 5,
-            "same": 0,
-            "worse": 13,
-            "observations": 18
-          },
-          "ahead_of_both_years": 5,
-          "median_gap_spy_pp": -6.103309246311794,
-          "median_gap_qqq_pp": -11.080351834164183,
-          "without_best_year_geometric_pct": 6.681393683598391,
-          "annual": [
-            {
-              "year": 2008,
-              "return_pct": -34.0977786290818
-            },
-            {
-              "year": 2009,
-              "return_pct": 15.864766603185231
-            },
-            {
-              "year": 2010,
-              "return_pct": 10.563109943175597
-            },
-            {
-              "year": 2011,
-              "return_pct": 6.411648455207897
-            },
-            {
-              "year": 2012,
-              "return_pct": 4.690740890814005
-            },
-            {
-              "year": 2013,
-              "return_pct": 37.21373695370529
-            },
-            {
-              "year": 2014,
-              "return_pct": 6.631138737546838
-            },
-            {
-              "year": 2015,
-              "return_pct": -4.1396750736879095
-            },
-            {
-              "year": 2016,
-              "return_pct": 15.764607052811197
-            },
-            {
-              "year": 2017,
-              "return_pct": 14.416983317887277
-            },
-            {
-              "year": 2018,
-              "return_pct": -2.31907862570494
-            },
-            {
-              "year": 2019,
-              "return_pct": 19.92849645269519
-            },
-            {
-              "year": 2020,
-              "return_pct": 27.34193878125779
-            },
-            {
-              "year": 2021,
-              "return_pct": 19.118784145839918
-            },
-            {
-              "year": 2022,
-              "return_pct": 0.30829350168031233
-            },
-            {
-              "year": 2023,
-              "return_pct": 8.91371937583414
-            },
-            {
-              "year": 2024,
-              "return_pct": 15.967807801340639
-            },
-            {
-              "year": 2025,
-              "return_pct": 4.741423586375015
-            }
-          ],
-          "daily_drawdown_pct": null,
-          "monthly_drawdown_pct": null,
-          "fresh_account_ending_balance": null,
-          "eligible_for_live_implementation": false,
-          "rolling_five_years": {
-            "SPY": {
-              "better": 1,
-              "same": 0,
-              "worse": 13,
-              "observations": 14
-            },
-            "QQQ": {
-              "better": 1,
-              "same": 0,
-              "worse": 13,
-              "observations": 14
-            }
-          },
-          "historical_eras": [
-            {
-              "start": 2008,
-              "end": 2017,
-              "spy": {
-                "better": 4,
-                "same": 0,
-                "worse": 6,
-                "observations": 10
-              },
-              "qqq": {
-                "better": 4,
-                "same": 0,
-                "worse": 6,
-                "observations": 10
-              }
-            },
-            {
-              "start": 2018,
-              "end": 2025,
-              "spy": {
-                "better": 3,
-                "same": 0,
-                "worse": 5,
-                "observations": 8
-              },
-              "qqq": {
-                "better": 1,
-                "same": 0,
-                "worse": 7,
-                "observations": 8
-              }
-            }
-          ]
-        },
-        {
-          "name": "Volatility-managed equity",
-          "family": "Published ETF adaptations",
-          "source": "published-suite-v1",
-          "source_sha256": "ea183ae6e47530a33f4c384ec2426fa8c7e1e9720edd13e1759128422f3ec602",
-          "execution": "Month-end signals; next first-session open; zero-yield cash; ETF adaptation, not exact paper replication",
-          "id": "volatility",
-          "start_year": 2008,
-          "end_year": 2025,
-          "years": 18,
-          "geometric_annual_return_pct": 6.533710132914106,
-          "median_year_pct": 7.9279437460014535,
-          "mean_year_pct": 6.862102978531228,
-          "best_year_pct": 21.626018028696127,
-          "worst_year_pct": -8.206037873059124,
-          "positive_years": 14,
-          "spy": {
-            "better": 3,
-            "same": 0,
-            "worse": 15,
-            "observations": 18
-          },
-          "qqq": {
-            "better": 4,
-            "same": 0,
-            "worse": 14,
-            "observations": 18
-          },
-          "ahead_of_both_years": 3,
-          "median_gap_spy_pp": -7.0083724679666775,
-          "median_gap_qqq_pp": -11.309056336977307,
-          "without_best_year_geometric_pct": 5.706666950725059,
-          "annual": [
-            {
-              "year": 2008,
-              "return_pct": -8.206037873059124
-            },
-            {
-              "year": 2009,
-              "return_pct": 6.432792687094713
-            },
-            {
-              "year": 2010,
-              "return_pct": 4.112323238498128
-            },
-            {
-              "year": 2011,
-              "return_pct": 1.7228642895334545
-            },
-            {
-              "year": 2012,
-              "return_pct": 11.364633425333448
-            },
-            {
-              "year": 2013,
-              "return_pct": 20.11614295244437
-            },
-            {
-              "year": 2014,
-              "return_pct": 8.09380668526929
-            },
-            {
-              "year": 2015,
-              "return_pct": -4.598885633921535
-            },
-            {
-              "year": 2016,
-              "return_pct": 7.762080806733618
-            },
-            {
-              "year": 2017,
-              "return_pct": 21.626018028696127
-            },
-            {
-              "year": 2018,
-              "return_pct": 0.8795208917705688
-            },
-            {
-              "year": 2019,
-              "return_pct": 9.141637016738535
-            },
-            {
-              "year": 2020,
-              "return_pct": -1.9829101855070697
-            },
-            {
-              "year": 2021,
-              "return_pct": 13.513418443876525
-            },
-            {
-              "year": 2022,
-              "return_pct": -5.135201838416648
-            },
-            {
-              "year": 2023,
-              "return_pct": 12.730719157079907
-            },
-            {
-              "year": 2024,
-              "return_pct": 16.702915205296588
-            },
-            {
-              "year": 2025,
-              "return_pct": 9.242016316101198
-            }
-          ],
-          "daily_drawdown_pct": null,
-          "monthly_drawdown_pct": null,
-          "fresh_account_ending_balance": null,
-          "eligible_for_live_implementation": false,
-          "rolling_five_years": {
-            "SPY": {
-              "better": 1,
-              "same": 0,
-              "worse": 13,
-              "observations": 14
-            },
-            "QQQ": {
-              "better": 0,
-              "same": 0,
-              "worse": 14,
-              "observations": 14
-            }
-          },
-          "historical_eras": [
-            {
-              "start": 2008,
-              "end": 2017,
-              "spy": {
-                "better": 1,
-                "same": 0,
-                "worse": 9,
-                "observations": 10
-              },
-              "qqq": {
-                "better": 2,
-                "same": 0,
-                "worse": 8,
-                "observations": 10
-              }
-            },
-            {
-              "start": 2018,
-              "end": 2025,
-              "spy": {
-                "better": 2,
-                "same": 0,
-                "worse": 6,
-                "observations": 8
-              },
-              "qqq": {
-                "better": 2,
-                "same": 0,
-                "worse": 6,
-                "observations": 8
-              }
-            }
-          ]
-        },
-        {
-          "name": "Equal risk contribution",
-          "family": "Published ETF adaptations",
-          "source": "published-suite-v1",
-          "source_sha256": "ea183ae6e47530a33f4c384ec2426fa8c7e1e9720edd13e1759128422f3ec602",
-          "execution": "Month-end signals; next first-session open; zero-yield cash; ETF adaptation, not exact paper replication",
-          "id": "risk_parity",
-          "start_year": 2008,
-          "end_year": 2025,
-          "years": 18,
-          "geometric_annual_return_pct": 3.97322856353326,
-          "median_year_pct": 5.151007832974064,
-          "mean_year_pct": 4.173433650209424,
-          "best_year_pct": 13.430386981504917,
-          "worst_year_pct": -12.994185732571783,
-          "positive_years": 14,
-          "spy": {
-            "better": 4,
-            "same": 0,
-            "worse": 14,
-            "observations": 18
-          },
-          "qqq": {
-            "better": 3,
-            "same": 0,
-            "worse": 15,
-            "observations": 18
-          },
-          "ahead_of_both_years": 3,
-          "median_gap_spy_pp": -9.970425377433667,
-          "median_gap_qqq_pp": -14.83862592676079,
-          "without_best_year_geometric_pct": 3.4421495428852644,
-          "annual": [
-            {
-              "year": 2008,
-              "return_pct": -1.8739318576318165
-            },
-            {
-              "year": 2009,
-              "return_pct": 3.8194266477000083
-            },
-            {
-              "year": 2010,
-              "return_pct": 11.711758520365766
-            },
-            {
-              "year": 2011,
-              "return_pct": 9.027293730391994
-            },
-            {
-              "year": 2012,
-              "return_pct": 6.97974329621156
-            },
-            {
-              "year": 2013,
-              "return_pct": 2.2184272392118176
-            },
-            {
-              "year": 2014,
-              "return_pct": 2.533501365658153
-            },
-            {
-              "year": 2015,
-              "return_pct": -3.593447231880831
-            },
-            {
-              "year": 2016,
-              "return_pct": 5.107221492989722
-            },
-            {
-              "year": 2017,
-              "return_pct": 9.159429312967893
-            },
-            {
-              "year": 2018,
-              "return_pct": -2.469836368510392
-            },
-            {
-              "year": 2019,
-              "return_pct": 13.430386981504917
-            },
-            {
-              "year": 2020,
-              "return_pct": 0.8118599911882463
-            },
-            {
-              "year": 2021,
-              "return_pct": 8.863211761010415
-            },
-            {
-              "year": 2022,
-              "return_pct": -12.994185732571783
-            },
-            {
-              "year": 2023,
-              "return_pct": 7.382328996497112
-            },
-            {
-              "year": 2024,
-              "return_pct": 5.194794172958406
-            },
-            {
-              "year": 2025,
-              "return_pct": 9.813823385708442
-            }
-          ],
-          "daily_drawdown_pct": null,
-          "monthly_drawdown_pct": null,
-          "fresh_account_ending_balance": null,
-          "eligible_for_live_implementation": false,
-          "rolling_five_years": {
-            "SPY": {
-              "better": 1,
-              "same": 0,
-              "worse": 13,
-              "observations": 14
-            },
-            "QQQ": {
-              "better": 1,
-              "same": 0,
-              "worse": 13,
-              "observations": 14
-            }
-          },
-          "historical_eras": [
-            {
-              "start": 2008,
-              "end": 2017,
-              "spy": {
-                "better": 2,
-                "same": 0,
-                "worse": 8,
-                "observations": 10
-              },
-              "qqq": {
-                "better": 2,
-                "same": 0,
-                "worse": 8,
-                "observations": 10
-              }
-            },
-            {
-              "start": 2018,
-              "end": 2025,
-              "spy": {
-                "better": 2,
-                "same": 0,
-                "worse": 6,
-                "observations": 8
-              },
-              "qqq": {
-                "better": 1,
-                "same": 0,
-                "worse": 7,
-                "observations": 8
-              }
-            }
-          ]
         }
       ],
       "unavailable": [
         "TQQQ",
-        "SPXL"
+        "SPXL",
+        "faber",
+        "dual",
+        "sector",
+        "volatility",
+        "risk_parity"
       ]
     },
     {
-      "start_year": 2000,
+      "start_year": 2001,
       "end_year": 2025,
       "results": [
         {
@@ -6456,36 +5667,32 @@
           "source_sha256": "5a188467bafa5b540f05c66f71f090260d0f33d56e9bbfe79090b639b570e461",
           "execution": "Monthly author-history return portfolio; not an executable stock list",
           "id": "momentum",
-          "start_year": 2000,
+          "start_year": 2001,
           "end_year": 2025,
-          "years": 26,
-          "geometric_annual_return_pct": 9.562503040059035,
-          "median_year_pct": 8.718328362766346,
-          "mean_year_pct": 11.883609978696684,
+          "years": 25,
+          "geometric_annual_return_pct": 11.082010553658428,
+          "median_year_pct": 9.688261333819725,
+          "mean_year_pct": 13.253127242407402,
           "best_year_pct": 59.10765271911305,
           "worst_year_pct": -39.47166634050958,
           "positive_years": 18,
           "spy": {
             "better": 14,
             "same": 0,
-            "worse": 12,
-            "observations": 26
+            "worse": 11,
+            "observations": 25
           },
           "qqq": {
-            "better": 10,
+            "better": 9,
             "same": 0,
             "worse": 16,
-            "observations": 26
+            "observations": 25
           },
           "ahead_of_both_years": 8,
-          "median_gap_spy_pp": 3.0625137221994727,
-          "median_gap_qqq_pp": -1.0531124267359497,
-          "without_best_year_geometric_pct": 7.9395940908381535,
+          "median_gap_spy_pp": 4.202269773053768,
+          "median_gap_qqq_pp": -1.3330378443245081,
+          "without_best_year_geometric_pct": 9.43135061879481,
           "annual": [
-            {
-              "year": 2000,
-              "return_pct": -22.35432161407124
-            },
             {
               "year": 2001,
               "return_pct": -6.295468627072609
@@ -6593,33 +5800,33 @@
           "eligible_for_live_implementation": false,
           "rolling_five_years": {
             "SPY": {
-              "better": 16,
+              "better": 15,
               "same": 0,
               "worse": 6,
-              "observations": 22
+              "observations": 21
             },
             "QQQ": {
-              "better": 5,
+              "better": 4,
               "same": 0,
               "worse": 17,
-              "observations": 22
+              "observations": 21
             }
           },
           "historical_eras": [
             {
-              "start": 2000,
+              "start": 2001,
               "end": 2017,
               "spy": {
                 "better": 10,
                 "same": 0,
-                "worse": 8,
-                "observations": 18
+                "worse": 7,
+                "observations": 17
               },
               "qqq": {
-                "better": 8,
+                "better": 7,
                 "same": 0,
                 "worse": 10,
-                "observations": 18
+                "observations": 17
               }
             },
             {
@@ -6647,36 +5854,32 @@
           "source_sha256": "5a188467bafa5b540f05c66f71f090260d0f33d56e9bbfe79090b639b570e461",
           "execution": "Monthly author-history return portfolio; not an executable stock list",
           "id": "broader",
-          "start_year": 2000,
+          "start_year": 2001,
           "end_year": 2025,
-          "years": 26,
-          "geometric_annual_return_pct": 8.84997691415137,
-          "median_year_pct": 12.822107665726845,
-          "mean_year_pct": 10.422409741788126,
+          "years": 25,
+          "geometric_annual_return_pct": 9.927831223625594,
+          "median_year_pct": 12.979430829861748,
+          "mean_year_pct": 11.435965890388083,
           "best_year_pct": 38.25851993042595,
           "worst_year_pct": -38.92197130411246,
           "positive_years": 20,
           "spy": {
             "better": 14,
             "same": 0,
-            "worse": 12,
-            "observations": 26
+            "worse": 11,
+            "observations": 25
           },
           "qqq": {
-            "better": 13,
+            "better": 12,
             "same": 0,
             "worse": 13,
-            "observations": 26
+            "observations": 25
           },
           "ahead_of_both_years": 9,
-          "median_gap_spy_pp": 2.114511437277634,
-          "median_gap_qqq_pp": -0.1573874958239676,
-          "without_best_year_geometric_pct": 7.813662308076008,
+          "median_gap_spy_pp": 2.4518456433727085,
+          "median_gap_qqq_pp": -0.34509561746545003,
+          "without_best_year_geometric_pct": 8.882558263614282,
           "annual": [
-            {
-              "year": 2000,
-              "return_pct": -14.916493973210908
-            },
             {
               "year": 2001,
               "return_pct": -7.559975322076995
@@ -6784,33 +5987,33 @@
           "eligible_for_live_implementation": false,
           "rolling_five_years": {
             "SPY": {
-              "better": 13,
+              "better": 12,
               "same": 0,
               "worse": 9,
-              "observations": 22
+              "observations": 21
             },
             "QQQ": {
-              "better": 5,
+              "better": 4,
               "same": 0,
               "worse": 17,
-              "observations": 22
+              "observations": 21
             }
           },
           "historical_eras": [
             {
-              "start": 2000,
+              "start": 2001,
               "end": 2017,
               "spy": {
                 "better": 10,
                 "same": 0,
-                "worse": 8,
-                "observations": 18
+                "worse": 7,
+                "observations": 17
               },
               "qqq": {
-                "better": 10,
+                "better": 9,
                 "same": 0,
                 "worse": 8,
-                "observations": 18
+                "observations": 17
               }
             },
             {
@@ -6838,36 +6041,32 @@
           "source_sha256": "5a188467bafa5b540f05c66f71f090260d0f33d56e9bbfe79090b639b570e461",
           "execution": "Monthly author-history return portfolio; not an executable stock list",
           "id": "quality_blend",
-          "start_year": 2000,
+          "start_year": 2001,
           "end_year": 2025,
-          "years": 26,
-          "geometric_annual_return_pct": 9.157112432832925,
-          "median_year_pct": 11.289242027608026,
-          "mean_year_pct": 10.693144890391485,
+          "years": 25,
+          "geometric_annual_return_pct": 10.379490356794951,
+          "median_year_pct": 12.190661610804465,
+          "mean_year_pct": 11.815627773192976,
           "best_year_pct": 37.93368379389521,
           "worst_year_pct": -34.690085479399755,
           "positive_years": 20,
           "spy": {
             "better": 17,
             "same": 0,
-            "worse": 9,
-            "observations": 26
+            "worse": 8,
+            "observations": 25
           },
           "qqq": {
-            "better": 9,
+            "better": 8,
             "same": 0,
             "worse": 17,
-            "observations": 26
+            "observations": 25
           },
           "ahead_of_both_years": 6,
-          "median_gap_spy_pp": 2.289481904823332,
-          "median_gap_qqq_pp": -1.8829914420741662,
-          "without_best_year_geometric_pct": 8.140234441466054,
+          "median_gap_spy_pp": 2.3099601202975393,
+          "median_gap_qqq_pp": -2.0218750750393255,
+          "without_best_year_geometric_pct": 9.35932053639361,
           "annual": [
-            {
-              "year": 2000,
-              "return_pct": -17.368927179645766
-            },
             {
               "year": 2001,
               "return_pct": -7.382939251075293
@@ -6975,33 +6174,33 @@
           "eligible_for_live_implementation": false,
           "rolling_five_years": {
             "SPY": {
-              "better": 18,
+              "better": 17,
               "same": 0,
               "worse": 4,
-              "observations": 22
+              "observations": 21
             },
             "QQQ": {
-              "better": 4,
+              "better": 3,
               "same": 0,
               "worse": 18,
-              "observations": 22
+              "observations": 21
             }
           },
           "historical_eras": [
             {
-              "start": 2000,
+              "start": 2001,
               "end": 2017,
               "spy": {
                 "better": 12,
                 "same": 0,
-                "worse": 6,
-                "observations": 18
+                "worse": 5,
+                "observations": 17
               },
               "qqq": {
-                "better": 7,
+                "better": 6,
                 "same": 0,
                 "worse": 11,
-                "observations": 18
+                "observations": 17
               }
             },
             {
@@ -7029,36 +6228,32 @@
           "source_sha256": "5a188467bafa5b540f05c66f71f090260d0f33d56e9bbfe79090b639b570e461",
           "execution": "Monthly author-history return portfolio; not an executable stock list",
           "id": "market_blend",
-          "start_year": 2000,
+          "start_year": 2001,
           "end_year": 2025,
-          "years": 26,
-          "geometric_annual_return_pct": 9.145450775953169,
-          "median_year_pct": 12.041784556696022,
-          "mean_year_pct": 10.953080017191402,
+          "years": 25,
+          "geometric_annual_return_pct": 10.304568837126116,
+          "median_year_pct": 12.336687293669302,
+          "mean_year_pct": 12.038701050083523,
           "best_year_pct": 41.41380518015452,
           "worst_year_pct": -37.804705661895255,
           "positive_years": 19,
           "spy": {
             "better": 14,
             "same": 0,
-            "worse": 12,
-            "observations": 26
+            "worse": 11,
+            "observations": 25
           },
           "qqq": {
-            "better": 11,
+            "better": 10,
             "same": 0,
             "worse": 15,
-            "observations": 26
+            "observations": 25
           },
           "ahead_of_both_years": 7,
-          "median_gap_spy_pp": 1.6356668624624697,
-          "median_gap_qqq_pp": -1.646843082085403,
-          "without_best_year_geometric_pct": 8.020502210477098,
+          "median_gap_spy_pp": 2.0710835865413553,
+          "median_gap_qqq_pp": -2.371663453906381,
+          "without_best_year_geometric_pct": 9.168599426456181,
           "annual": [
-            {
-              "year": 2000,
-              "return_pct": -16.1874458051116
-            },
             {
               "year": 2001,
               "return_pct": -8.565032586927979
@@ -7166,33 +6361,33 @@
           "eligible_for_live_implementation": false,
           "rolling_five_years": {
             "SPY": {
-              "better": 17,
+              "better": 16,
               "same": 0,
               "worse": 5,
-              "observations": 22
+              "observations": 21
             },
             "QQQ": {
-              "better": 4,
+              "better": 3,
               "same": 0,
               "worse": 18,
-              "observations": 22
+              "observations": 21
             }
           },
           "historical_eras": [
             {
-              "start": 2000,
+              "start": 2001,
               "end": 2017,
               "spy": {
                 "better": 10,
                 "same": 0,
-                "worse": 8,
-                "observations": 18
+                "worse": 7,
+                "observations": 17
               },
               "qqq": {
-                "better": 9,
+                "better": 8,
                 "same": 0,
                 "worse": 9,
-                "observations": 18
+                "observations": 17
               }
             },
             {
@@ -7220,36 +6415,32 @@
           "source_sha256": "5a188467bafa5b540f05c66f71f090260d0f33d56e9bbfe79090b639b570e461",
           "execution": "Monthly author-history return portfolio; not an executable stock list",
           "id": "trend",
-          "start_year": 2000,
+          "start_year": 2001,
           "end_year": 2025,
-          "years": 26,
-          "geometric_annual_return_pct": 6.448543681009911,
-          "median_year_pct": 5.531407455042925,
-          "mean_year_pct": 8.17414045468195,
+          "years": 25,
+          "geometric_annual_return_pct": 8.045891225725498,
+          "median_year_pct": 5.7028149100858405,
+          "mean_year_pct": 9.566928335092044,
           "best_year_pct": 59.10765271911305,
-          "worst_year_pct": -26.645556555570373,
+          "worst_year_pct": -23.347843838439207,
           "positive_years": 15,
           "spy": {
             "better": 14,
             "same": 0,
-            "worse": 12,
-            "observations": 26
+            "worse": 11,
+            "observations": 25
           },
           "qqq": {
-            "better": 9,
+            "better": 8,
             "same": 0,
             "worse": 17,
-            "observations": 26
+            "observations": 25
           },
           "ahead_of_both_years": 8,
-          "median_gap_spy_pp": 2.4263823359500876,
-          "median_gap_qqq_pp": -6.113109560107855,
-          "without_best_year_geometric_pct": 4.750877673855736,
+          "median_gap_spy_pp": 4.202269773053768,
+          "median_gap_qqq_pp": -6.281279191156418,
+          "without_best_year_geometric_pct": 6.317512188725871,
           "annual": [
-            {
-              "year": 2000,
-              "return_pct": -26.645556555570373
-            },
             {
               "year": 2001,
               "return_pct": 0.0
@@ -7359,31 +6550,31 @@
             "SPY": {
               "better": 7,
               "same": 0,
-              "worse": 15,
-              "observations": 22
+              "worse": 14,
+              "observations": 21
             },
             "QQQ": {
-              "better": 5,
+              "better": 4,
               "same": 0,
               "worse": 17,
-              "observations": 22
+              "observations": 21
             }
           },
           "historical_eras": [
             {
-              "start": 2000,
+              "start": 2001,
               "end": 2017,
               "spy": {
                 "better": 9,
                 "same": 0,
-                "worse": 9,
-                "observations": 18
+                "worse": 8,
+                "observations": 17
               },
               "qqq": {
-                "better": 7,
+                "better": 6,
                 "same": 0,
                 "worse": 11,
-                "observations": 18
+                "observations": 17
               }
             },
             {
@@ -7411,36 +6602,32 @@
           "source_sha256": "5a188467bafa5b540f05c66f71f090260d0f33d56e9bbfe79090b639b570e461",
           "execution": "Monthly author-history return portfolio; not an executable stock list",
           "id": "SPY",
-          "start_year": 2000,
+          "start_year": 2001,
           "end_year": 2025,
-          "years": 26,
-          "geometric_annual_return_pct": 7.985349388425411,
-          "median_year_pct": 14.25994345715873,
-          "mean_year_pct": 9.582430352012501,
+          "years": 25,
+          "geometric_annual_return_pct": 8.762679861348932,
+          "median_year_pct": 15.056089796645011,
+          "mean_year_pct": 10.35538611711007,
           "best_year_pct": 32.307817367527505,
           "worst_year_pct": -36.79498920771639,
           "positive_years": 20,
           "spy": {
             "better": 0,
-            "same": 26,
+            "same": 25,
             "worse": 0,
-            "observations": 26
+            "observations": 25
           },
           "qqq": {
-            "better": 10,
+            "better": 9,
             "same": 0,
             "worse": 16,
-            "observations": 26
+            "observations": 25
           },
           "ahead_of_both_years": 0,
           "median_gap_spy_pp": 0.0,
-          "median_gap_qqq_pp": -2.5878890965455916,
-          "without_best_year_geometric_pct": 7.111477763682483,
+          "median_gap_qqq_pp": -3.053505344443174,
+          "without_best_year_geometric_pct": 7.87823515999051,
           "annual": [
-            {
-              "year": 2000,
-              "return_pct": -9.741463775426695
-            },
             {
               "year": 2001,
               "return_pct": -11.758545103930828
@@ -7549,32 +6736,32 @@
           "rolling_five_years": {
             "SPY": {
               "better": 0,
-              "same": 22,
+              "same": 21,
               "worse": 0,
-              "observations": 22
+              "observations": 21
             },
             "QQQ": {
-              "better": 4,
+              "better": 3,
               "same": 0,
               "worse": 18,
-              "observations": 22
+              "observations": 21
             }
           },
           "historical_eras": [
             {
-              "start": 2000,
+              "start": 2001,
               "end": 2017,
               "spy": {
                 "better": 0,
-                "same": 18,
+                "same": 17,
                 "worse": 0,
-                "observations": 18
+                "observations": 17
               },
               "qqq": {
-                "better": 8,
+                "better": 7,
                 "same": 0,
                 "worse": 10,
-                "observations": 18
+                "observations": 17
               }
             },
             {
@@ -7602,36 +6789,32 @@
           "source_sha256": "5a188467bafa5b540f05c66f71f090260d0f33d56e9bbfe79090b639b570e461",
           "execution": "Monthly author-history return portfolio; not an executable stock list",
           "id": "QQQ",
-          "start_year": 2000,
+          "start_year": 2001,
           "end_year": 2025,
-          "years": 26,
-          "geometric_annual_return_pct": 8.30533597380738,
-          "median_year_pct": 18.57029114470511,
-          "mean_year_pct": 12.465742382558346,
+          "years": 25,
+          "geometric_annual_return_pct": 10.61649050375799,
+          "median_year_pct": 19.02801114169761,
+          "mean_year_pct": 14.408969652227167,
           "best_year_pct": 54.85560601828319,
           "worst_year_pct": -41.72715092253677,
           "positive_years": 20,
           "spy": {
             "better": 16,
             "same": 0,
-            "worse": 10,
-            "observations": 26
+            "worse": 9,
+            "observations": 25
           },
           "qqq": {
             "better": 0,
-            "same": 26,
+            "same": 25,
             "worse": 0,
-            "observations": 26
+            "observations": 25
           },
           "ahead_of_both_years": 0,
-          "median_gap_spy_pp": 2.5878890965455916,
+          "median_gap_spy_pp": 3.053505344443174,
           "median_gap_qqq_pp": 0.0,
-          "without_best_year_geometric_pct": 6.767425537642624,
+          "without_best_year_geometric_pct": 9.076722918435953,
           "annual": [
-            {
-              "year": 2000,
-              "return_pct": -36.1149393591622
-            },
             {
               "year": 2001,
               "return_pct": -33.34474796159221
@@ -7741,31 +6924,31 @@
             "SPY": {
               "better": 18,
               "same": 0,
-              "worse": 4,
-              "observations": 22
+              "worse": 3,
+              "observations": 21
             },
             "QQQ": {
               "better": 0,
-              "same": 22,
+              "same": 21,
               "worse": 0,
-              "observations": 22
+              "observations": 21
             }
           },
           "historical_eras": [
             {
-              "start": 2000,
+              "start": 2001,
               "end": 2017,
               "spy": {
                 "better": 10,
                 "same": 0,
-                "worse": 8,
-                "observations": 18
+                "worse": 7,
+                "observations": 17
               },
               "qqq": {
                 "better": 0,
-                "same": 18,
+                "same": 17,
                 "worse": 0,
-                "observations": 18
+                "observations": 17
               }
             },
             {
@@ -7793,36 +6976,32 @@
           "source_sha256": "1b8f540c59e092379953968fa24e2d5d48e64f96ff414f6069fe42faa982f052",
           "execution": "Legacy continuing-account January-close rebalance; NOT a new fresh-cash account at each window",
           "id": "top1",
-          "start_year": 2000,
+          "start_year": 2001,
           "end_year": 2025,
-          "years": 26,
-          "geometric_annual_return_pct": 13.297384552198599,
-          "median_year_pct": 14.7375568371244,
-          "mean_year_pct": 25.506855190144297,
+          "years": 25,
+          "geometric_annual_return_pct": 16.18612080948243,
+          "median_year_pct": 19.764830307126125,
+          "mean_year_pct": 28.11210963490422,
           "best_year_pct": 134.38376404463693,
           "worst_year_pct": -68.37602298323151,
           "positive_years": 16,
           "spy": {
             "better": 14,
             "same": 0,
-            "worse": 12,
-            "observations": 26
+            "worse": 11,
+            "observations": 25
           },
           "qqq": {
             "better": 14,
             "same": 0,
-            "worse": 12,
-            "observations": 26
+            "worse": 11,
+            "observations": 25
           },
           "ahead_of_both_years": 13,
-          "median_gap_spy_pp": 2.505410771474599,
-          "median_gap_qqq_pp": 7.037861367887999,
-          "without_best_year_geometric_pct": 10.0503881793389,
+          "median_gap_spy_pp": 4.7035182548447985,
+          "median_gap_qqq_pp": 11.463336071494457,
+          "without_best_year_geometric_pct": 12.837996257385997,
           "annual": [
-            {
-              "year": 2000,
-              "return_pct": -39.62450592885376
-            },
             {
               "year": 2001,
               "return_pct": -58.40222664327646
@@ -7932,31 +7111,31 @@
             "SPY": {
               "better": 14,
               "same": 0,
-              "worse": 8,
-              "observations": 22
+              "worse": 7,
+              "observations": 21
             },
             "QQQ": {
               "better": 11,
               "same": 0,
-              "worse": 11,
-              "observations": 22
+              "worse": 10,
+              "observations": 21
             }
           },
           "historical_eras": [
             {
-              "start": 2000,
+              "start": 2001,
               "end": 2017,
               "spy": {
                 "better": 7,
                 "same": 0,
-                "worse": 11,
-                "observations": 18
+                "worse": 10,
+                "observations": 17
               },
               "qqq": {
                 "better": 7,
                 "same": 0,
-                "worse": 11,
-                "observations": 18
+                "worse": 10,
+                "observations": 17
               }
             },
             {
@@ -7984,36 +7163,32 @@
           "source_sha256": "1b8f540c59e092379953968fa24e2d5d48e64f96ff414f6069fe42faa982f052",
           "execution": "Legacy continuing-account January-close rebalance; NOT a new fresh-cash account at each window",
           "id": "top3",
-          "start_year": 2000,
+          "start_year": 2001,
           "end_year": 2025,
-          "years": 26,
-          "geometric_annual_return_pct": 16.686632312882832,
-          "median_year_pct": 17.916093694675006,
-          "mean_year_pct": 22.378994243228018,
+          "years": 25,
+          "geometric_annual_return_pct": 17.341205536749847,
+          "median_year_pct": 19.51152215355183,
+          "mean_year_pct": 23.215845114117613,
           "best_year_pct": 79.87728888196163,
           "worst_year_pct": -56.32627235117425,
-          "positive_years": 21,
+          "positive_years": 20,
           "spy": {
-            "better": 16,
+            "better": 15,
             "same": 0,
             "worse": 10,
-            "observations": 26
+            "observations": 25
           },
           "qqq": {
-            "better": 16,
+            "better": 15,
             "same": 0,
             "worse": 10,
-            "observations": 26
+            "observations": 25
           },
-          "ahead_of_both_years": 15,
-          "median_gap_spy_pp": 12.632299940394905,
-          "median_gap_qqq_pp": 12.338786484702903,
-          "without_best_year_geometric_pct": 14.684017090710167,
+          "ahead_of_both_years": 14,
+          "median_gap_spy_pp": 14.065413634375059,
+          "median_gap_qqq_pp": 12.005037759405337,
+          "without_best_year_geometric_pct": 15.271064717256145,
           "annual": [
-            {
-              "year": 2000,
-              "return_pct": 1.4577224709880543
-            },
             {
               "year": 2001,
               "return_pct": -42.66481789092613
@@ -8121,33 +7296,33 @@
           "eligible_for_live_implementation": false,
           "rolling_five_years": {
             "SPY": {
-              "better": 18,
-              "same": 0,
-              "worse": 4,
-              "observations": 22
-            },
-            "QQQ": {
               "better": 17,
               "same": 0,
+              "worse": 4,
+              "observations": 21
+            },
+            "QQQ": {
+              "better": 16,
+              "same": 0,
               "worse": 5,
-              "observations": 22
+              "observations": 21
             }
           },
           "historical_eras": [
             {
-              "start": 2000,
+              "start": 2001,
               "end": 2017,
               "spy": {
-                "better": 10,
+                "better": 9,
                 "same": 0,
                 "worse": 8,
-                "observations": 18
+                "observations": 17
               },
               "qqq": {
-                "better": 10,
+                "better": 9,
                 "same": 0,
                 "worse": 8,
-                "observations": 18
+                "observations": 17
               }
             },
             {
@@ -8175,36 +7350,32 @@
           "source_sha256": "1b8f540c59e092379953968fa24e2d5d48e64f96ff414f6069fe42faa982f052",
           "execution": "Legacy continuing-account January-close rebalance; NOT a new fresh-cash account at each window",
           "id": "top5",
-          "start_year": 2000,
+          "start_year": 2001,
           "end_year": 2025,
-          "years": 26,
-          "geometric_annual_return_pct": 12.16085883091127,
-          "median_year_pct": 17.107275039889636,
-          "mean_year_pct": 17.483603694379244,
+          "years": 25,
+          "geometric_annual_return_pct": 12.677802138136208,
+          "median_year_pct": 18.740442247215604,
+          "mean_year_pct": 18.18372789076588,
           "best_year_pct": 68.48513063533292,
           "worst_year_pct": -62.14188206823978,
           "positive_years": 20,
           "spy": {
-            "better": 16,
+            "better": 15,
             "same": 0,
             "worse": 10,
-            "observations": 26
+            "observations": 25
           },
           "qqq": {
-            "better": 16,
+            "better": 15,
             "same": 0,
             "worse": 10,
-            "observations": 26
+            "observations": 25
           },
-          "ahead_of_both_years": 16,
-          "median_gap_spy_pp": 8.219601781334305,
-          "median_gap_qqq_pp": 6.2878087800916695,
-          "without_best_year_geometric_pct": 10.350045348354975,
+          "ahead_of_both_years": 15,
+          "median_gap_spy_pp": 7.292431505910386,
+          "median_gap_qqq_pp": 5.551118352073125,
+          "without_best_year_geometric_pct": 10.804713038193281,
           "annual": [
-            {
-              "year": 2000,
-              "return_pct": -0.019501215286688
-            },
             {
               "year": 2001,
               "return_pct": -42.76528681859054
@@ -8314,31 +7485,31 @@
             "SPY": {
               "better": 16,
               "same": 0,
-              "worse": 6,
-              "observations": 22
+              "worse": 5,
+              "observations": 21
             },
             "QQQ": {
-              "better": 16,
+              "better": 15,
               "same": 0,
               "worse": 6,
-              "observations": 22
+              "observations": 21
             }
           },
           "historical_eras": [
             {
-              "start": 2000,
+              "start": 2001,
               "end": 2017,
               "spy": {
-                "better": 11,
+                "better": 10,
                 "same": 0,
                 "worse": 7,
-                "observations": 18
+                "observations": 17
               },
               "qqq": {
-                "better": 11,
+                "better": 10,
                 "same": 0,
                 "worse": 7,
-                "observations": 18
+                "observations": 17
               }
             },
             {
@@ -8366,36 +7537,32 @@
           "source_sha256": "37981465af7187721e63456a9d3346df4e3b1405dd44415428212cc870a835ac",
           "execution": "Monthly author-maintained portfolio; not an ETF or current app rule",
           "id": "market",
-          "start_year": 2000,
+          "start_year": 2001,
           "end_year": 2025,
-          "years": 26,
-          "geometric_annual_return_pct": 8.28255344157849,
-          "median_year_pct": 14.48560983720263,
-          "mean_year_pct": 9.972195224329447,
+          "years": 25,
+          "geometric_annual_return_pct": 9.164439045740046,
+          "median_year_pct": 15.398439680005694,
+          "mean_year_pct": 10.834767531741845,
           "best_year_pct": 35.15298465112644,
           "worst_year_pct": -36.65607845119463,
           "positive_years": 20,
           "spy": {
             "better": 16,
             "same": 0,
-            "worse": 10,
-            "observations": 26
+            "worse": 9,
+            "observations": 25
           },
           "qqq": {
-            "better": 9,
+            "better": 8,
             "same": 0,
             "worse": 17,
-            "observations": 26
+            "observations": 25
           },
           "ahead_of_both_years": 6,
-          "median_gap_spy_pp": 0.40156776268765526,
-          "median_gap_qqq_pp": -2.853354250216866,
-          "without_best_year_geometric_pct": 7.326706458581356,
+          "median_gap_spy_pp": 0.4458455647668025,
+          "median_gap_qqq_pp": -2.9747039789312035,
+          "without_best_year_geometric_pct": 8.197402610888904,
           "annual": [
-            {
-              "year": 2000,
-              "return_pct": -11.592112460980509
-            },
             {
               "year": 2001,
               "return_pct": -11.201399904333343
@@ -8503,33 +7670,33 @@
           "eligible_for_live_implementation": false,
           "rolling_five_years": {
             "SPY": {
-              "better": 15,
+              "better": 14,
               "same": 0,
               "worse": 7,
-              "observations": 22
+              "observations": 21
             },
             "QQQ": {
-              "better": 4,
+              "better": 3,
               "same": 0,
               "worse": 18,
-              "observations": 22
+              "observations": 21
             }
           },
           "historical_eras": [
             {
-              "start": 2000,
+              "start": 2001,
               "end": 2017,
               "spy": {
                 "better": 13,
                 "same": 0,
-                "worse": 5,
-                "observations": 18
+                "worse": 4,
+                "observations": 17
               },
               "qqq": {
-                "better": 8,
+                "better": 7,
                 "same": 0,
                 "worse": 10,
-                "observations": 18
+                "observations": 17
               }
             },
             {
@@ -8557,36 +7724,32 @@
           "source_sha256": "37981465af7187721e63456a9d3346df4e3b1405dd44415428212cc870a835ac",
           "execution": "Monthly author-maintained portfolio; not an ETF or current app rule",
           "id": "value",
-          "start_year": 2000,
+          "start_year": 2001,
           "end_year": 2025,
-          "years": 26,
-          "geometric_annual_return_pct": 9.063497501013163,
-          "median_year_pct": 16.35830419517749,
-          "mean_year_pct": 12.072341343277815,
+          "years": 25,
+          "geometric_annual_return_pct": 9.008950434649933,
+          "median_year_pct": 18.197575114772313,
+          "mean_year_pct": 12.137791773078,
           "best_year_pct": 56.9111852700851,
           "worst_year_pct": -47.65464438170001,
-          "positive_years": 19,
+          "positive_years": 18,
           "spy": {
-            "better": 13,
+            "better": 12,
             "same": 0,
             "worse": 13,
-            "observations": 26
+            "observations": 25
           },
           "qqq": {
-            "better": 13,
+            "better": 12,
             "same": 0,
             "worse": 13,
-            "observations": 26
+            "observations": 25
           },
-          "ahead_of_both_years": 13,
-          "median_gap_spy_pp": 1.8154563255524678,
-          "median_gap_qqq_pp": 0.7281529708421566,
-          "without_best_year_geometric_pct": 7.488113674147989,
+          "ahead_of_both_years": 12,
+          "median_gap_spy_pp": -1.859866113124319,
+          "median_gap_qqq_pp": -5.786230462230257,
+          "without_best_year_geometric_pct": 7.367004214631989,
           "annual": [
-            {
-              "year": 2000,
-              "return_pct": 10.43608059827319
-            },
             {
               "year": 2001,
               "return_pct": 18.624854798956946
@@ -8694,33 +7857,33 @@
           "eligible_for_live_implementation": false,
           "rolling_five_years": {
             "SPY": {
-              "better": 8,
-              "same": 0,
-              "worse": 14,
-              "observations": 22
-            },
-            "QQQ": {
               "better": 7,
               "same": 0,
+              "worse": 14,
+              "observations": 21
+            },
+            "QQQ": {
+              "better": 6,
+              "same": 0,
               "worse": 15,
-              "observations": 22
+              "observations": 21
             }
           },
           "historical_eras": [
             {
-              "start": 2000,
+              "start": 2001,
               "end": 2017,
               "spy": {
-                "better": 10,
+                "better": 9,
                 "same": 0,
                 "worse": 8,
-                "observations": 18
+                "observations": 17
               },
               "qqq": {
-                "better": 10,
+                "better": 9,
                 "same": 0,
                 "worse": 8,
-                "observations": 18
+                "observations": 17
               }
             },
             {
@@ -8748,36 +7911,32 @@
           "source_sha256": "37981465af7187721e63456a9d3346df4e3b1405dd44415428212cc870a835ac",
           "execution": "Monthly author-maintained portfolio; not an ETF or current app rule",
           "id": "small_value",
-          "start_year": 2000,
+          "start_year": 2001,
           "end_year": 2025,
-          "years": 26,
-          "geometric_annual_return_pct": 10.895537163666669,
-          "median_year_pct": 12.484356684022869,
-          "mean_year_pct": 12.890570105312625,
+          "years": 25,
+          "geometric_annual_return_pct": 10.392609014314225,
+          "median_year_pct": 12.44399309469495,
+          "mean_year_pct": 12.436542442884042,
           "best_year_pct": 64.05168199358194,
           "worst_year_pct": -33.752446212855226,
-          "positive_years": 19,
+          "positive_years": 18,
           "spy": {
-            "better": 15,
-            "same": 0,
-            "worse": 11,
-            "observations": 26
-          },
-          "qqq": {
             "better": 14,
             "same": 0,
-            "worse": 12,
-            "observations": 26
+            "worse": 11,
+            "observations": 25
           },
-          "ahead_of_both_years": 14,
-          "median_gap_spy_pp": 4.547177766105171,
-          "median_gap_qqq_pp": 4.72939353653511,
-          "without_best_year_geometric_pct": 9.172034602623413,
+          "qqq": {
+            "better": 13,
+            "same": 0,
+            "worse": 12,
+            "observations": 25
+          },
+          "ahead_of_both_years": 13,
+          "median_gap_spy_pp": 4.394927127038416,
+          "median_gap_qqq_pp": 3.395793038965511,
+          "without_best_year_geometric_pct": 8.585449997491711,
           "annual": [
-            {
-              "year": 2000,
-              "return_pct": 24.24126166602718
-            },
             {
               "year": 2001,
               "return_pct": 23.427169149409053
@@ -8885,33 +8044,33 @@
           "eligible_for_live_implementation": false,
           "rolling_five_years": {
             "SPY": {
-              "better": 10,
+              "better": 9,
               "same": 0,
               "worse": 12,
-              "observations": 22
+              "observations": 21
             },
             "QQQ": {
-              "better": 5,
+              "better": 4,
               "same": 0,
               "worse": 17,
-              "observations": 22
+              "observations": 21
             }
           },
           "historical_eras": [
             {
-              "start": 2000,
+              "start": 2001,
               "end": 2017,
               "spy": {
-                "better": 13,
-                "same": 0,
-                "worse": 5,
-                "observations": 18
-              },
-              "qqq": {
                 "better": 12,
                 "same": 0,
+                "worse": 5,
+                "observations": 17
+              },
+              "qqq": {
+                "better": 11,
+                "same": 0,
                 "worse": 6,
-                "observations": 18
+                "observations": 17
               }
             },
             {
@@ -8939,36 +8098,32 @@
           "source_sha256": "37981465af7187721e63456a9d3346df4e3b1405dd44415428212cc870a835ac",
           "execution": "Monthly author-maintained portfolio; not an ETF or current app rule",
           "id": "quality",
-          "start_year": 2000,
+          "start_year": 2001,
           "end_year": 2025,
-          "years": 26,
-          "geometric_annual_return_pct": 8.228597668049442,
-          "median_year_pct": 12.049179658725008,
-          "mean_year_pct": 9.499315055392549,
+          "years": 25,
+          "geometric_annual_return_pct": 9.239592916335692,
+          "median_year_pct": 13.751361217661785,
+          "mean_year_pct": 10.448048591693412,
           "best_year_pct": 34.38790160554517,
           "worst_year_pct": -30.06763403321251,
           "positive_years": 20,
           "spy": {
             "better": 12,
             "same": 0,
-            "worse": 14,
-            "observations": 26
+            "worse": 13,
+            "observations": 25
           },
           "qqq": {
-            "better": 9,
+            "better": 8,
             "same": 0,
             "worse": 17,
-            "observations": 26
+            "observations": 25
           },
           "ahead_of_both_years": 6,
-          "median_gap_spy_pp": -0.4316973027123647,
-          "median_gap_qqq_pp": -2.8970527583949703,
-          "without_best_year_geometric_pct": 7.295450017063687,
+          "median_gap_spy_pp": -0.22878812377951263,
+          "median_gap_qqq_pp": -3.0002650326373086,
+          "without_best_year_geometric_pct": 8.300609865604592,
           "annual": [
-            {
-              "year": 2000,
-              "return_pct": -14.219023352129035
-            },
             {
               "year": 2001,
               "return_pct": -9.165402901732179
@@ -9078,31 +8233,31 @@
             "SPY": {
               "better": 14,
               "same": 0,
-              "worse": 8,
-              "observations": 22
+              "worse": 7,
+              "observations": 21
             },
             "QQQ": {
-              "better": 5,
+              "better": 4,
               "same": 0,
               "worse": 17,
-              "observations": 22
+              "observations": 21
             }
           },
           "historical_eras": [
             {
-              "start": 2000,
+              "start": 2001,
               "end": 2017,
               "spy": {
                 "better": 9,
                 "same": 0,
-                "worse": 9,
-                "observations": 18
+                "worse": 8,
+                "observations": 17
               },
               "qqq": {
-                "better": 8,
+                "better": 7,
                 "same": 0,
                 "worse": 10,
-                "observations": 18
+                "observations": 17
               }
             },
             {
@@ -9130,36 +8285,32 @@
           "source_sha256": "37981465af7187721e63456a9d3346df4e3b1405dd44415428212cc870a835ac",
           "execution": "Monthly author-maintained portfolio; not an ETF or current app rule",
           "id": "investment",
-          "start_year": 2000,
+          "start_year": 2001,
           "end_year": 2025,
-          "years": 26,
-          "geometric_annual_return_pct": 10.171075559665365,
-          "median_year_pct": 15.122264965095244,
-          "mean_year_pct": 12.14049300530988,
+          "years": 25,
+          "geometric_annual_return_pct": 10.572084472101562,
+          "median_year_pct": 15.59046658486849,
+          "mean_year_pct": 12.60190961994257,
           "best_year_pct": 53.1324175151751,
           "worst_year_pct": -43.8953260842369,
-          "positive_years": 20,
+          "positive_years": 19,
           "spy": {
-            "better": 15,
+            "better": 14,
             "same": 0,
             "worse": 11,
-            "observations": 26
+            "observations": 25
           },
           "qqq": {
-            "better": 10,
+            "better": 9,
             "same": 0,
             "worse": 16,
-            "observations": 26
+            "observations": 25
           },
-          "ahead_of_both_years": 9,
-          "median_gap_spy_pp": 1.7902879250094488,
-          "median_gap_qqq_pp": -2.1511713116524174,
-          "without_best_year_geometric_pct": 8.729554184163547,
+          "ahead_of_both_years": 8,
+          "median_gap_spy_pp": 1.4172961975428287,
+          "median_gap_qqq_pp": -2.168175161700127,
+          "without_best_year_geometric_pct": 9.081958905216215,
           "annual": [
-            {
-              "year": 2000,
-              "return_pct": 0.6050776394927349
-            },
             {
               "year": 2001,
               "return_pct": 2.2341182137173066
@@ -9267,33 +8418,33 @@
           "eligible_for_live_implementation": false,
           "rolling_five_years": {
             "SPY": {
-              "better": 15,
+              "better": 14,
               "same": 0,
               "worse": 7,
-              "observations": 22
+              "observations": 21
             },
             "QQQ": {
-              "better": 6,
+              "better": 5,
               "same": 0,
               "worse": 16,
-              "observations": 22
+              "observations": 21
             }
           },
           "historical_eras": [
             {
-              "start": 2000,
+              "start": 2001,
               "end": 2017,
               "spy": {
-                "better": 12,
+                "better": 11,
                 "same": 0,
                 "worse": 6,
-                "observations": 18
+                "observations": 17
               },
               "qqq": {
-                "better": 8,
+                "better": 7,
                 "same": 0,
                 "worse": 10,
-                "observations": 18
+                "observations": 17
               }
             },
             {

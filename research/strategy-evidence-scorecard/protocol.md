@@ -5,9 +5,14 @@ preregistered trading strategy or an untouched holdout experiment.
 
 - Fixed scope: January Top 1/3/5; actual TQQQ/SPXL; academic long-only portfolios
   and momentum variations; five published ETF adaptations. SPY and QQQ in each panel.
-- Annual observations only, 2011–2025, 2008–2025, 2000–2025. No artificial
+- Annual observations only, 2011–2025, 2008–2025, 2001–2025. No artificial
   pre-inception fund histories, incomplete years, deposits or end-date selection
   by each strategy's best performance. Unavailable coverage remains excluded and named.
+- Exclude the first January-close 2000 stock year from the cross-study calendar
+  panel, and the first January-open 2008 year of the five ETF adaptations. These
+  initial observations have different entry boundaries from December-based
+  controls. The source-matched original studies stay intact; this is a date
+  eligibility correction, not removal of a bad performance year.
 - Tie band: 0.01 annual percentage point. Every better/same/worse denominator is
   the complete declared panel. Benchmarks are not counted as winning strategies.
 - Annual means, medians, geometric annual returns, worst year, both-benchmark
