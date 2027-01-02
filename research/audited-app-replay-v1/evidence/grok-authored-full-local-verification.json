@@ -1,0 +1,44 @@
+{
+  "status": "passed",
+  "calculation_revision": "56e052b8ffe0b6f8d1787a6ca0f0a2b41e1c3aa8",
+  "verifier_revision": "99b111a810593eb7eacf743f6fd563afbe525e5b",
+  "operator": "Codex executed Grok-authored offline verifier against the complete local archive",
+  "scope": "Full input hashes, saved-fill accounting and qualified annual flags. Not independent regeneration of every historical signal. Grok independently regenerated four real cases only.",
+  "command": "TZ=UTC python scripts/audited_app_replay/verify_full_review.py --data DATA --qqq QQQ --prior PRIOR --out OUT",
+  "exit_code": 0,
+  "result": {
+    "hashes": {
+      "included_checked": 502,
+      "spy_sha256": "53d59b1b790454513111238325d5c2b92917fa1aa469ad294db79c77004b95a3",
+      "qqq_sha256": "c4fa0ea3b45b3dbb6126ead0fb2457446dc64b341cacbc213bc51b277b4dc49c",
+      "manifest_sha256": "9190b5362293bd6d30e652b16c333e15c9307eab50f3177a433b4d0502dcc183"
+    },
+    "ledger": {
+      "account_paths": 2008,
+      "daily_account_marks": 2905320
+    },
+    "annual_flags": {
+      "annual_rows": 29760,
+      "partial_rows": 5140
+    }
+  },
+  "verifier_files": {
+    "scripts/audited_app_replay/verify_full_review.py": "d6c28c02ddf9489e53fb600ab11ba6142c43c0fad9ca2d61867cf6e13fbc058b",
+    "scripts/audited_app_replay/verify.py": "1820c319e3f9f9a8a4514be4c09f151f13ebe8e7f09b7b64265b554fc45b78d1",
+    "scripts/audited_app_replay/report.py": "bc09510345ab8afa0dd0947167755ab90040886ba4284446bea036597bf76006"
+  },
+  "targeted_tests": {
+    "passed": 28,
+    "files": [
+      "test_audited_app_replay_adversarial.py",
+      "test_audited_app_execution.py",
+      "test_audited_replay_action_changes.py",
+      "test_audited_replay_annual_periods.py"
+    ]
+  },
+  "remaining_qualifications": [
+    "Frozen per-stock annual flags remain original; qualified annual CSVs are corrected without changing returns.",
+    "Published PLTR/COIN action-change counts differ by one from fresh recount; diagnostic counts are not accepted as exact. Returns, fills and curves matched in the independent four-case replay.",
+    "Current-survivor universe, archived data vintage, declared discretionary execution convention, no historical AI reconstruction."
+  ]
+}

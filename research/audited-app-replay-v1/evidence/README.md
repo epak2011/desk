@@ -36,3 +36,7 @@ hardening candidate to run `--tickers AAPL,PLTR,COIN,RDDT` with those paths and 
 **new** output directory. Never overwrite the completed 504-name evidence.
 This enables actual cached-call/source parity review without inventing market
 data or claiming a complete independent 504-name rerun.
+
+## Completed Grok-authored full local verification
+
+`grok-authored-full-local-verification.json` records a successful full-archive run of Grok PR81 verifier at 99b111a810593eb7eacf743f6fd563afbe525e5b. Codex operated it locally: all 502 included hashes, 2,008 account paths, 2,905,320 daily account marks and 29,760 qualified annual rows passed. The 28 focused tests passed. Grok independently regenerated four real cases and matched curves/fills; this does not claim independent regeneration of all 502 signal paths. Frozen calculation source and returns are unchanged. PLTR/COIN published action-change diagnostic counts remain qualified, not silently rewritten.
