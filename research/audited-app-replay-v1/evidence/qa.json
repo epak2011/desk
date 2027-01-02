@@ -1,0 +1,14 @@
+{
+  "requested": 504,
+  "included": 502,
+  "excluded": 2,
+  "common_start": 487,
+  "later_start": 15,
+  "native_source_checkpoints": 4388,
+  "reused_calls": 718311,
+  "recomputed_calls": 8521,
+  "changed_actions": 2476,
+  "independent_holding_account_marks": 4357980,
+  "paper_interpretation_not_actual_user_fills": true,
+  "grok_independent_review": "Accepted within declared scope: Grok independent four-case signal replay; full Grok-authored verifier operated locally by Codex. See grok-review-status.json."
+}
