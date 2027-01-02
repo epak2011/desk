@@ -1,0 +1,58 @@
+{
+  "not_pooled_with_calendar_year_scorecard": [
+    {
+      "artifact": "research_artifacts/pullback-v1.json.gz",
+      "sha256": "25923229a5a54df4515c4306c927146b1bd114571852476fbe2eb6dbe374c315",
+      "study_id": "index_pullback_v1",
+      "description": "SPY/QQQ buying after5\u201350% pullbacks",
+      "denominator": "Overlapping fixed-horizon monthly origins",
+      "separation_reason": "Different purchase timing and never-trigger cash; retain matched immediate-purchase controls.",
+      "link": "https://github.com/epak2011/desk/blob/research/strategy-evidence-scorecard/research_artifacts/pullback-v1.json.gz"
+    },
+    {
+      "artifact": "research_artifacts/tqqq-timing-v1.json.gz",
+      "sha256": "f6bf2a10d385a4e2d076b111f5ba9159f2b422f0ac5ad59b3de754ceff68a1e2",
+      "study_id": "tqqq_entry_timing_v1",
+      "description": "TQQQ after prior-year states and QQQ/TQQQ pullbacks",
+      "denominator": "Overlapping fixed-horizon origins and annual formation cohorts",
+      "separation_reason": "Do not pool horizon-origin wins with calendar-year portfolio wins.",
+      "link": "https://github.com/epak2011/desk/blob/research/strategy-evidence-scorecard/research_artifacts/tqqq-timing-v1.json.gz"
+    },
+    {
+      "artifact": "research_artifacts/valuation-v1.json.gz",
+      "sha256": "47d6ec580bfcfc5c3e747bd1ff3e65b3e1d81289667c46ef8cf5ad933013217e",
+      "study_id": "valuation_rates_v1",
+      "description": "Earnings yield and rates allocation",
+      "denominator": "Annual valuation/rates decisions with source-specific histories",
+      "separation_reason": "Long historical index proxies are not pre-inception actual SPY/QQQ.",
+      "link": "https://github.com/epak2011/desk/blob/research/strategy-evidence-scorecard/research_artifacts/valuation-v1.json.gz"
+    },
+    {
+      "artifact": "research_artifacts/january-final-review-v1.json.gz",
+      "sha256": "7c9c175b36a76e4c77681b3cc576a211ee5d2e3900059672653c91cbeb89c368",
+      "study_id": "january_macro_selector_final_v1",
+      "description": "Macro selector versus fixed January baskets",
+      "denominator": "21 chronological decisions,2005\u20132025",
+      "separation_reason": "Previously rejected macro selector; post-hoc analogs do not pick next-year winners.",
+      "link": "https://github.com/epak2011/desk/blob/research/strategy-evidence-scorecard/research_artifacts/january-final-review-v1.json.gz"
+    },
+    {
+      "artifact": "research_artifacts/strategies-v1.json.gz",
+      "sha256": "acf9b0d7eb6cab4c67b42a04529ae371681179cece00940e0f8b57eefd1804a0",
+      "study_id": null,
+      "description": "Original selection/holding/funding experiments",
+      "denominator": "Source-specific selection windows and deposit schedules",
+      "separation_reason": "Do not compare deposit-funded ending wealth with one-time capital.",
+      "link": "https://github.com/epak2011/desk/blob/research/strategy-evidence-scorecard/research_artifacts/strategies-v1.json.gz"
+    },
+    {
+      "artifact": "research_artifacts/etf-lab-v1.json",
+      "sha256": "54c7962a6e299c7e13ade4987579d9d59a269f731afb3c61bc876817d94fad26",
+      "description": "Monthly versus quarterly deposits and leveraged fund mixes",
+      "denominator": "Matched funding availability and purchase schedule",
+      "separation_reason": "Time-weighted returns and funded wealth are separate from lump-sum account endings.",
+      "link": "https://github.com/epak2011/desk/blob/research/strategy-evidence-scorecard/research_artifacts/etf-lab-v1.json"
+    }
+  ],
+  "audited_buy_sell_study": "https://github.com/epak2011/desk/pull/82"
+}

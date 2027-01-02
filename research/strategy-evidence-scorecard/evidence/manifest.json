@@ -1,9 +1,13 @@
 {
-  "scope": "Consolidation of already inspected histories; no untouched holdout claim",
+  "scope": "Consolidation of already inspected histories; independent review completed with explicit limits",
   "files": {
+    "independent-review.json": "9239e39a44fa9287011566e92f2e4b86bfc7409225d8cf35602b3bd0c28667d4",
+    "README.md": "70b16f3188d8066bbd7104fde0f079688005f4d54ee8aea9829b3058bc7fad6e",
     "scorecard.json": "607202ca122e0c585010a65c8d683bc1a45fd7d9d973693ea5ac6075af6b6b96",
     "independent-raw-verification.json": "7dce482ca127f998363180448f48a5e20e41ec474f6e4462e726baaa523770a3",
     "review.md": "4132d385f0057051ca7358ed723a376adb535b1c9a79afbce704a75ff00d7263",
+    "separate-studies.json": "16dfd36c2e79ac51f41f0b5c76a731b83669afc53141c88cc8a80c5eed590ac5",
+    "decision.md": "09aa16b17a4a1352e0d0b43c280e7e513d07b9455f42c578d3b616430ab2b694",
     "scorecard.csv": "9a07062e18c21d039b0e60107bd9d69632c8312601a21d9e5700c2e21e8c9dc9"
   }
 }
