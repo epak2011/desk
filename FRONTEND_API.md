@@ -93,3 +93,7 @@ Deposit responses include an explicit `cash_flows` schedule and
 contributions; time-weighted return and drawdown exclude external deposits.
 Default requests and saved no-deposit responses retain their original shape.
 Never substitute a saved no-deposit snapshot for a custom deposit request.
+
+### Reviewed strategy evidence
+
+`GET /v1/strategies/evidence-scorecard` is public and read-only. It serves the checksum-verified `strategy-scorecard-v1` artifact shared with Streamlit. Annual panels retain complete SPY/QQQ counts and explicit missing coverage. `points` are backend-calculated annual return indices starting at100, never fresh cash balances. The separate `fresh_etf_accounts` retain their actual first-January-close convention. Research only; no strategy activated. Report2025 as the shared academic-study endpoint, independently of current fund-price availability.

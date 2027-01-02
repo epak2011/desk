@@ -3,6 +3,9 @@ from strategy_research import catalog, detail, ResearchUnavailable
 
 
 def render_strategies(st):
+    from strategy_scorecard import render as render_scorecard
+    with st.expander('Reviewed strategy comparison',expanded=True):
+        render_scorecard(st)
     from strategy_coverage import render as render_ytd
     render_ytd(st)
     from fund_simulator import render as render_builder
