@@ -396,6 +396,15 @@ def momentum_review_study(request: Request):
         _http_error(request, 503, "research_unavailable", str(exc))
 
 
+@app.get("/v1/strategies/evidence-scorecard")
+def reviewed_strategy_scorecard(request: Request):
+    import strategy_scorecard
+    try:
+        return strategy_scorecard.snapshot()
+    except strategy_research.ResearchUnavailable as exc:
+        _http_error(request, 503, "research_unavailable", str(exc))
+
+
 @app.get("/v1/strategies/academic-stocks-v2")
 def academic_stock_study_v2(request: Request):
     try:

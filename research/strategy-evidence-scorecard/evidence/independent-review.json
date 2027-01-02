@@ -1,0 +1,16 @@
+{
+  "status": "completed_research_only",
+  "reviewer": "Grok Build desktop / Strategy evidence scorecard",
+  "reviewed_commit": "72f1613e45a2756e07376b788abb6f2ceebd168d",
+  "independent_checks": [
+    "Rebuilt scorecard from checked-in original artifacts and matched evidence hashes",
+    "Independently recounted SPY/QQQ annual results",
+    "Verified initial-entry eligibility and20/13/13 strategy denominators",
+    "Verified legacy January accounts versus separately labelled fresh ETF accounts",
+    "3 focused tests passed"
+  ],
+  "scope_limit": "Grok did not rerun the seven-path raw-price verifier; those archives were only available to Codex locally. No pristine untouched-history claim.",
+  "material_fix_required": false,
+  "review_recommendation": "Do not promote any strategy. Keep this as research evidence only.",
+  "production_changed": false
+}

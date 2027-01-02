@@ -1,0 +1,114 @@
+{
+  "status": "passed",
+  "scope": "Seven raw daily paths reconcile saved annual results. Four passive ETF fresh-close accounts independently reconstructed; not forecast/untouched-holdout validation.",
+  "paths": [
+    {
+      "id": "SPY",
+      "source": "outputs/published-strategy-suite/provider/SPY.csv",
+      "source_sha256": "2c9623e806c83cf5134dbf5e5554fd3365e287b8f6237e8c44861026d8ccbe4f",
+      "annual_observations": 15,
+      "max_annual_error_pp": 6.750155989720952e-14
+    },
+    {
+      "id": "QQQ",
+      "source": "outputs/published-strategy-suite/provider/QQQ.csv",
+      "source_sha256": "509ed2fc577e5b7c7397de171ce9a1d1fbc9e3c63654c837cf2870bb659d5614",
+      "annual_observations": 15,
+      "max_annual_error_pp": 8.526512829121202e-14
+    },
+    {
+      "id": "TQQQ",
+      "source": "outputs/etf-strategy-lab/provider/TQQQ.csv",
+      "source_sha256": "6d2eeca5a3088e56948b6288afa7ad6dc68f8af01818987aae51e280388eb1c4",
+      "annual_observations": 15,
+      "max_annual_error_pp": 1.1368683772161603e-13
+    },
+    {
+      "id": "SPXL",
+      "source": "outputs/etf-strategy-lab/provider/SPXL.csv",
+      "source_sha256": "b8139d9959498a3289e38ba46fd3218fb22c26bf8f8143279a16401f103a2f98",
+      "annual_observations": 15,
+      "max_annual_error_pp": 8.526512829121202e-14
+    },
+    {
+      "id": "top1",
+      "source": "outputs/january-baskets-2000s/daily-top1-2000-2025-close.csv.gz",
+      "source_sha256": "09bca431c118f0323db90617c5da1da6e66088488ae79733078f120e3ba3e57f",
+      "annual_observations": 15,
+      "max_annual_error_pp": 3.552713678800501e-15
+    },
+    {
+      "id": "top3",
+      "source": "outputs/january-baskets-2000s/daily-top3-2000-2025-close.csv.gz",
+      "source_sha256": "135b478f65139fa59ea563fa3e4d0dd53ac8db76c00fd07c45d30441ef098f51",
+      "annual_observations": 15,
+      "max_annual_error_pp": 0.0
+    },
+    {
+      "id": "top5",
+      "source": "outputs/january-baskets-2000s/daily-top5-2000-2025-close.csv.gz",
+      "source_sha256": "57a544faa69593a7c72a9c36c0ff2ee6c86dda4bd0b5dc8ea182747004e9661c",
+      "annual_observations": 15,
+      "max_annual_error_pp": 0.0
+    }
+  ],
+  "matched_daily_drawdowns": {
+    "2011-2025": {
+      "SPY": -33.7172555955769,
+      "QQQ": -35.11872262723445,
+      "TQQQ": -81.65984697838556,
+      "SPXL": -76.85612121923245,
+      "top1": -51.96642791182564,
+      "top3": -36.802433697601614,
+      "top5": -33.83591156777301
+    },
+    "2008-2025": {
+      "SPY": -52.295065954476314,
+      "QQQ": -49.99008995405973,
+      "top1": -80.49153456541983,
+      "top3": -71.86548213108381,
+      "top5": -72.8016618365553
+    },
+    "2001-2025": {
+      "SPY": -55.18943002115939,
+      "QQQ": -70.39795616747631,
+      "top1": -89.88889315795345,
+      "top3": -77.47523763185389,
+      "top5": -80.27415940739085
+    }
+  },
+  "fresh_first_january_close_etf_accounts": {
+    "SPY": {
+      "start": "2011-01-03",
+      "end": "2025-12-31",
+      "initial": 10000.0,
+      "ending": 70161.51691059888,
+      "max_daily_drawdown_pct": -33.7172555955769,
+      "sessions": 3772
+    },
+    "QQQ": {
+      "start": "2011-01-03",
+      "end": "2025-12-31",
+      "initial": 10000.0,
+      "ending": 126625.48256455695,
+      "max_daily_drawdown_pct": -35.11872262723443,
+      "sessions": 3772
+    },
+    "TQQQ": {
+      "start": "2011-01-03",
+      "end": "2025-12-31",
+      "initial": 10000.0,
+      "ending": 1372513.2702295836,
+      "max_daily_drawdown_pct": -81.65984697838556,
+      "sessions": 3772
+    },
+    "SPXL": {
+      "start": "2011-01-03",
+      "end": "2025-12-31",
+      "initial": 10000.0,
+      "ending": 395533.6192871691,
+      "max_daily_drawdown_pct": -76.85612121923243,
+      "sessions": 3772
+    }
+  }
+}
