@@ -1,4 +1,4 @@
-# Completed run evidence — independent review in progress
+# Completed run evidence — scoped audit accepted
 
 This is the completed fresh-pass run calculated by frozen commit **56e052b**.
 The original calculation branch remains unchanged. The evidence branch adds
@@ -18,8 +18,8 @@ independent checks and reporting qualifications, never retuned trading rules.
 
 Grok's resume-hash issue remains a real blocker to future resumed runs. These
 fresh-pass proofs do not repair that bug or claim arbitrary resumes are safe.
-The independent Grok audit is still in progress; no investment conclusion is
-certified by merely running this code.
+Grok accepted the frozen fresh-pass outcomes within the declared review scope.
+See `grok-review-status.json` for the precise independent versus local checks and remaining limitations. This does not certify a predictive investment edge.
 
 All result tables and journals cover every included stock. Four full daily
 account files are included for direct review (AAPL, PLTR, COIN and RDDT).
@@ -40,3 +40,7 @@ data or claiming a complete independent 504-name rerun.
 ## Completed Grok-authored full local verification
 
 `grok-authored-full-local-verification.json` records a successful full-archive run of Grok PR81 verifier at 99b111a810593eb7eacf743f6fd563afbe525e5b. Codex operated it locally: all 502 included hashes, 2,008 account paths, 2,905,320 daily account marks and 29,760 qualified annual rows passed. The 28 focused tests passed. Grok independently regenerated four real cases and matched curves/fills; this does not claim independent regeneration of all 502 signal paths. Frozen calculation source and returns are unchanged. PLTR/COIN published action-change diagnostic counts remain qualified, not silently rewritten.
+
+## Final review decision
+
+Grok desktop concluded: “Within this declared scope, no material return or accounting blocker remains for the frozen fresh-run outcomes at 56e052b.” The receipt at evidence revision73f0556 was reviewed; review scope and limits are saved in `grok-review-status.json`. The evidence manifest now includes the verification receipt and every packaged file except itself. Production is unchanged.
