@@ -16,7 +16,9 @@ The previous completed close seeds the first sample opening decision. Nominal
 share units, splits and dividends follow validated provider reconstruction;
 end balances mark open positions at the final close, not a fictitious sale.
 Continuous calendar-year marks carry existing cash/positions; they are not
-fresh annual resets. At most one trim per position; raises cannot lower stops.
+fresh annual resets. A calendar year is partial unless the observation covers
+the first and last NYSE session of that year. The archive's final bar is not
+treated as a completed year. At most one trim per position; raises cannot lower stops.
 Discretionary conventions are research assumptions, not actual user fills.
 
 Use the same archived November S&P500-proxy universe and provider vintage as
@@ -30,7 +32,10 @@ fundamental stock-selection performance or literal past app operation.
 ## Certified cache reuse
 
 Frozen tactical.py and decision_contract.py hashes must match the earlier saved
-app tape, and each provider input/tape hash must verify. A saved state is reusable
+app tape, and each provider input/tape hash must verify. A resumed stock result
+may be reused only after the current provider CSV, SPY, QQQ and manifest hashes
+are recomputed and match both the manifest and the hashes stored on that result.
+A missing or changed input hash fails the resume and does not return the old curve. A saved state is reusable
 only for a completed date with at least 200 stock bars in the worker's two-year
 window and EXACTLY matching stock and SPY session indexes. In that case, date
 alignment is an identity operation and the history guard only adds metadata.

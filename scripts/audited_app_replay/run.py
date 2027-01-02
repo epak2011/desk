@@ -10,11 +10,27 @@ sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
 import live_rules, missing_history, date_aligned_rs, tactical
 import validation_backtest as adapter
 from ledger import new_book, receipt, plan, advance, plan_full_technical
+from report import nyse_partial_year
 MODES=["APP_FIXED","UNAMBIGUOUS_CONTROL","ENTRY_HOLD","TECHNICAL_FULL"]
 POLICY="audited-app-fixed-zero-cash-v1"
 START=pd.Timestamp("2021-01-04");END=pd.Timestamp("2026-11-05")
 
-def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+INPUT_HASH_FIELDS=('source_sha256','spy_sha256','qqq_sha256','source_manifest_sha256')
+def verified_input_hashes(ticker,data,qqq_path):
+    data=Path(data);qqq_path=Path(qqq_path)
+    manifest_path=data/'manifest.json'
+    manifest=json.loads(manifest_path.read_text())['files']
+    source=data/'provider'/(ticker+'.csv')
+    spy=data/'provider'/'SPY.csv'
+    if not source.exists():raise ValueError('Missing archived provider file')
+    if ticker not in manifest or 'SPY' not in manifest:raise ValueError('Provider hash mismatch')
+    hashes={'source_sha256':sha(source),'spy_sha256':sha(spy),'qqq_sha256':sha(qqq_path),'source_manifest_sha256':sha(manifest_path)}
+    if hashes['source_sha256']!=manifest[ticker]['sha256']:raise ValueError('Provider hash mismatch')
+    if hashes['spy_sha256']!=manifest['SPY']['sha256']:raise ValueError('Benchmark provider checksum mismatch')
+    return hashes
+def cached_inputs_match(old,identity,hashes):
+    return old.get('identity')==identity and all(old.get(field)==hashes[field] for field in INPUT_HASH_FIELDS)
 def write(path,value):
     path.parent.mkdir(parents=True,exist_ok=True)
     temp=path.with_suffix('.tmp')
@@ -51,13 +67,19 @@ def hold_curve(frame,capital):
 def worker(task):
     ticker,data,prior,out,qqq_path,identity=task;data,prior,out=map(Path,(data,prior,out));target=out/'stocks'/(ticker+'.json.gz')
     if target.exists():
-        old=json.loads(gzip.decompress(target.read_bytes()));assert old['identity']==identity;return {'ticker':ticker,'status':old['status'],'cached':True}
+        old=json.loads(gzip.decompress(target.read_bytes()))
+        try:hashes=verified_input_hashes(ticker,data,qqq_path)
+        except Exception as exc:
+            return {'ticker':ticker,'status':'failed','reason':str(exc),'cached':False}
+        if not cached_inputs_match(old,identity,hashes):
+            return {'ticker':ticker,'status':'failed','reason':'Cached result input hash mismatch','cached':False}
+        return {'ticker':ticker,'status':old['status'],'cached':True}
     phase="input_coverage"
+    input_hashes=None
     try:
+        input_hashes=verified_input_hashes(ticker,data,qqq_path)
         source=data/'provider'/(ticker+'.csv')
-        if not source.exists():raise ValueError('Missing archived provider file')
         manifest=json.loads((data/'manifest.json').read_text())['files']
-        if sha(source)!=manifest[ticker]['sha256']:raise ValueError('Provider hash mismatch')
         nominal,adjusted=adapter.prepare_frame(adapter.load_provider(source))
         bn,ba=adapter.prepare_frame(adapter.load_provider(data/'provider/SPY.csv'))
         qn,qa=adapter.prepare_frame(adapter.load_provider(qqq_path))
@@ -128,11 +150,12 @@ def worker(task):
                 ix=np.where(dates.year==year)[0]
                 if not len(ix):continue
                 lo,hi=int(ix[0]),int(ix[-1]);before=values[lo-1] if lo else 100000.
-                annual.append({'ticker':ticker,'mode':mode,'year':year,'start':str(dates[lo].date()),'end':str(dates[hi].date()),'partial_year':dates[lo]!=cal[cal.year==year][0] or dates[hi]!=cal[cal.year==year][-1], 'return_pct':(values[hi]/before-1)*100})
-        result={'identity':identity,'ticker':ticker,'status':'included','policy':POLICY,'paper_interpretation_not_actual_fills':True,'source_sha256':sha(source),'prior_tape_sha256':tape_hash,'start':str(start.date()),'end':str(dates[-1].date()),'sessions':len(dates),'common_2021_start':start==START,'source_checks':checks,'reused_calls':reused,'recomputed_calls':recomputed,'action_changes_from_prior_tape':action_changes,'rows':rows,'annual':annual,'dates':[str(d.date()) for d in dates],'curves':curves,'traces':traces,'fills':{m:books[m]['fills'] for m in MODES},'raises':{m:books[m]['raises'] for m in MODES},'cancels':{m:books[m]['cancels'] for m in MODES},'pending_final_close':{m:books[m]['pending'] for m in MODES}}
+                annual.append({'ticker':ticker,'mode':mode,'year':year,'start':str(dates[lo].date()),'end':str(dates[hi].date()),'partial_year':nyse_partial_year(dates[lo],dates[hi]), 'return_pct':(values[hi]/before-1)*100})
+        result={'identity':identity,'ticker':ticker,'status':'included','policy':POLICY,'paper_interpretation_not_actual_fills':True,'source_sha256':input_hashes['source_sha256'],'spy_sha256':input_hashes['spy_sha256'],'qqq_sha256':input_hashes['qqq_sha256'],'source_manifest_sha256':input_hashes['source_manifest_sha256'],'prior_tape_sha256':tape_hash,'start':str(start.date()),'end':str(dates[-1].date()),'sessions':len(dates),'common_2021_start':start==START,'source_checks':checks,'reused_calls':reused,'recomputed_calls':recomputed,'action_changes_from_prior_tape':action_changes,'rows':rows,'annual':annual,'dates':[str(d.date()) for d in dates],'curves':curves,'traces':traces,'fills':{m:books[m]['fills'] for m in MODES},'raises':{m:books[m]['raises'] for m in MODES},'cancels':{m:books[m]['cancels'] for m in MODES},'pending_final_close':{m:books[m]['pending'] for m in MODES}}
     except Exception as exc:
         # Numerical/coverage failures are quarantined, not converted into returns.
         result={'identity':identity,'ticker':ticker,'status':'excluded' if phase=='input_coverage' and 'hash mismatch' not in str(exc) else 'failed','phase':phase,'reason':str(exc)}
+        if input_hashes:result.update(input_hashes)
     write(target,result)
     return {'ticker':ticker,'status':result['status'],'reason':result.get('reason'),'sessions':result.get('sessions')}
 
@@ -151,7 +174,8 @@ def main():
     dest=a.out/'manifest.json'
     if dest.exists():
         previous=json.loads(dest.read_text())
-        assert previous['source_identity']==identity and previous['requested']==names
+        if previous.get('source_identity')!=identity or previous.get('requested')!=names or previous.get('source_manifest_sha256')!=manifest['source_manifest_sha256'] or previous.get('qqq_provider',{}).get('sha256')!=manifest['qqq_provider']['sha256']:
+            raise ValueError('Resumed manifest does not match current inputs')
     write(dest,manifest);started=time.time();done=[]
     with ProcessPoolExecutor(max_workers=a.workers) as pool:
         tasks=[(n,str(a.data),str(a.prior),str(a.out),str(a.qqq),identity) for n in names]
